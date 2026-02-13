@@ -178,69 +178,100 @@
             const startTime = Date.now();
 
             try {
-                // Translate with all three services in a single request
-                const response = await fetch(`${API_BASE}/translate/all`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
-                });
-
-                const results = await response.json();
-                const deeplResult = results.deepl;
-                const googleResult = results.google;
-                const chatgptResult = results.chatgpt;
-
-                const totalTime = Date.now() - startTime;
-
-                // Display DeepL result
-                if (deeplResult.translation) {
-                    document.getElementById('deeplOutput').textContent = deeplResult.translation;
-                    document.getElementById('deeplMeta').innerHTML = `
-                        <small>Detected source: ${deeplResult.detected_source || sourceLang} | Latency: ${deeplResult.latency || 'N/A'}ms</small>
-                    `;
-                } else {
-                    document.getElementById('deeplOutput').textContent = 'Error: ' + (deeplResult.error || 'Translation failed');
-                }
-
-                // Display Google result
-                if (googleResult.translation) {
-                    document.getElementById('googleOutput').textContent = googleResult.translation;
-                    document.getElementById('googleMeta').innerHTML = `
-                        <small>Detected source: ${googleResult.detected_source || sourceLang} | Latency: ${googleResult.latency || 'N/A'}ms</small>
-                    `;
-                } else {
-                    document.getElementById('googleOutput').textContent = 'Error: ' + (googleResult.error || 'Translation failed');
-                }
-
-                // Display ChatGPT result
-                if (chatgptResult.translation) {
-                    document.getElementById('chatgptOutput').textContent = chatgptResult.translation;
-                    document.getElementById('chatgptMeta').innerHTML = `
-                        <small>Model: ${chatgptResult.model || 'gpt-4o'} | Tokens: ${chatgptResult.tokens || 'N/A'} | Latency: ${chatgptResult.latency || 'N/A'}ms</small>
-                    `;
-                } else {
-                    document.getElementById('chatgptOutput').textContent = 'Error: ' + (chatgptResult.error || 'Translation failed');
-                }
-
-                // Store data for results page
-                translationData = {
-                    input: inputText,
-                    sourceLang: sourceLang || deeplResult.detected_source,
-                    targetLang: targetLang,
-                    deepl: deeplResult.translation,
-                    google: googleResult.translation,
-                    chatgpt: chatgptResult.translation,
-                    latencies: {
-                        deepl: deeplResult.latency || 0,
-                        google: googleResult.latency || 0,
-                        chatgpt: chatgptResult.latency || 0
-                    },
-                    timestamp: new Date().toISOString(),
-                    totalTime: totalTime
+                // Call all three services in parallel and display results as they arrive
+                const requests = {
+                    deepl: fetch(`${API_BASE}/translate/deepl`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
+                    }).then(r => r.json()).then(result => {
+                        // Display DeepL result immediately
+                        if (result.translation) {
+                            document.getElementById('deeplOutput').textContent = result.translation;
+                            document.getElementById('deeplMeta').innerHTML = `
+                                <small>Detected source: ${result.detected_source || sourceLang} | Latency: ${result.latency || 'N/A'}ms</small>
+                            `;
+                        } else {
+                            document.getElementById('deeplOutput').textContent = 'Error: ' + (result.error || 'Translation failed');
+                        }
+                        return result;
+                    }),
+                    google: fetch(`${API_BASE}/translate/google`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
+                    }).then(r => r.json()).then(result => {
+                        // Display Google result immediately
+                        if (result.translation) {
+                            document.getElementById('googleOutput').textContent = result.translation;
+                            document.getElementById('googleMeta').innerHTML = `
+                                <small>Detected source: ${result.detected_source || sourceLang} | Latency: ${result.latency || 'N/A'}ms</small>
+                            `;
+                        } else {
+                            document.getElementById('googleOutput').textContent = 'Error: ' + (result.error || 'Translation failed');
+                        }
+                        return result;
+                    }),
+                    chatgpt: Promise.race([
+                        fetch(`${API_BASE}/translate/chatgpt`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
+                        }).then(r => r.json()),
+                        new Promise((_, reject) =>
+                            setTimeout(() => reject(new Error('timeout')), 10000)
+                        )
+                    ]).then(result => {
+                        // Display ChatGPT result immediately
+                        if (result.translation) {
+                            document.getElementById('chatgptOutput').textContent = result.translation;
+                            document.getElementById('chatgptMeta').innerHTML = `
+                                <small>Latency: ${result.latency || 'N/A'}ms</small>
+                            `;
+                        } else {
+                            document.getElementById('chatgptOutput').textContent = 'Error: ' + (result.error || 'Translation failed');
+                        }
+                        return result;
+                    }).catch(err => {
+                        const timeoutResult = {
+                            translation: null,
+                            error: 'ChatGPT took longer than 10 seconds and timed out',
+                            latency: 10000
+                        };
+                        document.getElementById('chatgptOutput').textContent = timeoutResult.error;
+                        document.getElementById('chatgptMeta').innerHTML = `<small>Timed out after 10s</small>`;
+                        return timeoutResult;
+                    })
                 };
 
-                // Enable view results button
-                document.getElementById('viewResultsBtn').disabled = false;
+                // Enable results button immediately after requests are sent
+                translateBtn.textContent = 'Translate';
+                translateBtn.disabled = false;
+
+                // Wait for all to complete to enable comparison button
+                Promise.all([requests.deepl, requests.google, requests.chatgpt]).then(([deeplResult, googleResult, chatgptResult]) => {
+                    const totalTime = Date.now() - startTime;
+
+                    // Store data for results page
+                    translationData = {
+                        input: inputText,
+                        sourceLang: sourceLang || deeplResult.detected_source,
+                        targetLang: targetLang,
+                        deepl: deeplResult.translation || 'Translation failed',
+                        google: googleResult.translation || 'Translation failed',
+                        chatgpt: chatgptResult.translation || chatgptResult.error || 'Translation failed',
+                        latencies: {
+                            deepl: deeplResult.latency || 0,
+                            google: googleResult.latency || 0,
+                            chatgpt: chatgptResult.latency || 10000
+                        },
+                        timestamp: new Date().toISOString(),
+                        totalTime: totalTime
+                    };
+
+                    // Enable view results button
+                    document.getElementById('viewResultsBtn').disabled = false;
+                });
 
             } catch (error) {
                 alert('Translation error: ' + error.message);
