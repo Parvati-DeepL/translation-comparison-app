@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const fetch = require('node-fetch');
 const Anthropic = require('@anthropic-ai/sdk');
 
 const app = express();
@@ -147,7 +148,7 @@ app.post('/api/translate/chatgpt', async (req, res) => {
                 'Authorization': `Bearer ${OPENAI_API_KEY}`
             },
             body: JSON.stringify({
-                model: 'gpt-5',
+                model: 'gpt-4o',
                 max_completion_tokens: 500,
                 messages: [{
                     role: 'user',
@@ -254,7 +255,7 @@ app.post('/api/translate/all', async (req, res) => {
                     'Authorization': `Bearer ${OPENAI_API_KEY}`
                 },
                 body: JSON.stringify({
-                    model: 'gpt-5',
+                    model: 'gpt-4o',
                     max_completion_tokens: 500,
                     messages: [{
                         role: 'user',
