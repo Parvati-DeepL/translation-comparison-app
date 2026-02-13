@@ -19,30 +19,6 @@ spec:
         image: harbor.deepl.dev/playground/translation-quality-dashboard:latest
         ports:
         - containerPort: 8080
-        env:
-        - name: PORT
-          value: "8080"
-        # Add your API keys as secrets here
-        # - name: DEEPL_API_KEY
-        #   valueFrom:
-        #     secretKeyRef:
-        #       name: translation-quality-secrets
-        #       key: deepl-api-key
-        # - name: GOOGLE_API_KEY
-        #   valueFrom:
-        #     secretKeyRef:
-        #       name: translation-quality-secrets
-        #       key: google-api-key
-        # - name: OPENAI_API_KEY
-        #   valueFrom:
-        #     secretKeyRef:
-        #       name: translation-quality-secrets
-        #       key: openai-api-key
-        # - name: ANTHROPIC_API_KEY
-        #   valueFrom:
-        #     secretKeyRef:
-        #       name: translation-quality-secrets
-        #       key: anthropic-api-key
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
