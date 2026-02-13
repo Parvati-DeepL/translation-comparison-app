@@ -265,10 +265,49 @@ app.post('/api/translate/all', async (req, res) => {
             })
         ]);
 
+        // Parse DeepL response
+        let deeplResult = { error: 'Translation failed' };
+        if (deepl.status === 'fulfilled') {
+            const data = deepl.value;
+            if (data.translations && data.translations[0]) {
+                deeplResult = {
+                    translation: data.translations[0].text,
+                    detected_source: data.translations[0].detected_source_language,
+                    latency: data.latency
+                };
+            }
+        }
+
+        // Parse Google response
+        let googleResult = { error: 'Translation failed' };
+        if (google.status === 'fulfilled') {
+            const data = google.value;
+            if (data.data && data.data.translations && data.data.translations[0]) {
+                googleResult = {
+                    translation: data.data.translations[0].translatedText,
+                    detected_source: data.data.translations[0].detectedSourceLanguage || source_lang,
+                    latency: data.latency
+                };
+            }
+        }
+
+        // Parse ChatGPT response
+        let chatgptResult = { error: 'Translation failed' };
+        if (chatgpt.status === 'fulfilled') {
+            const data = chatgpt.value;
+            if (data.choices && data.choices[0]) {
+                chatgptResult = {
+                    translation: data.choices[0].message.content.trim(),
+                    detected_source: source_lang || 'auto',
+                    latency: data.latency
+                };
+            }
+        }
+
         res.json({
-            deepl: deepl.status === 'fulfilled' ? deepl.value : { error: deepl.reason },
-            google: google.status === 'fulfilled' ? google.value : { error: google.reason },
-            chatgpt: chatgpt.status === 'fulfilled' ? chatgpt.value : { error: chatgpt.reason }
+            deepl: deeplResult,
+            google: googleResult,
+            chatgpt: chatgptResult
         });
     } catch (error) {
         res.status(500).json({ error: error.message });
