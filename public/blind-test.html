@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blind Translation Testing — DeepL vs Google vs ChatGPT</title>
+<link rel="stylesheet" href="deepl-theme.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .blind-badge {
+    background: #e9d5ff;
+    color: #7c3aed;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .info-banner {
+    background: #dbeafe;
+    border: 2px solid #93c5fd;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    line-height: 1.6;
+  }
+  .info-banner strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+
+  .translation-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 3px solid #e5e7eb;
+    margin-bottom: 20px;
+  }
+  .translation-card.scored {
+    border-color: #4ade80;
+    background: #dcfce7;
+  }
+
+  .translation-label {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .blind-tag {
+    background: #e9d5ff;
+    color: #7c3aed;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .scored-tag {
+    color: #16a34a;
+    font-size: 12px;
+  }
+
+  .translation-text {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    padding: 15px;
+    background: #f9fafb;
+    border-radius: 8px;
+    min-height: 80px;
+  }
+
+  .criteria-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .criterion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .criterion-name {
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 100px;
+  }
+
+  .stars {
+    display: flex;
+    gap: 4px;
+  }
+
+  .star {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 2px solid #d1d5db;
+    background: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #9ca3af;
+    transition: all 0.2s;
+  }
+  .star:hover {
+    border-color: #3b82f6;
+    color: #2563eb;
+    background: #dbeafe;
+    transform: scale(1.1);
+  }
+  .star.active {
+    background: #3b82f6;
+    color: white;
+    border-color: #2563eb;
+  }
+
+  .eval-source {
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    border-left: 4px solid #3b82f6;
+  }
+
+  .eval-source-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #2563eb;
+    margin-bottom: 8px;
+  }
+
+  .eval-source-text {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .result-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    border: 3px solid #e5e7eb;
+    text-align: center;
+  }
+  .result-card.winner {
+    border-color: #4ade80;
+    background: #dcfce7;
+  }
+
+  .result-engine {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6b7280;
+    margin-bottom: 12px;
+  }
+  .result-card.winner .result-engine {
+    color: #16a34a;
+  }
+
+  .result-score {
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .result-card.winner .result-score::after {
+    content: ' ★';
+    font-size: 24px;
+    color: #22c55e;
+  }
+
+  .result-detail {
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .result-bar-row {
+    display: flex;
+    align-items: center;
+    margin: 8px 0;
+  }
+
+  .result-bar-label {
+    font-size: 10px;
+    width: 80px;
+    text-align: right;
+    margin-right: 8px;
+    font-weight: 600;
+  }
+
+  .result-bar-track {
+    flex: 1;
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .result-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s;
+  }
+
+  .result-bar-val {
+    font-size: 11px;
+    font-weight: 700;
+    width: 30px;
+    text-align: right;
+    margin-left: 6px;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+  }
+
+  .btn-secondary {
+    background: #e5e7eb;
+    color: #1f2937;
+  }
+
+  .btn-secondary:hover {
+    background: #d1d5db;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 40px;
+    color: #6b7280;
+    font-size: 16px;
+  }
+
+  .reveal-section {
+    background: #fef3c7;
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 30px;
+    border-left: 4px solid #fbbf24;
+  }
+
+  .reveal-section h2 {
+    margin-bottom: 20px;
+    font-size: 24px;
+  }
+
+  .reveal-item {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #e5e7eb;
+  }
+
+  .reveal-item:last-child {
+    border-bottom: none;
+  }
+
+  .reveal-label {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .reveal-text {
+    font-size: 14px;
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    .criteria-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🎭 Blind Translation Testing <span class="blind-badge">Bias-Free</span></h1>
+    <p>Compare DeepL, Google Translate, and ChatGPT without knowing which is which</p>
+    <p style="margin-top: 10px;">
+      <a href="home.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
+        ← Home
+      </a>
+      <a href="index.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
+        ⚡ Quick Test
+      </a>
+      <a href="evaluation-criteria.html" style="color: #667eea; text-decoration: underline;">
+        📚 Evaluation Criteria
+      </a>
+    </p>
+  </header>
+
+  <!-- SETUP PANEL -->
+  <div class="panel active" id="panel-setup">
+    <div class="info-banner">
+      <strong>🔬 How Blind Testing Works</strong>
+      1. Enter text to translate and select languages<br>
+      2. System automatically calls DeepL, Google Translate, and ChatGPT APIs<br>
+      3. Translations are randomized and shown as "Translation A / B / C" (identities hidden)<br>
+      4. Rate each translation on 5 quality dimensions (1-5 stars)<br>
+      5. Results reveal which engine performed best — eliminating brand bias
+    </div>
+
+    <div class="input-box">
+      <h2>Input Text</h2>
+      <textarea id="sourceText" placeholder="Enter text to translate..." style="min-height: 200px; width: 100%;"></textarea>
+
+      <div class="language-selectors">
+        <div class="lang-group">
+          <label>Source Language:</label>
+          <select id="sourceLang">
+            <option value="" selected>Auto-detect</option>
+            <option value="AR">Arabic</option>
+            <option value="BG">Bulgarian</option>
+            <option value="CS">Czech</option>
+            <option value="DA">Danish</option>
+            <option value="DE">German</option>
+            <option value="EL">Greek</option>
+            <option value="EN">English</option>
+            <option value="ES">Spanish</option>
+            <option value="ET">Estonian</option>
+            <option value="FI">Finnish</option>
+            <option value="FR">French</option>
+            <option value="HE">Hebrew</option>
+            <option value="HU">Hungarian</option>
+            <option value="ID">Indonesian</option>
+            <option value="IT">Italian</option>
+            <option value="JA">Japanese</option>
+            <option value="KO">Korean</option>
+            <option value="LT">Lithuanian</option>
+            <option value="LV">Latvian</option>
+            <option value="NB">Norwegian Bokmål</option>
+            <option value="NL">Dutch</option>
+            <option value="PL">Polish</option>
+            <option value="PT">Portuguese</option>
+            <option value="RO">Romanian</option>
+            <option value="RU">Russian</option>
+            <option value="SK">Slovak</option>
+            <option value="SL">Slovenian</option>
+            <option value="SV">Swedish</option>
+            <option value="TH">Thai</option>
+            <option value="TR">Turkish</option>
+            <option value="UK">Ukrainian</option>
+            <option value="VI">Vietnamese</option>
+            <option value="ZH">Chinese</option>
+          </select>
+        </div>
+
+        <div class="lang-group">
+          <label>Target Language:</label>
+          <select id="targetLang">
+            <option value="AR">Arabic</option>
+            <option value="BG">Bulgarian</option>
+            <option value="CS">Czech</option>
+            <option value="DA">Danish</option>
+            <option value="DE">German</option>
+            <option value="EL">Greek</option>
+            <option value="EN-GB">English (British)</option>
+            <option value="EN-US" selected>English (American)</option>
+            <option value="ES">Spanish</option>
+            <option value="ES-419">Spanish (Latin American)</option>
+            <option value="ET">Estonian</option>
+            <option value="FI">Finnish</option>
+            <option value="FR">French</option>
+            <option value="HE">Hebrew</option>
+            <option value="HU">Hungarian</option>
+            <option value="ID">Indonesian</option>
+            <option value="IT">Italian</option>
+            <option value="JA">Japanese</option>
+            <option value="KO">Korean</option>
+            <option value="LT">Lithuanian</option>
+            <option value="LV">Latvian</option>
+            <option value="NB">Norwegian Bokmål</option>
+            <option value="NL">Dutch</option>
+            <option value="PL">Polish</option>
+            <option value="PT-BR">Portuguese (Brazilian)</option>
+            <option value="PT-PT">Portuguese (European)</option>
+            <option value="RO">Romanian</option>
+            <option value="RU">Russian</option>
+            <option value="SK">Slovak</option>
+            <option value="SL">Slovenian</option>
+            <option value="SV">Swedish</option>
+            <option value="TH">Thai</option>
+            <option value="TR">Turkish</option>
+            <option value="UK">Ukrainian</option>
+            <option value="VI">Vietnamese</option>
+            <option value="ZH-HANS">Chinese (Simplified)</option>
+            <option value="ZH-HANT">Chinese (Traditional)</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="generateBtn" onclick="generateTranslations()">Generate Blind Translations</button>
+    </div>
+  </div>
+
+  <!-- EVALUATE PANEL -->
+  <div class="panel" id="panel-evaluate">
+    <div id="eval-content"></div>
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="backToSetup()">← Start Over</button>
+      <button id="showResultsBtn" onclick="showResults()" style="background: var(--dui-color-green-400);">View Results →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS PANEL -->
+  <div class="panel" id="panel-results">
+    <div id="results-content"></div>
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="backToSetup()">← New Test</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = '/api';
+const CRITERIA = ['accuracy', 'fluency', 'terminology', 'style', 'consistency'];
+const CRITERIA_LABELS = {
+  accuracy: 'Accuracy',
+  fluency: 'Fluency',
+  terminology: 'Terminology',
+  style: 'Style',
+  consistency: 'Consistency',
+};
+const BLIND_LABELS = ['Translation A', 'Translation B', 'Translation C'];
+const COLORS = ['#42A2FF', '#8878FF', '#50B432'];
+const ENGINES = ['DeepL', 'Google Translate', 'ChatGPT'];
+
+let state = {
+  sourceText: '',
+  sourceLang: '',
+  targetLang: '',
+  translations: {},
+  blindMap: {},
+  scores: {},
+  latencies: {},
+};
+
+async function generateTranslations() {
+  const sourceText = document.getElementById('sourceText').value.trim();
+  const sourceLang = document.getElementById('sourceLang').value;
+  const targetLang = document.getElementById('targetLang').value;
+
+  if (!sourceText) {
+    alert('Please enter text to translate');
+    return;
+  }
+
+  state.sourceText = sourceText;
+  state.sourceLang = sourceLang;
+  state.targetLang = targetLang;
+  state.translations = {};
+  state.scores = {};
+
+  const generateBtn = document.getElementById('generateBtn');
+  generateBtn.disabled = true;
+  generateBtn.textContent = 'Translating...';
+
+  document.getElementById('eval-content').innerHTML = '<div class="loading">🔄 Generating translations from DeepL, Google Translate, and ChatGPT...</div>';
+  switchPanel('evaluate');
+
+  try {
+    const [deeplResult, googleResult, chatgptResult] = await Promise.all([
+      fetch(`${API_BASE}/translate/deepl`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
+      }).then(r => r.json()),
+      fetch(`${API_BASE}/translate/google`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
+      }).then(r => r.json()),
+      fetch(`${API_BASE}/translate/chatgpt`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
+      }).then(r => r.json())
+    ]);
+
+    state.translations['DeepL'] = deeplResult.translation || 'Translation failed';
+    state.translations['Google Translate'] = googleResult.translation || 'Translation failed';
+    state.translations['ChatGPT'] = chatgptResult.translation || 'Translation failed';
+    state.latencies['DeepL'] = deeplResult.latency || 0;
+    state.latencies['Google Translate'] = googleResult.latency || 0;
+    state.latencies['ChatGPT'] = chatgptResult.latency || 0;
+
+    // Create blind mapping (randomize)
+    const engineNames = [...ENGINES];
+    for (let i = engineNames.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [engineNames[i], engineNames[j]] = [engineNames[j], engineNames[i]];
+    }
+    BLIND_LABELS.forEach((label, i) => {
+      state.blindMap[label] = engineNames[i];
+    });
+
+    renderEvaluation();
+
+  } catch (error) {
+    alert('Error generating translations: ' + error.message);
+    switchPanel('setup');
+  } finally {
+    generateBtn.disabled = false;
+    generateBtn.textContent = 'Generate Blind Translations';
+  }
+}
+
+function renderEvaluation() {
+  let html = `
+    <div class="eval-source">
+      <div class="eval-source-label">Source Text</div>
+      <div class="eval-source-text">${escapeHtml(state.sourceText)}</div>
+    </div>
+  `;
+
+  BLIND_LABELS.forEach((blindLabel, idx) => {
+    const engineName = state.blindMap[blindLabel];
+    const translation = state.translations[engineName];
+    const scores = state.scores[blindLabel] || {};
+    const isScored = Object.keys(scores).length === CRITERIA.length;
+
+    html += `
+      <div class="translation-card ${isScored ? 'scored' : ''}">
+        <div class="translation-label">
+          ${blindLabel}
+          <span class="blind-tag">Identity Hidden</span>
+          ${isScored ? '<span class="scored-tag">✓ Scored</span>' : ''}
+        </div>
+        <div class="translation-text">${escapeHtml(translation)}</div>
+        <div class="criteria-grid">
+    `;
+
+    CRITERIA.forEach(c => {
+      const currentScore = scores[c] || 0;
+      html += `
+        <div class="criterion">
+          <span class="criterion-name">${CRITERIA_LABELS[c]}</span>
+          <div class="stars">
+            ${[1,2,3,4,5].map(v => `
+              <div class="star ${currentScore >= v ? 'active' : ''}"
+                   onclick="setScore('${blindLabel}', '${c}', ${v})"
+                   title="${v}/5">${v}</div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    });
+
+    html += `
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById('eval-content').innerHTML = html;
+}
+
+function setScore(blindLabel, criterion, value) {
+  if (!state.scores[blindLabel]) state.scores[blindLabel] = {};
+  state.scores[blindLabel][criterion] = value;
+  renderEvaluation();
+}
+
+function showResults() {
+  let allScored = true;
+  BLIND_LABELS.forEach(label => {
+    const scores = state.scores[label] || {};
+    if (Object.keys(scores).length < CRITERIA.length) {
+      allScored = false;
+    }
+  });
+
+  if (!allScored) {
+    alert('Please score all translations on all criteria before viewing results.');
+    return;
+  }
+
+  switchPanel('results');
+  renderResults();
+}
+
+function renderResults() {
+  const engineScores = {};
+  const engineCriteriaScores = {};
+
+  ENGINES.forEach(name => {
+    engineScores[name] = [];
+    engineCriteriaScores[name] = {};
+    CRITERIA.forEach(c => engineCriteriaScores[name][c] = []);
+  });
+
+  BLIND_LABELS.forEach(blindLabel => {
+    const engineName = state.blindMap[blindLabel];
+    const scores = state.scores[blindLabel] || {};
+    const vals = Object.values(scores);
+
+    if (vals.length > 0) {
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      engineScores[engineName].push(avg);
+
+      CRITERIA.forEach(c => {
+        if (scores[c]) engineCriteriaScores[engineName][c].push(scores[c]);
+      });
+    }
+  });
+
+  const engineAvgs = {};
+  let maxAvg = 0;
+  let winner = '';
+
+  ENGINES.forEach(name => {
+    const vals = engineScores[name];
+    const avg = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+    engineAvgs[name] = avg;
+    if (avg > maxAvg) { maxAvg = avg; winner = name; }
+  });
+
+  let html = '<h2 style="color: var(--dui-color-gray-900); margin-bottom: 20px; font-size: 28px;">🏆 Results — Identities Revealed</h2>';
+  html += '<div class="results-grid">';
+
+  const sortedEngines = [...ENGINES].sort((a, b) => (engineAvgs[b] || 0) - (engineAvgs[a] || 0));
+
+  sortedEngines.forEach((name, i) => {
+    const avg = engineAvgs[name] || 0;
+    const isWinner = name === winner;
+    const color = COLORS[ENGINES.indexOf(name)];
+    const latency = state.latencies[name] || 0;
+
+    html += `
+      <div class="result-card ${isWinner ? 'winner' : ''}">
+        <div class="result-engine">${name}</div>
+        <div class="result-score">${avg.toFixed(2)}</div>
+        <div class="result-detail">Latency: ${latency}ms</div>
+    `;
+
+    CRITERIA.forEach(c => {
+      const cVals = engineCriteriaScores[name][c];
+      const cAvg = cVals.length > 0 ? cVals.reduce((a, b) => a + b, 0) / cVals.length : 0;
+      html += `
+        <div class="result-bar-row">
+          <span class="result-bar-label">${CRITERIA_LABELS[c]}</span>
+          <div class="result-bar-track">
+            <div class="result-bar-fill" style="width:${cAvg / 5 * 100}%; background:${color};"></div>
+          </div>
+          <span class="result-bar-val">${cAvg.toFixed(1)}</span>
+        </div>
+      `;
+    });
+
+    html += '</div>';
+  });
+
+  html += '</div>';
+
+  // Reveal section
+  html += '<div class="reveal-section"><h2>Translation Reveal</h2>';
+  BLIND_LABELS.forEach(label => {
+    const engineName = state.blindMap[label];
+    const translation = state.translations[engineName];
+    html += `
+      <div class="reveal-item">
+        <div class="reveal-label">${label} = ${engineName}</div>
+        <div class="reveal-text">${escapeHtml(translation)}</div>
+      </div>
+    `;
+  });
+  html += '</div>';
+
+  document.getElementById('results-content').innerHTML = html;
+}
+
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`panel-${name}`).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function backToSetup() {
+  state = {
+    sourceText: '',
+    sourceLang: '',
+    targetLang: '',
+    translations: {},
+    blindMap: {},
+    scores: {},
+    latencies: {},
+  };
+  switchPanel('setup');
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+</script>
+
+</body>
+</html>

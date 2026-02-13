@@ -11,7 +11,8 @@ spec:
     metadata:
       labels:
         allow-from: public
-        allow-to/fal-ingress: "true" #allow-to/internet: "true" 
+        allow-to/fal-ingress: "true"
+        allow-to/internet: "true"
         app: translation-quality-dashboard
     spec:
       containers:

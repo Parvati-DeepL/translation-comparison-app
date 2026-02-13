@@ -322,40 +322,53 @@ app.post('/api/analyze', async (req, res) => {
     try {
         const { source_text, target_lang, translations, latencies } = req.body;
 
-        const prompt = `Score these translations 1-5 on: Accuracy, Fluency, Terminology, Style, Consistency, Understandability.
+        const prompt = `You are a professional translation quality evaluator. Analyze these three translations in detail.
 
-Original: "${source_text}" → ${target_lang}
+Original text: "${source_text}" → ${target_lang}
 
-DeepL: "${translations.deepl}" (${latencies?.deepl}ms)
-Google: "${translations.google}" (${latencies?.google}ms)
-ChatGPT: "${translations.chatgpt}" (${latencies?.chatgpt}ms)
+**DeepL:** "${translations.deepl}" (${latencies?.deepl}ms)
+**Google:** "${translations.google}" (${latencies?.google}ms)
+**ChatGPT:** "${translations.chatgpt}" (${latencies?.chatgpt}ms)
+
+IMPORTANT RULES:
+- NEVER use "N/A" or leave any field blank
+- ALWAYS provide specific analysis with concrete examples from the translations
+- Be critical - don't give 5/5 unless truly perfect
+- Point out specific errors, awkward phrasing, or improvements
+- Every score must have a detailed explanation with examples
 
 Format:
 ## DeepL Translation
-**Accuracy:** [score]/5 - [brief reason]
-**Fluency:** [score]/5 - [brief reason]
-**Terminology:** [score]/5 - [brief reason]
-**Style:** [score]/5 - [brief reason]
-**Consistency:** [score]/5 - [brief reason]
-**Understandability:** [score]/5 - [brief reason]
+**Accuracy:** [score]/5 - [Detailed explanation citing specific words/phrases from the translation]
+**Fluency:** [score]/5 - [Detailed explanation citing specific examples of naturalness or awkwardness]
+**Terminology:** [score]/5 - [Detailed explanation of word choices with examples]
+**Style:** [score]/5 - [Detailed explanation of tone and register with examples]
+**Consistency:** [score]/5 - [Detailed explanation of internal consistency with examples]
+**Understandability:** [score]/5 - [Detailed explanation of clarity with examples]
 **Overall Score:** [average]/5
 
 ## Google Translate
-[same format]
+[same detailed format with specific examples]
 
-## ChatGPT
-[same format]
+## ChatGPT Translation
+[same detailed format with specific examples]
+
+## Comparative Analysis
+**Accuracy Comparison:** Compare all three engines on meaning preservation. Which handled the source meaning best? Cite specific differences.
+**Fluency Comparison:** Compare naturalness and readability. Which sounds most natural? Give examples.
+**Terminology Comparison:** Compare word choices. Which used the best terminology? Give examples.
+**Style Comparison:** Compare tone and register. Which matched the source style best? Give examples.
+**Consistency Comparison:** Compare internal consistency. Which was most coherent? Give examples.
+**Understandability Comparison:** Compare clarity. Which is easiest to understand? Give examples.
 
 ## Summary
-Best for Accuracy: [Engine] - [why]
-Best for Fluency: [Engine] - [why]
-Best for Understandability: [Engine] - [why]
-Fastest: [Engine]
-Recommendation: [Engine] - [why]`;
+**Best Overall:** [Engine] - [detailed reasoning with specific strengths]
+**Fastest:** [Engine] (${latencies?.deepl}ms vs ${latencies?.google}ms vs ${latencies?.chatgpt}ms)
+**Recommendation:** [Engine] - [specific use case recommendations explaining when to use each engine]`;
 
         const message = await anthropic.messages.create({
-            model: 'claude-3-5-haiku-20241022',
-            max_tokens: 1200,
+            model: 'claude-3-7-haiku-20250219',
+            max_tokens: 2000,
             messages: [{
                 role: 'user',
                 content: prompt
