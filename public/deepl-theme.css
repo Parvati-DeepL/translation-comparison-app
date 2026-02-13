@@ -1,0 +1,835 @@
+/* Import base design tokens */
+@font-face {
+	font-family: "roboto";
+	font-style: normal;
+	font-weight: 400;
+	src: url("/fonts/roboto-regular.woff2") format("woff2");
+	font-display: fallback;
+}
+@font-face {
+	font-family: "noto";
+	font-style: normal;
+	font-weight: 400;
+	src: url("/fonts/open-sans-v17-latin-regular.woff2") format("woff2");
+	font-display: fallback;
+}
+/**
+ * [hv_1.1|Classification: CONFIDENTIAL, DeepL SE]
+ * For changes please contact the @design-system-team on Slack
+ */
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+:root {
+  --dui-color-opacity-light-0: rgba(0, 0, 0, 0);
+  --dui-color-opacity-light-3: rgba(0, 0, 0, 0.03);
+  --dui-color-opacity-light-5: rgba(0, 0, 0, 0.05);
+  --dui-color-opacity-light-10: rgba(0, 0, 0, 0.1);
+  --dui-color-opacity-light-15: rgba(0, 0, 0, 0.15);
+  --dui-color-opacity-light-25: rgba(0, 0, 0, 0.25);
+  --dui-color-opacity-light-35: rgba(0, 0, 0, 0.35);
+  --dui-color-opacity-light-50: rgba(0, 0, 0, 0.5);
+  --dui-color-opacity-dark-25: rgba(255, 255, 255, 0.25);
+  --dui-color-opacity-dark-35: rgba(255, 255, 255, 0.35);
+  --dui-color-opacity-debug-25: rgba(109, 92, 216, 0.25);
+  --dui-color-opacity-debug-100: rgb(109, 92, 216);
+  --dui-color-blue-50: rgb(224, 240, 255);
+  --dui-color-blue-100: rgb(207, 231, 255);
+  --dui-color-blue-200: rgb(151, 202, 255);
+  --dui-color-blue-300: rgb(96, 175, 255);
+  --dui-color-blue-400: rgb(46, 145, 236);
+  --dui-color-blue-500: rgb(0, 112, 201);
+  --dui-color-blue-600: rgb(0, 83, 169);
+  --dui-color-blue-700: rgb(0, 56, 141);
+  --dui-color-blue-800: rgb(0, 31, 115);
+  --dui-color-blue-900: rgb(0, 5, 96);
+  --dui-color-purple-50: rgb(244, 244, 255);
+  --dui-color-purple-100: rgb(227, 227, 255);
+  --dui-color-purple-200: rgb(195, 192, 255);
+  --dui-color-purple-300: rgb(169, 159, 255);
+  --dui-color-purple-400: rgb(139, 123, 255);
+  --dui-color-purple-500: rgb(109, 92, 216);
+  --dui-color-purple-600: rgb(84, 68, 172);
+  --dui-color-purple-700: rgb(61, 49, 130);
+  --dui-color-purple-800: rgb(40, 31, 91);
+  --dui-color-purple-900: rgb(24, 18, 61);
+  --dui-color-green-50: rgb(222, 253, 238);
+  --dui-color-green-100: rgb(156, 247, 209);
+  --dui-color-green-200: rgb(67, 222, 169);
+  --dui-color-green-300: rgb(0, 194, 143);
+  --dui-color-green-400: rgb(0, 161, 116);
+  --dui-color-green-500: rgb(0, 127, 89);
+  --dui-color-green-600: rgb(0, 97, 67);
+  --dui-color-green-700: rgb(0, 71, 48);
+  --dui-color-green-800: rgb(0, 48, 31);
+  --dui-color-green-900: rgb(0, 30, 18);
+  --dui-color-red-50: rgb(255, 233, 229);
+  --dui-color-red-100: rgb(255, 221, 216);
+  --dui-color-red-200: rgb(255, 178, 167);
+  --dui-color-red-300: rgb(255, 137, 120);
+  --dui-color-red-400: rgb(249, 85, 62);
+  --dui-color-red-500: rgb(195, 67, 49);
+  --dui-color-red-600: rgb(150, 51, 38);
+  --dui-color-red-700: rgb(111, 38, 28);
+  --dui-color-red-800: rgb(74, 25, 19);
+  --dui-color-red-900: rgb(45, 16, 11);
+  --dui-color-yellow-50: rgb(255, 246, 197);
+  --dui-color-yellow-100: rgb(255, 229, 94);
+  --dui-color-yellow-200: rgb(232, 195, 0);
+  --dui-color-yellow-300: rgb(201, 168, 0);
+  --dui-color-yellow-400: rgb(167, 140, 0);
+  --dui-color-yellow-500: rgb(130, 110, 0);
+  --dui-color-yellow-600: rgb(100, 84, 0);
+  --dui-color-yellow-700: rgb(73, 61, 0);
+  --dui-color-yellow-800: rgb(48, 41, 0);
+  --dui-color-yellow-900: rgb(30, 25, 0);
+  --dui-color-gray-0: rgb(250, 250, 250);
+  --dui-color-gray-50: rgb(245, 245, 245);
+  --dui-color-gray-100: rgb(229, 229, 229);
+  --dui-color-gray-200: rgb(198, 198, 198);
+  --dui-color-gray-300: rgb(171, 171, 171);
+  --dui-color-gray-400: rgb(142, 142, 142);
+  --dui-color-gray-500: rgb(111, 111, 111);
+  --dui-color-gray-600: rgb(85, 85, 85);
+  --dui-color-gray-700: rgb(62, 62, 62);
+  --dui-color-gray-800: rgb(41, 41, 41);
+  --dui-color-gray-900: rgb(25, 25, 25);
+  --dui-color-white: rgb(255, 255, 255);
+  --dui-color-black: rgb(0, 0, 0);
+  --dui-color-brand: rgb(15, 43, 70);
+  --dui-color-transparent: rgba(255, 255, 255, 0);
+  --dui-color-background-app: light-dark(rgb(255, 255, 255), rgb(25, 25, 25));
+  --dui-color-background-surface: light-dark(rgb(255, 255, 255), rgb(41, 41, 41));
+  --dui-color-background-surface-invert: light-dark(rgb(41, 41, 41), rgb(255, 255, 255));
+  --dui-color-background-surface-canvas: light-dark(rgb(255, 255, 255), rgb(41, 41, 41));
+  --dui-color-background-surface-canvas-secondary: light-dark(rgb(245, 245, 245), rgb(25, 25, 25));
+  --dui-color-background-surface-neutral: light-dark(rgb(198, 198, 198), rgb(111, 111, 111));
+  --dui-color-background-surface-neutral-hover: light-dark(rgb(171, 171, 171), rgb(85, 85, 85));
+  --dui-color-background-surface-neutral-pressed: light-dark(rgb(142, 142, 142), rgb(62, 62, 62));
+  --dui-color-background-surface-neutral-muted: light-dark(rgb(229, 229, 229), rgb(85, 85, 85));
+  --dui-color-background-surface-neutral-muted-hover: light-dark(rgb(198, 198, 198), rgb(62, 62, 62));
+  --dui-color-background-surface-neutral-muted-pressed: light-dark(rgb(171, 171, 171), rgb(41, 41, 41));
+  --dui-color-background-surface-info: light-dark(rgb(0, 112, 201), rgb(151, 202, 255));
+  --dui-color-background-surface-info-muted: light-dark(rgb(224, 240, 255), rgb(0, 56, 141));
+  --dui-color-background-surface-success: light-dark(rgb(0, 127, 89), rgb(67, 222, 169));
+  --dui-color-background-surface-success-muted: light-dark(rgb(222, 253, 238), rgb(0, 71, 48));
+  --dui-color-background-surface-warning: light-dark(rgb(201, 168, 0), rgb(232, 195, 0));
+  --dui-color-background-surface-warning-muted: light-dark(rgb(255, 246, 197), rgb(130, 110, 0));
+  --dui-color-background-surface-danger: light-dark(rgb(195, 67, 49), rgb(255, 178, 167));
+  --dui-color-background-surface-danger-muted: light-dark(rgb(255, 233, 229), rgb(111, 38, 28));
+  --dui-color-background-surface-primary: light-dark(rgb(0, 112, 201), rgb(96, 175, 255));
+  --dui-color-background-surface-primary-muted: light-dark(rgb(224, 240, 255), rgb(0, 56, 141));
+  --dui-color-background-action: light-dark(rgb(255, 255, 255), rgb(41, 41, 41));
+  --dui-color-background-action-active: light-dark(rgb(224, 240, 255), rgb(0, 56, 141));
+  --dui-color-background-action-active-alternative: light-dark(rgb(244, 244, 255), rgb(61, 49, 130));
+  --dui-color-background-action-brand: light-dark(rgb(15, 43, 70), rgb(255, 255, 255));
+  --dui-color-background-action-basic: light-dark(rgb(255, 255, 255), rgb(41, 41, 41));
+  --dui-color-background-action-basic-hover: light-dark(rgb(245, 245, 245), rgb(62, 62, 62));
+  --dui-color-background-action-basic-pressed: light-dark(rgb(229, 229, 229), rgb(25, 25, 25));
+  --dui-color-background-action-ghost: light-dark(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0));
+  --dui-color-background-action-ghost-hover: light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.15));
+  --dui-color-background-action-ghost-pressed: light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.25));
+  --dui-color-background-action-disabled: light-dark(rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.15));
+  --dui-color-background-action-primary: light-dark(rgb(0, 112, 201), rgb(0, 112, 201));
+  --dui-color-background-action-primary-hover: light-dark(rgb(0, 83, 169), rgb(0, 83, 169));
+  --dui-color-background-action-primary-pressed: light-dark(rgb(0, 56, 141), rgb(0, 56, 141));
+  --dui-color-background-action-danger: light-dark(rgb(195, 67, 49), rgb(195, 67, 49));
+  --dui-color-background-action-danger-hover: light-dark(rgb(150, 51, 38), rgb(150, 51, 38));
+  --dui-color-background-action-danger-pressed: light-dark(rgb(111, 38, 28), rgb(111, 38, 28));
+  --dui-color-background-overlay: light-dark(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5));
+  --dui-color-text-default: light-dark(rgb(41, 41, 41), rgb(245, 245, 245));
+  --dui-color-text-default-invert: light-dark(rgb(245, 245, 245), rgb(41, 41, 41));
+  --dui-color-text-muted: light-dark(rgb(111, 111, 111), rgb(171, 171, 171));
+  --dui-color-text-info: light-dark(rgb(0, 56, 141), rgb(224, 240, 255));
+  --dui-color-text-success: light-dark(rgb(0, 71, 48), rgb(222, 253, 238));
+  --dui-color-text-warning: light-dark(rgb(73, 61, 0), rgb(255, 246, 197));
+  --dui-color-text-danger: light-dark(rgb(111, 38, 28), rgb(255, 233, 229));
+  --dui-color-text-info-muted: light-dark(rgb(0, 112, 201), rgb(96, 175, 255));
+  --dui-color-text-success-muted: light-dark(rgb(0, 127, 89), rgb(0, 194, 143));
+  --dui-color-text-warning-muted: light-dark(rgb(130, 110, 0), rgb(201, 168, 0));
+  --dui-color-text-danger-muted: light-dark(rgb(195, 67, 49), rgb(255, 137, 120));
+  --dui-color-text-action: light-dark(rgb(41, 41, 41), rgb(245, 245, 245));
+  --dui-color-text-action-invert: light-dark(rgb(245, 245, 245), rgb(41, 41, 41));
+  --dui-color-text-action-active: light-dark(rgb(0, 83, 169), rgb(224, 240, 255));
+  --dui-color-text-action-active-alternative: light-dark(rgb(84, 68, 172), rgb(244, 244, 255));
+  --dui-color-text-action-basic: light-dark(rgb(41, 41, 41), rgb(245, 245, 245));
+  --dui-color-text-action-ghost: light-dark(rgb(41, 41, 41), rgb(245, 245, 245));
+  --dui-color-text-action-primary: light-dark(rgb(224, 240, 255), rgb(224, 240, 255));
+  --dui-color-text-action-danger: light-dark(rgb(255, 233, 229), rgb(255, 233, 229));
+  --dui-color-text-action-disabled: light-dark(rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.25));
+  --dui-color-text-link: light-dark(rgb(0, 112, 201), rgb(224, 240, 255));
+  --dui-color-text-link-hover: light-dark(rgb(0, 83, 169), rgb(207, 231, 255));
+  --dui-color-text-link-pressed: light-dark(rgb(0, 56, 141), rgb(151, 202, 255));
+  --dui-color-text-link-disabled: light-dark(rgba(0, 0, 0, 0.25), rgb(142, 142, 142));
+  --dui-color-text-white: light-dark(rgb(255, 255, 255), rgb(255, 255, 255));
+  --dui-color-text-black: light-dark(rgb(0, 0, 0), rgb(0, 0, 0));
+  --dui-color-text-brand: light-dark(rgb(15, 43, 70), rgb(15, 43, 70));
+  --dui-color-border-default: light-dark(rgb(229, 229, 229), rgb(62, 62, 62));
+  --dui-color-border-default-invert: light-dark(rgb(41, 41, 41), rgb(245, 245, 245));
+  --dui-color-border-action-basic-default: light-dark(rgb(229, 229, 229), rgb(85, 85, 85));
+  --dui-color-border-action-basic-active: light-dark(rgb(224, 240, 255), rgb(0, 56, 141));
+  --dui-color-border-action-basic-hover: light-dark(rgb(198, 198, 198), rgb(62, 62, 62));
+  --dui-color-border-action-basic-pressed: light-dark(rgb(171, 171, 171), rgb(25, 25, 25));
+  --dui-color-border-action-disabled: light-dark(rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.25));
+  --dui-color-border-action-active: light-dark(rgb(0, 112, 201), rgb(0, 112, 201));
+  --dui-color-border-action-active-alternative: light-dark(rgb(109, 92, 216), rgb(109, 92, 216));
+  --dui-color-border-action-secondary-default: light-dark(rgb(171, 171, 171), rgb(85, 85, 85));
+  --dui-color-border-action-secondary-hover: light-dark(rgb(142, 142, 142), rgb(62, 62, 62));
+  --dui-color-border-action-danger: light-dark(rgb(195, 67, 49), rgb(195, 67, 49));
+  --dui-color-border-action-success: light-dark(rgb(0, 127, 89), rgb(0, 127, 89));
+  --dui-color-border-surface-info: light-dark(rgb(0, 112, 201), rgb(46, 145, 236));
+  --dui-color-border-surface-success: light-dark(rgb(0, 127, 89), rgb(0, 161, 116));
+  --dui-color-border-surface-warning: light-dark(rgb(130, 110, 0), rgb(167, 140, 0));
+  --dui-color-border-surface-danger: light-dark(rgb(195, 67, 49), rgb(249, 85, 62));
+  --dui-color-border-focus: light-dark(rgb(0, 112, 201), rgb(255, 255, 255));
+  --dui-color-border-debug: light-dark(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0));
+  --dui-dimension-0: 0;
+  --dui-dimension-1: 0.0625rem;
+  --dui-dimension-2: 0.125rem;
+  --dui-dimension-4: 0.25rem;
+  --dui-dimension-6: 0.375rem;
+  --dui-dimension-8: 0.5rem;
+  --dui-dimension-10: 0.625rem;
+  --dui-dimension-12: 0.75rem;
+  --dui-dimension-14: 0.875rem;
+  --dui-dimension-16: 1rem;
+  --dui-dimension-18: 1.125rem;
+  --dui-dimension-20: 1.25rem;
+  --dui-dimension-24: 1.5rem;
+  --dui-dimension-28: 1.75rem;
+  --dui-dimension-32: 2rem;
+  --dui-dimension-36: 2.25rem;
+  --dui-dimension-40: 2.5rem;
+  --dui-dimension-48: 3rem;
+  --dui-dimension-64: 4rem;
+  --dui-dimension-80: 5rem;
+  --dui-dimension-96: 6rem;
+  --dui-dimension-300: 18.75rem;
+  --dui-dimension-320: 20rem;
+  --dui-dimension-560: 35rem;
+  --dui-dimension-600: 37.5rem;
+  --dui-dimension-9999: 624.9375rem;
+  --dui-dimension-negative-1: -0.0625rem;
+  --dui-dimension-negative-2: -0.125rem;
+  --dui-dimension-negative-4: -0.25rem;
+  --dui-dimension-negative-6: -0.375rem;
+  --dui-dimension-negative-8: -0.5rem;
+  --dui-dimension-negative-10: -0.625rem;
+  --dui-dimension-negative-12: -0.75rem;
+  --dui-dimension-negative-16: -1rem;
+  --dui-dimension-negative-20: -1.25rem;
+  --dui-dimension-negative-24: -1.5rem;
+  --dui-dimension-negative-32: -2rem;
+  --dui-dimension-negative-36: -2.25rem;
+  --dui-dimension-negative-40: -2.5rem;
+  --dui-dimension-negative-48: -3rem;
+  --dui-dimension-negative-64: -3.9375rem;
+  --dui-dimension-negative-80: -5rem;
+  --dui-dimension-negative-9999: -624.9375rem;
+  --dui-weight-400: 400;
+  --dui-weight-600: 600;
+  --dui-shadow-default: light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0));
+  --dui-shadow-muted: light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0));
+  --dui-spacing-0: 0;
+  --dui-spacing-1: 0.0625rem;
+  --dui-spacing-2: 0.125rem;
+  --dui-spacing-4: 0.25rem;
+  --dui-spacing-6: 0.375rem;
+  --dui-spacing-8: 0.5rem;
+  --dui-spacing-10: 0.625rem;
+  --dui-spacing-12: 0.75rem;
+  --dui-spacing-16: 1rem;
+  --dui-spacing-20: 1.25rem;
+  --dui-spacing-24: 1.5rem;
+  --dui-spacing-32: 2rem;
+  --dui-spacing-36: 2.25rem;
+  --dui-spacing-40: 2.5rem;
+  --dui-spacing-80: 5rem;
+  --dui-spacing-96: 6rem;
+  --dui-spacing-300: 18.75rem;
+  --dui-spacing-320: 20rem;
+  --dui-spacing-560: 35rem;
+  --dui-spacing-600: 37.5rem;
+  --dui-spacing-negative-1: -0.0625rem;
+  --dui-spacing-negative-2: -0.125rem;
+  --dui-spacing-negative-4: -0.25rem;
+  --dui-spacing-negative-6: -0.375rem;
+  --dui-spacing-negative-8: -0.5rem;
+  --dui-spacing-negative-10: -0.625rem;
+  --dui-spacing-negative-12: -0.75rem;
+  --dui-spacing-negative-16: -1rem;
+  --dui-spacing-negative-20: -1.25rem;
+  --dui-spacing-negative-24: -1.5rem;
+  --dui-spacing-negative-32: -2rem;
+  --dui-spacing-negative-36: -2.25rem;
+  --dui-spacing-negative-40: -2.5rem;
+  --dui-spacing-negative-80: -5rem;
+  --dui-border-width-1: 0.0625rem;
+  --dui-border-width-2: 0.125rem;
+  --dui-border-radius-0: 0;
+  --dui-border-radius-2: 0.125rem;
+  --dui-border-radius-4: 0.25rem;
+  --dui-border-radius-6: 0.375rem;
+  --dui-border-radius-8: 0.5rem;
+  --dui-border-radius-12: 0.75rem;
+  --dui-border-radius-16: 1rem;
+  --dui-border-radius-full: 624.9375rem;
+  --dui-typography-font-size-8: 0.5rem;
+  --dui-typography-font-size-12: 0.75rem;
+  --dui-typography-font-size-14: 0.875rem;
+  --dui-typography-font-size-16: 1rem;
+  --dui-typography-font-size-20: 1.25rem;
+  --dui-typography-font-size-24: 1.5rem;
+  --dui-typography-font-size-32: 2rem;
+  --dui-typography-font-weight-400: 400;
+  --dui-typography-font-weight-600: 600;
+  --dui-typography-line-height-12: 0.75rem;
+  --dui-typography-line-height-16: 1rem;
+  --dui-typography-line-height-20: 1.25rem;
+  --dui-typography-line-height-24: 1.5rem;
+  --dui-typography-line-height-28: 1.75rem;
+  --dui-typography-line-height-32: 2rem;
+  --dui-typography-line-height-36: 2.25rem;
+  --dui-drop-shadow-small-layer-0-color: light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1));
+  --dui-drop-shadow-small-layer-0-offset-x: 0;
+  --dui-drop-shadow-small-layer-0-offset-y: 0.0625rem;
+  --dui-drop-shadow-small-layer-0-blur: 0.25rem;
+  --dui-drop-shadow-small-layer-0-spread: 0;
+  --dui-drop-shadow-default-layer-0-color: light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1));
+  --dui-drop-shadow-default-layer-0-offset-x: 0;
+  --dui-drop-shadow-default-layer-0-offset-y: 0.125rem;
+  --dui-drop-shadow-default-layer-0-blur: 0.5rem;
+  --dui-drop-shadow-default-layer-0-spread: 0;
+  --dui-drop-shadow-default-layer-1-color: light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05));
+  --dui-drop-shadow-default-layer-1-offset-x: 0;
+  --dui-drop-shadow-default-layer-1-offset-y: 0.125rem;
+  --dui-drop-shadow-default-layer-1-blur: 1rem;
+  --dui-drop-shadow-default-layer-1-spread: 0.0625rem;
+  --dui-drop-shadow-large-layer-0-color: light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1));
+  --dui-drop-shadow-large-layer-0-offset-x: 0;
+  --dui-drop-shadow-large-layer-0-offset-y: 0.25rem;
+  --dui-drop-shadow-large-layer-0-blur: 1rem;
+  --dui-drop-shadow-large-layer-0-spread: 0;
+  --dui-drop-shadow-large-layer-1-color: light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05));
+  --dui-drop-shadow-large-layer-1-offset-x: 0;
+  --dui-drop-shadow-large-layer-1-offset-y: 0.5rem;
+  --dui-drop-shadow-large-layer-1-blur: 2rem;
+  --dui-drop-shadow-large-layer-1-spread: 0.0625rem;
+  --dui-color-opacity-light-0-hex: #000000;
+  --dui-color-opacity-light-3-hex: #000000;
+  --dui-color-opacity-light-5-hex: #000000;
+  --dui-color-opacity-light-10-hex: #000000;
+  --dui-color-opacity-light-15-hex: #000000;
+  --dui-color-opacity-light-25-hex: #000000;
+  --dui-color-opacity-light-35-hex: #000000;
+  --dui-color-opacity-light-50-hex: #000000;
+  --dui-color-opacity-dark-25-hex: #ffffff;
+  --dui-color-opacity-dark-35-hex: #ffffff;
+  --dui-color-opacity-debug-25-hex: #6d5cd8;
+  --dui-color-opacity-debug-100-hex: #6d5cd8;
+  --dui-color-blue-50-hex: #e0f0ff;
+  --dui-color-blue-100-hex: #cfe7ff;
+  --dui-color-blue-200-hex: #97caff;
+  --dui-color-blue-300-hex: #60afff;
+  --dui-color-blue-400-hex: #2e91ec;
+  --dui-color-blue-500-hex: #0070c9;
+  --dui-color-blue-600-hex: #0053a9;
+  --dui-color-blue-700-hex: #00388d;
+  --dui-color-blue-800-hex: #001f73;
+  --dui-color-blue-900-hex: #000560;
+  --dui-color-purple-50-hex: #f4f4ff;
+  --dui-color-purple-100-hex: #e3e3ff;
+  --dui-color-purple-200-hex: #c3c0ff;
+  --dui-color-purple-300-hex: #a99fff;
+  --dui-color-purple-400-hex: #8b7bff;
+  --dui-color-purple-500-hex: #6d5cd8;
+  --dui-color-purple-600-hex: #5444ac;
+  --dui-color-purple-700-hex: #3d3182;
+  --dui-color-purple-800-hex: #281f5b;
+  --dui-color-purple-900-hex: #18123d;
+  --dui-color-green-50-hex: #defdee;
+  --dui-color-green-100-hex: #9cf7d1;
+  --dui-color-green-200-hex: #43dea9;
+  --dui-color-green-300-hex: #00c28f;
+  --dui-color-green-400-hex: #00a174;
+  --dui-color-green-500-hex: #007f59;
+  --dui-color-green-600-hex: #006143;
+  --dui-color-green-700-hex: #004730;
+  --dui-color-green-800-hex: #00301f;
+  --dui-color-green-900-hex: #001e12;
+  --dui-color-red-50-hex: #ffe9e5;
+  --dui-color-red-100-hex: #ffddd8;
+  --dui-color-red-200-hex: #ffb2a7;
+  --dui-color-red-300-hex: #ff8978;
+  --dui-color-red-400-hex: #f9553e;
+  --dui-color-red-500-hex: #c34331;
+  --dui-color-red-600-hex: #963326;
+  --dui-color-red-700-hex: #6f261c;
+  --dui-color-red-800-hex: #4a1913;
+  --dui-color-red-900-hex: #2d100b;
+  --dui-color-yellow-50-hex: #fff6c5;
+  --dui-color-yellow-100-hex: #ffe55e;
+  --dui-color-yellow-200-hex: #e8c300;
+  --dui-color-yellow-300-hex: #c9a800;
+  --dui-color-yellow-400-hex: #a78c00;
+  --dui-color-yellow-500-hex: #826e00;
+  --dui-color-yellow-600-hex: #645400;
+  --dui-color-yellow-700-hex: #493d00;
+  --dui-color-yellow-800-hex: #302900;
+  --dui-color-yellow-900-hex: #1e1900;
+  --dui-color-gray-0-hex: #fafafa;
+  --dui-color-gray-50-hex: #f5f5f5;
+  --dui-color-gray-100-hex: #e5e5e5;
+  --dui-color-gray-200-hex: #c6c6c6;
+  --dui-color-gray-300-hex: #ababab;
+  --dui-color-gray-400-hex: #8e8e8e;
+  --dui-color-gray-500-hex: #6f6f6f;
+  --dui-color-gray-600-hex: #555555;
+  --dui-color-gray-700-hex: #3e3e3e;
+  --dui-color-gray-800-hex: #292929;
+  --dui-color-gray-900-hex: #191919;
+  --dui-color-white-hex: #ffffff;
+  --dui-color-black-hex: #000000;
+  --dui-color-brand-hex: #0f2b46;
+  --dui-color-transparent-hex: #ffffff;
+  --dui-color-background-app-hex: #ffffff;
+  --dui-color-background-surface-hex: #ffffff;
+  --dui-color-background-surface-invert-hex: #292929;
+  --dui-color-background-surface-canvas-hex: #ffffff;
+  --dui-color-background-surface-canvas-secondary-hex: #f5f5f5;
+  --dui-color-background-surface-neutral-hex: #c6c6c6;
+  --dui-color-background-surface-neutral-hover-hex: #ababab;
+  --dui-color-background-surface-neutral-pressed-hex: #8e8e8e;
+  --dui-color-background-surface-neutral-muted-hex: #e5e5e5;
+  --dui-color-background-surface-neutral-muted-hover-hex: #c6c6c6;
+  --dui-color-background-surface-neutral-muted-pressed-hex: #ababab;
+  --dui-color-background-surface-info-hex: #0070c9;
+  --dui-color-background-surface-info-muted-hex: #e0f0ff;
+  --dui-color-background-surface-success-hex: #007f59;
+  --dui-color-background-surface-success-muted-hex: #defdee;
+  --dui-color-background-surface-warning-hex: #c9a800;
+  --dui-color-background-surface-warning-muted-hex: #fff6c5;
+  --dui-color-background-surface-danger-hex: #c34331;
+  --dui-color-background-surface-danger-muted-hex: #ffe9e5;
+  --dui-color-background-surface-primary-hex: #0070c9;
+  --dui-color-background-surface-primary-muted-hex: #e0f0ff;
+  --dui-color-background-action-hex: #ffffff;
+  --dui-color-background-action-active-hex: #e0f0ff;
+  --dui-color-background-action-active-alternative-hex: #f4f4ff;
+  --dui-color-background-action-brand-hex: #0f2b46;
+  --dui-color-background-action-basic-hex: #ffffff;
+  --dui-color-background-action-basic-hover-hex: #f5f5f5;
+  --dui-color-background-action-basic-pressed-hex: #e5e5e5;
+  --dui-color-background-action-ghost-hex: #ffffff;
+  --dui-color-background-action-ghost-hover-hex: #000000;
+  --dui-color-background-action-ghost-pressed-hex: #000000;
+  --dui-color-background-action-disabled-hex: #000000;
+  --dui-color-background-action-primary-hex: #0070c9;
+  --dui-color-background-action-primary-hover-hex: #0053a9;
+  --dui-color-background-action-primary-pressed-hex: #00388d;
+  --dui-color-background-action-danger-hex: #c34331;
+  --dui-color-background-action-danger-hover-hex: #963326;
+  --dui-color-background-action-danger-pressed-hex: #6f261c;
+  --dui-color-background-overlay-hex: #000000;
+  --dui-color-text-default-hex: #292929;
+  --dui-color-text-default-invert-hex: #f5f5f5;
+  --dui-color-text-muted-hex: #6f6f6f;
+  --dui-color-text-info-hex: #00388d;
+  --dui-color-text-success-hex: #004730;
+  --dui-color-text-warning-hex: #493d00;
+  --dui-color-text-danger-hex: #6f261c;
+  --dui-color-text-info-muted-hex: #0070c9;
+  --dui-color-text-success-muted-hex: #007f59;
+  --dui-color-text-warning-muted-hex: #826e00;
+  --dui-color-text-danger-muted-hex: #c34331;
+  --dui-color-text-action-hex: #292929;
+  --dui-color-text-action-invert-hex: #f5f5f5;
+  --dui-color-text-action-active-hex: #0053a9;
+  --dui-color-text-action-active-alternative-hex: #5444ac;
+  --dui-color-text-action-basic-hex: #292929;
+  --dui-color-text-action-ghost-hex: #292929;
+  --dui-color-text-action-primary-hex: #e0f0ff;
+  --dui-color-text-action-danger-hex: #ffe9e5;
+  --dui-color-text-action-disabled-hex: #000000;
+  --dui-color-text-link-hex: #0070c9;
+  --dui-color-text-link-hover-hex: #0053a9;
+  --dui-color-text-link-pressed-hex: #00388d;
+  --dui-color-text-link-disabled-hex: #000000;
+  --dui-color-text-white-hex: #ffffff;
+  --dui-color-text-black-hex: #000000;
+  --dui-color-text-brand-hex: #0f2b46;
+  --dui-color-border-default-hex: #e5e5e5;
+  --dui-color-border-default-invert-hex: #292929;
+  --dui-color-border-action-basic-default-hex: #e5e5e5;
+  --dui-color-border-action-basic-active-hex: #e0f0ff;
+  --dui-color-border-action-basic-hover-hex: #c6c6c6;
+  --dui-color-border-action-basic-pressed-hex: #ababab;
+  --dui-color-border-action-disabled-hex: #000000;
+  --dui-color-border-action-active-hex: #0070c9;
+  --dui-color-border-action-active-alternative-hex: #6d5cd8;
+  --dui-color-border-action-secondary-default-hex: #ababab;
+  --dui-color-border-action-secondary-hover-hex: #8e8e8e;
+  --dui-color-border-action-danger-hex: #c34331;
+  --dui-color-border-action-success-hex: #007f59;
+  --dui-color-border-surface-info-hex: #0070c9;
+  --dui-color-border-surface-success-hex: #007f59;
+  --dui-color-border-surface-warning-hex: #826e00;
+  --dui-color-border-surface-danger-hex: #c34331;
+  --dui-color-border-focus-hex: #0070c9;
+  --dui-color-border-debug-hex: #ffffff;
+  --dui-color-opacity-light-0-rgb-x: 0 0 0;
+  --dui-color-opacity-light-3-rgb-x: 0 0 0;
+  --dui-color-opacity-light-5-rgb-x: 0 0 0;
+  --dui-color-opacity-light-10-rgb-x: 0 0 0;
+  --dui-color-opacity-light-15-rgb-x: 0 0 0;
+  --dui-color-opacity-light-25-rgb-x: 0 0 0;
+  --dui-color-opacity-light-35-rgb-x: 0 0 0;
+  --dui-color-opacity-light-50-rgb-x: 0 0 0;
+  --dui-color-opacity-dark-25-rgb-x: 255 255 255;
+  --dui-color-opacity-dark-35-rgb-x: 255 255 255;
+  --dui-color-opacity-debug-25-rgb-x: 109 92 216;
+  --dui-color-opacity-debug-100-rgb-x: 109 92 216;
+  --dui-color-blue-50-rgb-x: 224 240 255;
+  --dui-color-blue-100-rgb-x: 207 231 255;
+  --dui-color-blue-200-rgb-x: 151 202 255;
+  --dui-color-blue-300-rgb-x: 96 175 255;
+  --dui-color-blue-400-rgb-x: 46 145 236;
+  --dui-color-blue-500-rgb-x: 0 112 201;
+  --dui-color-blue-600-rgb-x: 0 83 169;
+  --dui-color-blue-700-rgb-x: 0 56 141;
+  --dui-color-blue-800-rgb-x: 0 31 115;
+  --dui-color-blue-900-rgb-x: 0 5 96;
+  --dui-color-purple-50-rgb-x: 244 244 255;
+  --dui-color-purple-100-rgb-x: 227 227 255;
+  --dui-color-purple-200-rgb-x: 195 192 255;
+  --dui-color-purple-300-rgb-x: 169 159 255;
+  --dui-color-purple-400-rgb-x: 139 123 255;
+  --dui-color-purple-500-rgb-x: 109 92 216;
+  --dui-color-purple-600-rgb-x: 84 68 172;
+  --dui-color-purple-700-rgb-x: 61 49 130;
+  --dui-color-purple-800-rgb-x: 40 31 91;
+  --dui-color-purple-900-rgb-x: 24 18 61;
+  --dui-color-green-50-rgb-x: 222 253 238;
+  --dui-color-green-100-rgb-x: 156 247 209;
+  --dui-color-green-200-rgb-x: 67 222 169;
+  --dui-color-green-300-rgb-x: 0 194 143;
+  --dui-color-green-400-rgb-x: 0 161 116;
+  --dui-color-green-500-rgb-x: 0 127 89;
+  --dui-color-green-600-rgb-x: 0 97 67;
+  --dui-color-green-700-rgb-x: 0 71 48;
+  --dui-color-green-800-rgb-x: 0 48 31;
+  --dui-color-green-900-rgb-x: 0 30 18;
+  --dui-color-red-50-rgb-x: 255 233 229;
+  --dui-color-red-100-rgb-x: 255 221 216;
+  --dui-color-red-200-rgb-x: 255 178 167;
+  --dui-color-red-300-rgb-x: 255 137 120;
+  --dui-color-red-400-rgb-x: 249 85 62;
+  --dui-color-red-500-rgb-x: 195 67 49;
+  --dui-color-red-600-rgb-x: 150 51 38;
+  --dui-color-red-700-rgb-x: 111 38 28;
+  --dui-color-red-800-rgb-x: 74 25 19;
+  --dui-color-red-900-rgb-x: 45 16 11;
+  --dui-color-yellow-50-rgb-x: 255 246 197;
+  --dui-color-yellow-100-rgb-x: 255 229 94;
+  --dui-color-yellow-200-rgb-x: 232 195 0;
+  --dui-color-yellow-300-rgb-x: 201 168 0;
+  --dui-color-yellow-400-rgb-x: 167 140 0;
+  --dui-color-yellow-500-rgb-x: 130 110 0;
+  --dui-color-yellow-600-rgb-x: 100 84 0;
+  --dui-color-yellow-700-rgb-x: 73 61 0;
+  --dui-color-yellow-800-rgb-x: 48 41 0;
+  --dui-color-yellow-900-rgb-x: 30 25 0;
+  --dui-color-gray-0-rgb-x: 250 250 250;
+  --dui-color-gray-50-rgb-x: 245 245 245;
+  --dui-color-gray-100-rgb-x: 229 229 229;
+  --dui-color-gray-200-rgb-x: 198 198 198;
+  --dui-color-gray-300-rgb-x: 171 171 171;
+  --dui-color-gray-400-rgb-x: 142 142 142;
+  --dui-color-gray-500-rgb-x: 111 111 111;
+  --dui-color-gray-600-rgb-x: 85 85 85;
+  --dui-color-gray-700-rgb-x: 62 62 62;
+  --dui-color-gray-800-rgb-x: 41 41 41;
+  --dui-color-gray-900-rgb-x: 25 25 25;
+  --dui-color-white-rgb-x: 255 255 255;
+  --dui-color-black-rgb-x: 0 0 0;
+  --dui-color-brand-rgb-x: 15 43 70;
+  --dui-color-transparent-rgb-x: 255 255 255;
+  --dui-color-background-app-rgb-x: 255 255 255;
+  --dui-color-background-surface-rgb-x: 255 255 255;
+  --dui-color-background-surface-invert-rgb-x: 41 41 41;
+  --dui-color-background-surface-canvas-rgb-x: 255 255 255;
+  --dui-color-background-surface-canvas-secondary-rgb-x: 245 245 245;
+  --dui-color-background-surface-neutral-rgb-x: 198 198 198;
+  --dui-color-background-surface-neutral-hover-rgb-x: 171 171 171;
+  --dui-color-background-surface-neutral-pressed-rgb-x: 142 142 142;
+  --dui-color-background-surface-neutral-muted-rgb-x: 229 229 229;
+  --dui-color-background-surface-neutral-muted-hover-rgb-x: 198 198 198;
+  --dui-color-background-surface-neutral-muted-pressed-rgb-x: 171 171 171;
+  --dui-color-background-surface-info-rgb-x: 0 112 201;
+  --dui-color-background-surface-info-muted-rgb-x: 224 240 255;
+  --dui-color-background-surface-success-rgb-x: 0 127 89;
+  --dui-color-background-surface-success-muted-rgb-x: 222 253 238;
+  --dui-color-background-surface-warning-rgb-x: 201 168 0;
+  --dui-color-background-surface-warning-muted-rgb-x: 255 246 197;
+  --dui-color-background-surface-danger-rgb-x: 195 67 49;
+  --dui-color-background-surface-danger-muted-rgb-x: 255 233 229;
+  --dui-color-background-surface-primary-rgb-x: 0 112 201;
+  --dui-color-background-surface-primary-muted-rgb-x: 224 240 255;
+  --dui-color-background-action-rgb-x: 255 255 255;
+  --dui-color-background-action-active-rgb-x: 224 240 255;
+  --dui-color-background-action-active-alternative-rgb-x: 244 244 255;
+  --dui-color-background-action-brand-rgb-x: 15 43 70;
+  --dui-color-background-action-basic-rgb-x: 255 255 255;
+  --dui-color-background-action-basic-hover-rgb-x: 245 245 245;
+  --dui-color-background-action-basic-pressed-rgb-x: 229 229 229;
+  --dui-color-background-action-ghost-rgb-x: 255 255 255;
+  --dui-color-background-action-ghost-hover-rgb-x: 0 0 0;
+  --dui-color-background-action-ghost-pressed-rgb-x: 0 0 0;
+  --dui-color-background-action-disabled-rgb-x: 0 0 0;
+  --dui-color-background-action-primary-rgb-x: 0 112 201;
+  --dui-color-background-action-primary-hover-rgb-x: 0 83 169;
+  --dui-color-background-action-primary-pressed-rgb-x: 0 56 141;
+  --dui-color-background-action-danger-rgb-x: 195 67 49;
+  --dui-color-background-action-danger-hover-rgb-x: 150 51 38;
+  --dui-color-background-action-danger-pressed-rgb-x: 111 38 28;
+  --dui-color-background-overlay-rgb-x: 0 0 0;
+  --dui-color-text-default-rgb-x: 41 41 41;
+  --dui-color-text-default-invert-rgb-x: 245 245 245;
+  --dui-color-text-muted-rgb-x: 111 111 111;
+  --dui-color-text-info-rgb-x: 0 56 141;
+  --dui-color-text-success-rgb-x: 0 71 48;
+  --dui-color-text-warning-rgb-x: 73 61 0;
+  --dui-color-text-danger-rgb-x: 111 38 28;
+  --dui-color-text-info-muted-rgb-x: 0 112 201;
+  --dui-color-text-success-muted-rgb-x: 0 127 89;
+  --dui-color-text-warning-muted-rgb-x: 130 110 0;
+  --dui-color-text-danger-muted-rgb-x: 195 67 49;
+  --dui-color-text-action-rgb-x: 41 41 41;
+  --dui-color-text-action-invert-rgb-x: 245 245 245;
+  --dui-color-text-action-active-rgb-x: 0 83 169;
+  --dui-color-text-action-active-alternative-rgb-x: 84 68 172;
+  --dui-color-text-action-basic-rgb-x: 41 41 41;
+  --dui-color-text-action-ghost-rgb-x: 41 41 41;
+  --dui-color-text-action-primary-rgb-x: 224 240 255;
+  --dui-color-text-action-danger-rgb-x: 255 233 229;
+  --dui-color-text-action-disabled-rgb-x: 0 0 0;
+  --dui-color-text-link-rgb-x: 0 112 201;
+  --dui-color-text-link-hover-rgb-x: 0 83 169;
+  --dui-color-text-link-pressed-rgb-x: 0 56 141;
+  --dui-color-text-link-disabled-rgb-x: 0 0 0;
+  --dui-color-text-white-rgb-x: 255 255 255;
+  --dui-color-text-black-rgb-x: 0 0 0;
+  --dui-color-text-brand-rgb-x: 15 43 70;
+  --dui-color-border-default-rgb-x: 229 229 229;
+  --dui-color-border-default-invert-rgb-x: 41 41 41;
+  --dui-color-border-action-basic-default-rgb-x: 229 229 229;
+  --dui-color-border-action-basic-active-rgb-x: 224 240 255;
+  --dui-color-border-action-basic-hover-rgb-x: 198 198 198;
+  --dui-color-border-action-basic-pressed-rgb-x: 171 171 171;
+  --dui-color-border-action-disabled-rgb-x: 0 0 0;
+  --dui-color-border-action-active-rgb-x: 0 112 201;
+  --dui-color-border-action-active-alternative-rgb-x: 109 92 216;
+  --dui-color-border-action-secondary-default-rgb-x: 171 171 171;
+  --dui-color-border-action-secondary-hover-rgb-x: 142 142 142;
+  --dui-color-border-action-danger-rgb-x: 195 67 49;
+  --dui-color-border-action-success-rgb-x: 0 127 89;
+  --dui-color-border-surface-info-rgb-x: 0 112 201;
+  --dui-color-border-surface-success-rgb-x: 0 127 89;
+  --dui-color-border-surface-warning-rgb-x: 130 110 0;
+  --dui-color-border-surface-danger-rgb-x: 195 67 49;
+  --dui-color-border-focus-rgb-x: 0 112 201;
+  --dui-color-border-debug-rgb-x: 255 255 255;
+}
+/* Import base styles */
+/* 1. Use a more-intuitive box-sizing model */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+/* 2. Remove default margin */
+* {
+  margin: 0;
+}
+body {
+  /* 3. Add accessible line-height */
+  line-height: 1.5;
+  /* 4. Improve text rendering */
+  -webkit-font-smoothing: antialiased;
+}
+/* 5. Improve media defaults */
+img,
+picture,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+/* 6. Inherit fonts for form controls */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+/* 7. Avoid text overflows */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+/* 8. Improve line wrapping */
+p {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+/*
+  9. Create a root stacking context
+*/
+#root,
+#__next {
+  isolation: isolate;
+}
+.has-shadow-small {
+  box-shadow: var(--dui-drop-shadow-small-layer-0-offset-x)
+    var(--dui-drop-shadow-small-layer-0-offset-y)
+    var(--dui-drop-shadow-small-layer-0-blur)
+    var(--dui-drop-shadow-small-layer-0-spread)
+    var(--dui-drop-shadow-small-layer-0-color);
+}
+.has-shadow-default {
+  box-shadow:
+    var(--dui-drop-shadow-default-layer-1-offset-x)
+      var(--dui-drop-shadow-default-layer-1-offset-y)
+      var(--dui-drop-shadow-default-layer-1-blur)
+      var(--dui-drop-shadow-default-layer-1-spread)
+      var(--dui-drop-shadow-default-layer-1-color),
+    var(--dui-drop-shadow-default-layer-0-offset-x)
+      var(--dui-drop-shadow-default-layer-0-offset-y)
+      var(--dui-drop-shadow-default-layer-0-blur)
+      var(--dui-drop-shadow-default-layer-0-spread)
+      var(--dui-drop-shadow-default-layer-0-color);
+}
+.has-shadow-large {
+  box-shadow:
+    var(--dui-drop-shadow-large-layer-1-offset-x)
+      var(--dui-drop-shadow-large-layer-1-offset-y)
+      var(--dui-drop-shadow-large-layer-1-blur)
+      var(--dui-drop-shadow-large-layer-1-spread)
+      var(--dui-drop-shadow-large-layer-1-color),
+    var(--dui-drop-shadow-large-layer-0-offset-x)
+      var(--dui-drop-shadow-large-layer-0-offset-y)
+      var(--dui-drop-shadow-large-layer-0-blur)
+      var(--dui-drop-shadow-large-layer-0-spread)
+      var(--dui-drop-shadow-large-layer-0-color);
+}
+body {
+  font-family: 'Roboto', sans-serif;
+}
+/**
+ * Global font size modifier classes combine multiple font attributes.
+ */
+.-font-size-sm {
+  font-size: var(--dui-typography-font-size-14);
+  line-height: var(--dui-typography-line-height-20);
+}
+.-font-size-base {
+  font-size: var(--dui-typography-font-size-16);
+  line-height: var(--dui-typography-line-height-24);
+}
+/*
+ * Typography styles
+ * These styles are predefined token combinations from Figma.
+ *
+ * See https://www.figma.com/design/qlgkoOPOEYlvkaxktTKVOJ/Design-Tokens-%E2%80%93-DeepL-UI-Design-System?node-id=415-458
+ */
+/* Heading styles */
+.as-heading-1,
+.as-heading-2,
+.as-heading-3,
+.as-heading-4,
+.as-heading-5,
+.as-heading-6 {
+  font-weight: var(--dui-typography-font-weight-600);
+}
+.as-heading-1 {
+  font-size: var(--dui-typography-font-size-32);
+  line-height: var(--dui-typography-line-height-32);
+}
+.as-heading-2 {
+  font-size: var(--dui-typography-font-size-24);
+  line-height: var(--dui-typography-line-height-28);
+}
+.as-heading-3 {
+  font-size: var(--dui-typography-font-size-20);
+  line-height: var(--dui-typography-line-height-24);
+}
+.as-heading-4 {
+  font-size: var(--dui-typography-font-size-16);
+  line-height: var(--dui-typography-line-height-24);
+}
+.as-heading-5 {
+  font-size: var(--dui-typography-font-size-14);
+  line-height: var(--dui-typography-line-height-20);
+}
+.as-heading-6 {
+  font-size: var(--dui-typography-font-size-12);
+  line-height: var(--dui-typography-line-height-16);
+}
+/* Body styles */
+.as-body-large {
+  font-size: var(--dui-typography-font-size-20);
+  line-height: var(--dui-typography-line-height-28);
+}
+.as-body-default {
+  font-size: var(--dui-typography-font-size-16);
+  line-height: var(--dui-typography-line-height-24);
+}
+.as-body-small {
+  font-size: var(--dui-typography-font-size-14);
+  line-height: var(--dui-typography-line-height-20);
+}
+.as-body-xsmall {
+  font-size: var(--dui-typography-font-size-12);
+  line-height: var(--dui-typography-line-height-16);
+}
+/*
+ * Utility classes
+ * These classes are used to apply utility classes to the design system.
+ * The below is an example, remove it when we have real one.
+ */
+.dui-global-background {
+  background: var(--dui-global-background, #fff);
+}
+.sr-only {
+  position: absolute;
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+/* Apply the themes */
+:root {
+  color-scheme: light dark;
+}
+.dark {
+  color-scheme: dark !important;
+}
+.light {
+  color-scheme: light !important;
+}

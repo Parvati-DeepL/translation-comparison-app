@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translation Quality Dashboard</title>
+    <link rel="stylesheet" href="deepl-theme.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Translation Quality Dashboard</h1>
+            <button onclick="window.location.href='index.html'" class="back-btn">← New Translation</button>
+            <p style="margin-top: 10px;">
+                <a href="evaluation-criteria.html" style="color: #667eea; text-decoration: underline;">
+                    View Evaluation Criteria & Methodology
+                </a>
+            </p>
+        </header>
+
+        <div class="results-section">
+            <div class="original-text">
+                <h2>Original Text</h2>
+                <p id="originalText"></p>
+                <small id="langInfo"></small>
+            </div>
+
+            <div class="comparison-table">
+                <h2>Professional Quality Assessment</h2>
+                <p style="margin-bottom: 15px; color: var(--dui-color-gray-600); font-size: 14px;">
+                    AI-powered evaluation using GEMBA-Stars framework (Microsoft Translator) with 6 quality dimensions
+                </p>
+                <table id="comparisonTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Quality Dimension</th>
+                            <th style="width: 25%;">DeepL</th>
+                            <th style="width: 25%;">Google Translate</th>
+                            <th style="width: 25%;">ChatGPT</th>
+                        </tr>
+                    </thead>
+                    <tbody id="metricsBody">
+                        <tr id="loadingRow">
+                            <td colspan="4" style="text-align: center; padding: 40px;">
+                                <div style="display: inline-block; width: 40px; height: 40px; border: 4px solid var(--dui-color-gray-200); border-top-color: var(--dui-color-blue-500); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+                                <p style="margin-top: 15px; color: var(--dui-color-gray-600); font-weight: 600;">Claude is analyzing translations...</p>
+                                <p style="margin-top: 5px; color: var(--dui-color-gray-500); font-size: 14px;">Evaluating using GEMBA-Stars across 6 quality dimensions</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div id="analysisDetails" class="analysis-content" style="display: none; margin-top: 30px;">
+                    <h3 style="cursor: pointer; user-select: none; margin-bottom: 20px;" onclick="toggleAnalysisDetails()">
+                        📋 Detailed Quality Analysis <span id="toggleIcon">▼</span>
+                    </h3>
+                    <div id="detailedAnalysisContent" style="display: none;">
+                        <table id="detailedAnalysisTable" style="margin-bottom: 20px;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">Dimension</th>
+                                    <th style="width: 27%;">DeepL</th>
+                                    <th style="width: 27%;">Google Translate</th>
+                                    <th style="width: 26%;">ChatGPT</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailedTableBody"></tbody>
+                        </table>
+                        <div id="summarySection" style="background: var(--dui-color-blue-50); padding: 20px; border-radius: 8px; margin-top: 20px;"></div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="export-section">
+                <h2>Export Results</h2>
+                <button onclick="exportToCSV()" class="export-btn">📥 Download CSV Report</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001/api';
+        let comparisonData = null;
+
+        // Load translation data from session storage
+        window.onload = function() {
+            const storedData = sessionStorage.getItem('translationData');
+
+            if (!storedData) {
+                alert('No translation data found. Redirecting...');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const data = JSON.parse(storedData);
+            displayResults(data);
+
+            // Auto-trigger Claude analysis
+            getClaudeAnalysis(data);
+        };
+
+        function toggleAnalysisDetails() {
+            const content = document.getElementById('detailedAnalysisContent');
+            const icon = document.getElementById('toggleIcon');
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                icon.textContent = '▲';
+            } else {
+                content.style.display = 'none';
+                icon.textContent = '▼';
+            }
+        }
+
+        function displayResults(data) {
+            // Display original text
+            document.getElementById('originalText').textContent = data.input;
+            document.getElementById('langInfo').textContent =
+                `${data.sourceLang || 'Auto'} → ${data.targetLang} | Translated at: ${new Date(data.timestamp).toLocaleString()}`;
+
+            // Store for export (will be updated after analysis)
+            comparisonData = {
+                original: data.input,
+                sourceLang: data.sourceLang,
+                targetLang: data.targetLang,
+                deeplTranslation: data.deepl,
+                googleTranslation: data.google,
+                chatgptTranslation: data.chatgpt
+            };
+        }
+
+        function analyzeTranslations(data) {
+            const deepl = data.deepl || '';
+            const google = data.google || '';
+            const chatgpt = data.chatgpt || '';
+
+            const metrics = [
+                {
+                    name: 'Latency (ms)',
+                    deeplScore: data.latencies?.deepl || 'N/A',
+                    googleScore: data.latencies?.google || 'N/A',
+                    chatgptScore: data.latencies?.chatgpt || 'N/A'
+                },
+                {
+                    name: 'Length (chars)',
+                    deeplScore: deepl.length,
+                    googleScore: google.length,
+                    chatgptScore: chatgpt.length
+                },
+                {
+                    name: 'Word Count',
+                    deeplScore: deepl.split(/\s+/).length,
+                    googleScore: google.split(/\s+/).length,
+                    chatgptScore: chatgpt.split(/\s+/).length
+                },
+                {
+                    name: 'Capitalization',
+                    deeplScore: deepl.match(/[A-Z]/g)?.length || 0,
+                    googleScore: google.match(/[A-Z]/g)?.length || 0,
+                    chatgptScore: chatgpt.match(/[A-Z]/g)?.length || 0
+                },
+                {
+                    name: 'Punctuation',
+                    deeplScore: deepl.match(/[.,!?;:]/g)?.length || 0,
+                    googleScore: google.match(/[.,!?;:]/g)?.length || 0,
+                    chatgptScore: chatgpt.match(/[.,!?;:]/g)?.length || 0
+                }
+            ];
+
+            return metrics;
+        }
+
+        function displayObservations(data, metrics) {
+            const container = document.getElementById('observationsContent');
+
+            const observations = [];
+
+            // Latency comparison
+            if (data.latencies) {
+                const latencies = [
+                    { name: 'DeepL', time: data.latencies.deepl },
+                    { name: 'Google', time: data.latencies.google },
+                    { name: 'ChatGPT', time: data.latencies.chatgpt }
+                ].sort((a, b) => a.time - b.time);
+
+                observations.push(`⚡ Fastest: ${latencies[0].name} (${latencies[0].time}ms), Slowest: ${latencies[2].name} (${latencies[2].time}ms)`);
+
+                // Categorize latency
+                const avgLatency = (latencies[0].time + latencies[1].time + latencies[2].time) / 3;
+                let latencyCat = '';
+                if (avgLatency < 500) latencyCat = 'Excellent - suitable for real-time applications';
+                else if (avgLatency < 1500) latencyCat = 'Good - suitable for web applications';
+                else if (avgLatency < 3000) latencyCat = 'Acceptable - suitable for document translation';
+                else latencyCat = 'Slow - suitable for background processing only';
+                observations.push(`Average latency: ${Math.round(avgLatency)}ms (${latencyCat})`);
+            }
+
+            // Length comparison
+            const lengths = [
+                { name: 'DeepL', len: data.deepl.length },
+                { name: 'Google', len: data.google.length },
+                { name: 'ChatGPT', len: data.chatgpt.length }
+            ];
+            const maxLen = Math.max(...lengths.map(l => l.len));
+            const minLen = Math.min(...lengths.map(l => l.len));
+            if (maxLen - minLen > 10) {
+                observations.push(`Length varies significantly: ${minLen}-${maxLen} characters across translations.`);
+            }
+
+            // Check for identical translations
+            const allSame = data.deepl.toLowerCase() === data.google.toLowerCase() &&
+                           data.google.toLowerCase() === data.chatgpt.toLowerCase();
+            if (allSame) {
+                observations.push('All three translations are identical (case-insensitive).');
+            } else {
+                observations.push('Translations show variations in content and/or style.');
+            }
+
+            // Word count comparison
+            const deeplWords = data.deepl.split(/\s+/).length;
+            const googleWords = data.google.split(/\s+/).length;
+            const chatgptWords = data.chatgpt.split(/\s+/).length;
+            observations.push(`Word counts: DeepL (${deeplWords}), Google (${googleWords}), ChatGPT (${chatgptWords})`);
+
+            // Display
+            container.innerHTML = observations.map(obs =>
+                `<div class="observation-item">• ${obs}</div>`
+            ).join('');
+        }
+
+        async function getClaudeAnalysis(data) {
+            const tbody = document.getElementById('metricsBody');
+
+            try {
+                const response = await fetch(`${API_BASE}/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        source_text: data.input,
+                        target_lang: data.targetLang,
+                        translations: {
+                            deepl: data.deepl,
+                            google: data.google,
+                            chatgpt: data.chatgpt
+                        },
+                        latencies: data.latencies || { deepl: 'N/A', google: 'N/A', chatgpt: 'N/A' }
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Parse the analysis to extract scores and explanations
+                    const parsed = parseClaudeAnalysis(result.analysis);
+
+                    // Remove loading row if it exists
+                    const loadingRow = document.getElementById('loadingRow');
+                    if (loadingRow) loadingRow.remove();
+
+                    // Add quality dimension rows in clean table format
+                    addQualityDimensionTable(parsed.scores, data.latencies);
+
+                    // Show detailed analysis in table format
+                    const detailsDiv = document.getElementById('analysisDetails');
+                    const detailedContent = document.getElementById('detailedAnalysisContent');
+                    detailsDiv.style.display = 'block';
+
+                    // Populate detailed analysis table
+                    populateDetailedAnalysisTable(parsed);
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 30px; color: var(--dui-color-red-500);">
+                                <strong>Analysis Error</strong><br>
+                                <small>${result.error || 'Failed to analyze translations'}</small>
+                            </td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 30px; color: var(--dui-color-red-500);">
+                            <strong>Analysis Error</strong><br>
+                            <small>${error.message}</small>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function parseClaudeAnalysis(analysisText) {
+            // Extract scores and explanations for each dimension
+            const result = {
+                scores: {
+                    deepl: { accuracy: 'N/A', fluency: 'N/A', terminology: 'N/A', style: 'N/A', consistency: 'N/A', understandability: 'N/A', overall: 'N/A' },
+                    google: { accuracy: 'N/A', fluency: 'N/A', terminology: 'N/A', style: 'N/A', consistency: 'N/A', understandability: 'N/A', overall: 'N/A' },
+                    chatgpt: { accuracy: 'N/A', fluency: 'N/A', terminology: 'N/A', style: 'N/A', consistency: 'N/A', understandability: 'N/A', overall: 'N/A' }
+                },
+                explanations: {
+                    deepl: {},
+                    google: {},
+                    chatgpt: {}
+                },
+                summary: ''
+            };
+
+            // Helper to parse dimension
+            const parseDimension = (text, dimension) => {
+                const regex = new RegExp(`\\*\\*${dimension}:\\*\\*\\s*(\\d+)/5\\s*-\\s*([^\\n]+)`, 'i');
+                const match = text.match(regex);
+                return match ? { score: match[1], explanation: match[2].trim() } : null;
+            };
+
+            // Parse each service
+            const services = [
+                { key: 'deepl', pattern: /## DeepL Translation([\s\S]*?)(?=## |$)/ },
+                { key: 'google', pattern: /## Google Translate([\s\S]*?)(?=## |$)/ },
+                { key: 'chatgpt', pattern: /## ChatGPT([\s\S]*?)(?=## |$)/ }
+            ];
+
+            services.forEach(service => {
+                const match = analysisText.match(service.pattern);
+                if (match) {
+                    const section = match[1];
+
+                    ['Accuracy', 'Fluency', 'Terminology', 'Style', 'Consistency', 'Understandability'].forEach(dim => {
+                        const data = parseDimension(section, dim);
+                        if (data) {
+                            const dimKey = dim.toLowerCase();
+                            result.scores[service.key][dimKey] = data.score;
+                            result.explanations[service.key][dimKey] = data.explanation;
+                        }
+                    });
+
+                    // Parse overall score
+                    const overallMatch = section.match(/\*\*Overall Score:\*\*\s*([\d.]+)\/5/);
+                    if (overallMatch) {
+                        result.scores[service.key].overall = overallMatch[1];
+                    }
+                }
+            });
+
+            // Extract summary
+            const summaryMatch = analysisText.match(/## Summary([\s\S]*?)$/);
+            if (summaryMatch) {
+                result.summary = summaryMatch[1].trim();
+            }
+
+            return result;
+        }
+
+        function populateDetailedAnalysisTable(parsed) {
+            const tbody = document.getElementById('detailedTableBody');
+            tbody.innerHTML = '';
+
+            const dimensions = [
+                { name: 'Accuracy', key: 'accuracy' },
+                { name: 'Fluency', key: 'fluency' },
+                { name: 'Terminology', key: 'terminology' },
+                { name: 'Style', key: 'style' },
+                { name: 'Consistency', key: 'consistency' },
+                { name: 'Understandability', key: 'understandability' }
+            ];
+
+            dimensions.forEach(dim => {
+                const row = `
+                    <tr>
+                        <td style="font-weight: 600; color: var(--dui-color-gray-900); vertical-align: top; padding-top: 15px;">
+                            ${dim.name}
+                        </td>
+                        <td style="font-size: 14px; color: var(--dui-color-gray-700); line-height: 1.5;">
+                            ${parsed.explanations.deepl[dim.key] || 'N/A'}
+                        </td>
+                        <td style="font-size: 14px; color: var(--dui-color-gray-700); line-height: 1.5;">
+                            ${parsed.explanations.google[dim.key] || 'N/A'}
+                        </td>
+                        <td style="font-size: 14px; color: var(--dui-color-gray-700); line-height: 1.5;">
+                            ${parsed.explanations.chatgpt[dim.key] || 'N/A'}
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+
+            // Populate summary section
+            if (parsed.summary) {
+                const summaryDiv = document.getElementById('summarySection');
+                const formatted = parsed.summary
+                    .replace(/\*\*(.*?):\*\*/g, '<strong style="color: var(--dui-color-gray-900);">$1:</strong>')
+                    .replace(/\n/g, '<br>');
+                summaryDiv.innerHTML = `<h4 style="margin-bottom: 15px; color: var(--dui-color-gray-900);">📊 Comparative Summary</h4>${formatted}`;
+            }
+        }
+
+        function addQualityDimensionTable(scores, latencies) {
+            const tbody = document.getElementById('metricsBody');
+
+            // Define dimensions with descriptions (GEMBA-Stars framework)
+            const dimensions = [
+                { name: 'Accuracy', key: 'accuracy', desc: 'Meaning preservation' },
+                { name: 'Fluency', key: 'fluency', desc: 'Natural reading & grammar' },
+                { name: 'Terminology', key: 'terminology', desc: 'Domain-specific correctness' },
+                { name: 'Style', key: 'style', desc: 'Register & tone matching' },
+                { name: 'Consistency', key: 'consistency', desc: 'Uniform application' },
+                { name: 'Understandability', key: 'understandability', desc: 'Reader comprehension' }
+            ];
+
+            // Helper function to format scores with color coding (GEMBA-Stars scale)
+            const formatScore = (score, isMax) => {
+                const num = parseFloat(score);
+                if (isNaN(num)) return score;
+
+                let color, bgColor, label;
+                if (num >= 5) {
+                    color = 'var(--dui-color-green-600)';
+                    bgColor = 'var(--dui-color-green-50)';
+                    label = 'Perfect';
+                } else if (num >= 4) {
+                    color = 'var(--dui-color-green-500)';
+                    bgColor = 'var(--dui-color-green-50)';
+                    label = 'Most meaning preserved';
+                } else if (num >= 3) {
+                    color = 'var(--dui-color-yellow-600)';
+                    bgColor = 'var(--dui-color-yellow-50)';
+                    label = 'Understandable';
+                } else if (num >= 2) {
+                    color = 'var(--dui-color-red-400)';
+                    bgColor = 'var(--dui-color-red-50)';
+                    label = 'Not understandable';
+                } else {
+                    color = 'var(--dui-color-red-600)';
+                    bgColor = 'var(--dui-color-red-50)';
+                    label = 'Nonsense';
+                }
+
+                const style = `
+                    display: inline-block;
+                    padding: 6px 12px;
+                    border-radius: 6px;
+                    background: ${bgColor};
+                    color: ${color};
+                    font-weight: ${isMax ? 'bold' : '600'};
+                    border: ${isMax ? '2px solid ' + color : 'none'};
+                `;
+
+                return `<span style="${style}">${score}/5</span>`;
+            };
+
+            // Add each dimension row
+            dimensions.forEach(dim => {
+                const deeplScore = scores.deepl[dim.key];
+                const googleScore = scores.google[dim.key];
+                const chatgptScore = scores.chatgpt[dim.key];
+
+                // Find the best score
+                const numScores = [
+                    parseFloat(deeplScore) || 0,
+                    parseFloat(googleScore) || 0,
+                    parseFloat(chatgptScore) || 0
+                ];
+                const maxScore = Math.max(...numScores);
+
+                const row = `
+                    <tr>
+                        <td>
+                            <strong style="color: var(--dui-color-gray-900);">${dim.name}</strong><br>
+                            <small style="color: var(--dui-color-gray-600);">${dim.desc}</small>
+                        </td>
+                        <td style="text-align: center;">${formatScore(deeplScore, parseFloat(deeplScore) === maxScore)}</td>
+                        <td style="text-align: center;">${formatScore(googleScore, parseFloat(googleScore) === maxScore)}</td>
+                        <td style="text-align: center;">${formatScore(chatgptScore, parseFloat(chatgptScore) === maxScore)}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+
+            // Add overall score row
+            const overallRow = `
+                <tr style="background: var(--dui-color-gray-50); font-weight: bold; border-top: 2px solid var(--dui-color-gray-300);">
+                    <td><strong style="color: var(--dui-color-gray-900);">Overall Score</strong><br>
+                        <small style="color: var(--dui-color-gray-600);">Average across all dimensions</small>
+                    </td>
+                    <td style="text-align: center;">${formatScore(scores.deepl.overall, false)}</td>
+                    <td style="text-align: center;">${formatScore(scores.google.overall, false)}</td>
+                    <td style="text-align: center;">${formatScore(scores.chatgpt.overall, false)}</td>
+                </tr>
+            `;
+            tbody.innerHTML += overallRow;
+
+            // Add latency row
+            const latencyRow = `
+                <tr style="border-top: 2px solid var(--dui-color-gray-300);">
+                    <td><strong style="color: var(--dui-color-gray-900);">⚡ Latency</strong><br>
+                        <small style="color: var(--dui-color-gray-600);">API response time</small>
+                    </td>
+                    <td style="text-align: center; color: var(--dui-color-gray-700);">${latencies?.deepl || 'N/A'}ms</td>
+                    <td style="text-align: center; color: var(--dui-color-gray-700);">${latencies?.google || 'N/A'}ms</td>
+                    <td style="text-align: center; color: var(--dui-color-gray-700);">${latencies?.chatgpt || 'N/A'}ms</td>
+                </tr>
+            `;
+            tbody.innerHTML += latencyRow;
+        }
+
+        async function exportToCSV() {
+            if (!comparisonData) {
+                alert('No data to export');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/export-csv`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ data: [comparisonData] })
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `translation-comparison-${Date.now()}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                } else {
+                    alert('Export failed');
+                }
+            } catch (error) {
+                alert('Export error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

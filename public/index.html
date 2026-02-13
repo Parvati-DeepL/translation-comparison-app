@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translation Quality Dashboard</title>
+    <link rel="stylesheet" href="deepl-theme.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌐 Translation Quality Dashboard</h1>
+            <p>Compare DeepL, Google Translate, and ChatGPT with AI-powered quality analysis</p>
+            <p style="margin-top: 10px;">
+                <a href="evaluation-criteria.html" style="color: #667eea; text-decoration: underline;">
+                    View Evaluation Criteria & Methodology
+                </a>
+            </p>
+        </header>
+
+        <div class="translation-section">
+            <div class="input-box">
+                <h2>Input Text</h2>
+                <textarea id="inputText" placeholder="Enter text to translate..."></textarea>
+
+                <div class="language-selectors">
+                    <div class="lang-group">
+                        <label>Source Language:</label>
+                        <select id="sourceLang">
+                            <option value="" selected>Auto-detect</option>
+                            <option value="AR">Arabic</option>
+                            <option value="BG">Bulgarian</option>
+                            <option value="CS">Czech</option>
+                            <option value="DA">Danish</option>
+                            <option value="DE">German</option>
+                            <option value="EL">Greek</option>
+                            <option value="EN">English</option>
+                            <option value="ES">Spanish</option>
+                            <option value="ET">Estonian</option>
+                            <option value="FI">Finnish</option>
+                            <option value="FR">French</option>
+                            <option value="HE">Hebrew</option>
+                            <option value="HU">Hungarian</option>
+                            <option value="ID">Indonesian</option>
+                            <option value="IT">Italian</option>
+                            <option value="JA">Japanese</option>
+                            <option value="KO">Korean</option>
+                            <option value="LT">Lithuanian</option>
+                            <option value="LV">Latvian</option>
+                            <option value="NB">Norwegian Bokmål</option>
+                            <option value="NL">Dutch</option>
+                            <option value="PL">Polish</option>
+                            <option value="PT">Portuguese</option>
+                            <option value="RO">Romanian</option>
+                            <option value="RU">Russian</option>
+                            <option value="SK">Slovak</option>
+                            <option value="SL">Slovenian</option>
+                            <option value="SV">Swedish</option>
+                            <option value="TH">Thai</option>
+                            <option value="TR">Turkish</option>
+                            <option value="UK">Ukrainian</option>
+                            <option value="VI">Vietnamese</option>
+                            <option value="ZH">Chinese</option>
+                        </select>
+                    </div>
+
+                    <div class="lang-group">
+                        <label>Target Language:</label>
+                        <select id="targetLang">
+                            <option value="AR">Arabic</option>
+                            <option value="BG">Bulgarian</option>
+                            <option value="CS">Czech</option>
+                            <option value="DA">Danish</option>
+                            <option value="DE">German</option>
+                            <option value="EL">Greek</option>
+                            <option value="EN-GB">English (British)</option>
+                            <option value="EN-US" selected>English (American)</option>
+                            <option value="ES">Spanish</option>
+                            <option value="ES-419">Spanish (Latin American)</option>
+                            <option value="ET">Estonian</option>
+                            <option value="FI">Finnish</option>
+                            <option value="FR">French</option>
+                            <option value="HE">Hebrew</option>
+                            <option value="HU">Hungarian</option>
+                            <option value="ID">Indonesian</option>
+                            <option value="IT">Italian</option>
+                            <option value="JA">Japanese</option>
+                            <option value="KO">Korean</option>
+                            <option value="LT">Lithuanian</option>
+                            <option value="LV">Latvian</option>
+                            <option value="NB">Norwegian Bokmål</option>
+                            <option value="NL">Dutch</option>
+                            <option value="PL">Polish</option>
+                            <option value="PT-BR">Portuguese (Brazilian)</option>
+                            <option value="PT-PT">Portuguese (European)</option>
+                            <option value="RO">Romanian</option>
+                            <option value="RU">Russian</option>
+                            <option value="SK">Slovak</option>
+                            <option value="SL">Slovenian</option>
+                            <option value="SV">Swedish</option>
+                            <option value="TH">Thai</option>
+                            <option value="TR">Turkish</option>
+                            <option value="UK">Ukrainian</option>
+                            <option value="VI">Vietnamese</option>
+                            <option value="ZH">Chinese</option>
+                            <option value="ZH-HANS">Chinese (Simplified)</option>
+                            <option value="ZH-HANT">Chinese (Traditional)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="translateBtn" onclick="translateBoth()">Translate</button>
+            </div>
+
+            <div class="output-boxes">
+                <div class="output-box deepl-box">
+                    <h2>
+                        <img src="https://static.deepl.com/img/logo/deepl-logo-blue.svg" alt="DeepL" style="height: 24px; vertical-align: middle;">
+                        DeepL Output
+                    </h2>
+                    <div id="deeplOutput" class="output-content">
+                        Translation will appear here...
+                    </div>
+                    <div id="deeplMeta" class="meta-info"></div>
+                </div>
+
+                <div class="output-box google-box">
+                    <h2>
+                        🌍 Google Translate Output
+                    </h2>
+                    <div id="googleOutput" class="output-content">
+                        Translation will appear here...
+                    </div>
+                    <div id="googleMeta" class="meta-info"></div>
+                </div>
+
+                <div class="output-box chatgpt-box">
+                    <h2>
+                        🤖 ChatGPT Output
+                    </h2>
+                    <div id="chatgptOutput" class="output-content">
+                        Translation will appear here...
+                    </div>
+                    <div id="chatgptMeta" class="meta-info"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="viewResultsBtn" onclick="viewResults()" disabled>View Detailed Comparison →</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001/api';
+        let translationData = null;
+
+        async function translateBoth() {
+            const inputText = document.getElementById('inputText').value.trim();
+            const sourceLang = document.getElementById('sourceLang').value;
+            const targetLang = document.getElementById('targetLang').value;
+
+            if (!inputText) {
+                alert('Please enter text to translate');
+                return;
+            }
+
+            const translateBtn = document.getElementById('translateBtn');
+            translateBtn.disabled = true;
+            translateBtn.textContent = 'Translating...';
+
+            // Clear previous results
+            document.getElementById('deeplOutput').textContent = 'Translating...';
+            document.getElementById('googleOutput').textContent = 'Translating...';
+            document.getElementById('chatgptOutput').textContent = 'Translating...';
+
+            const startTime = Date.now();
+
+            try {
+                // Translate with all three services
+                const [deeplResult, googleResult, chatgptResult] = await Promise.all([
+                    fetch(`${API_BASE}/translate/deepl`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
+                    }).then(r => r.json()),
+                    fetch(`${API_BASE}/translate/google`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
+                    }).then(r => r.json()),
+                    fetch(`${API_BASE}/translate/chatgpt`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
+                    }).then(r => r.json())
+                ]);
+
+                const totalTime = Date.now() - startTime;
+
+                // Display DeepL result
+                if (deeplResult.translation) {
+                    document.getElementById('deeplOutput').textContent = deeplResult.translation;
+                    document.getElementById('deeplMeta').innerHTML = `
+                        <small>Detected source: ${deeplResult.detected_source || sourceLang} | Latency: ${deeplResult.latency || 'N/A'}ms</small>
+                    `;
+                } else {
+                    document.getElementById('deeplOutput').textContent = 'Error: ' + (deeplResult.error || 'Translation failed');
+                }
+
+                // Display Google result
+                if (googleResult.translation) {
+                    document.getElementById('googleOutput').textContent = googleResult.translation;
+                    document.getElementById('googleMeta').innerHTML = `
+                        <small>Detected source: ${googleResult.detected_source || sourceLang} | Latency: ${googleResult.latency || 'N/A'}ms</small>
+                    `;
+                } else {
+                    document.getElementById('googleOutput').textContent = 'Error: ' + (googleResult.error || 'Translation failed');
+                }
+
+                // Display ChatGPT result
+                if (chatgptResult.translation) {
+                    document.getElementById('chatgptOutput').textContent = chatgptResult.translation;
+                    document.getElementById('chatgptMeta').innerHTML = `
+                        <small>Model: ${chatgptResult.model || 'gpt-4o'} | Tokens: ${chatgptResult.tokens || 'N/A'} | Latency: ${chatgptResult.latency || 'N/A'}ms</small>
+                    `;
+                } else {
+                    document.getElementById('chatgptOutput').textContent = 'Error: ' + (chatgptResult.error || 'Translation failed');
+                }
+
+                // Store data for results page
+                translationData = {
+                    input: inputText,
+                    sourceLang: sourceLang || deeplResult.detected_source,
+                    targetLang: targetLang,
+                    deepl: deeplResult.translation,
+                    google: googleResult.translation,
+                    chatgpt: chatgptResult.translation,
+                    latencies: {
+                        deepl: deeplResult.latency || 0,
+                        google: googleResult.latency || 0,
+                        chatgpt: chatgptResult.latency || 0
+                    },
+                    timestamp: new Date().toISOString(),
+                    totalTime: totalTime
+                };
+
+                // Enable view results button
+                document.getElementById('viewResultsBtn').disabled = false;
+
+            } catch (error) {
+                alert('Translation error: ' + error.message);
+                document.getElementById('deeplOutput').textContent = 'Error occurred';
+                document.getElementById('googleOutput').textContent = 'Error occurred';
+                document.getElementById('chatgptOutput').textContent = 'Error occurred';
+            } finally {
+                translateBtn.disabled = false;
+                translateBtn.textContent = 'Translate';
+            }
+        }
+
+        function viewResults() {
+            if (!translationData) {
+                alert('Please translate text first');
+                return;
+            }
+
+            // Store in sessionStorage and navigate to results page
+            sessionStorage.setItem('translationData', JSON.stringify(translationData));
+            window.location.href = 'results.html';
+        }
+    </script>
+</body>
+</html>

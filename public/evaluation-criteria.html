@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translation Quality Dashboard</title>
+    <link rel="stylesheet" href="deepl-theme.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .criteria-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--dui-color-blue-500);
+        }
+
+        .criteria-section h2 {
+            color: var(--dui-color-gray-900);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dimension {
+            background: var(--dui-color-gray-0);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--dui-color-green-400);
+        }
+
+        .dimension h3 {
+            color: var(--dui-color-gray-900);
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        .dimension-definition {
+            background: var(--dui-color-green-50);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-style: italic;
+            color: var(--dui-color-gray-900);
+        }
+
+        .scoring-table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        .scoring-table th {
+            background: var(--dui-color-brand);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .scoring-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--dui-color-gray-200);
+            color: var(--dui-color-gray-900);
+            background: white;
+        }
+
+        .score-5 { border-left: 4px solid var(--dui-color-green-400); }
+        .score-4 { border-left: 4px solid var(--dui-color-green-200); }
+        .score-3 { border-left: 4px solid var(--dui-color-yellow-200); }
+        .score-2 { border-left: 4px solid var(--dui-color-red-300); }
+        .score-1 { border-left: 4px solid var(--dui-color-red-500); }
+
+        .key-issues {
+            background: var(--dui-color-red-50);
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .key-issues h4 {
+            color: var(--dui-color-red-600);
+            margin-bottom: 10px;
+        }
+
+        .key-issues ul, .key-issues li {
+            color: var(--dui-color-gray-900);
+        }
+
+        .key-issues ul {
+            margin-left: 20px;
+        }
+
+        .key-issues li {
+            margin-bottom: 5px;
+        }
+
+        .universal-scale {
+            background: var(--dui-color-blue-50);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 30px 0;
+            border-left: 4px solid var(--dui-color-blue-400);
+        }
+
+        .universal-scale h2, .universal-scale p, .universal-scale ul, .universal-scale li {
+            color: var(--dui-color-gray-900);
+        }
+
+        .latency-section {
+            background: var(--dui-color-yellow-50);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 30px 0;
+            border-left: 4px solid var(--dui-color-yellow-300);
+        }
+
+        .latency-section h2, .latency-section h3, .latency-section h4,
+        .latency-section p, .latency-section ul, .latency-section li,
+        .latency-section td, .latency-section strong {
+            color: var(--dui-color-gray-900) !important;
+        }
+
+        .best-practices {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .do-list {
+            background: var(--dui-color-green-50);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--dui-color-green-400);
+        }
+
+        .dont-list {
+            background: var(--dui-color-red-50);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--dui-color-red-400);
+        }
+
+        .do-list h4, .dont-list h4 {
+            margin-bottom: 15px;
+            color: var(--dui-color-gray-900);
+        }
+
+        .do-list ul, .dont-list ul {
+            margin-left: 20px;
+        }
+
+        .do-list li, .dont-list li {
+            margin-bottom: 8px;
+            color: var(--dui-color-gray-900);
+        }
+
+        /* Force readable text colors */
+        p, li, td, span, div, label, small, em, strong {
+            color: var(--dui-color-gray-900);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--dui-color-gray-900);
+        }
+
+        /* Ensure white backgrounds for content */
+        .latency-section div[style*="background: white"],
+        .universal-scale div,
+        .criteria-section div {
+            background: white !important;
+        }
+
+        code, pre {
+            background: var(--dui-color-gray-100) !important;
+            color: var(--dui-color-gray-900) !important;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        table {
+            background: white;
+        }
+
+        @media (max-width: 768px) {
+            .best-practices {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Translation Quality Dashboard</h1>
+            <button onclick="window.location.href='index.html'" class="back-btn">← Back to Translator</button>
+            <p>Professional Translation Quality Assessment Framework (v1.0)</p>
+        </header>
+
+        <div class="criteria-section">
+            <h2>🎯 Five Quality Dimensions</h2>
+            <p style="margin-bottom: 20px;">Each translation is evaluated independently on five dimensions using a 1-5 scale. This framework is based on the DeepL Translation Quality Assessment Guide (February 2026).</p>
+
+            <!-- Dimension 1: Accuracy -->
+            <div class="dimension">
+                <h3>1. Accuracy</h3>
+                <div class="dimension-definition">
+                    <strong>Definition:</strong> Does the translation convey the same meaning as the source?
+                </div>
+
+                <div class="key-issues">
+                    <h4>Key Issues to Identify:</h4>
+                    <ul>
+                        <li>Omissions (missing information)</li>
+                        <li>Additions (extra information not in source)</li>
+                        <li>Mistranslations</li>
+                        <li>Number/date errors</li>
+                        <li>Negation errors (reversed meaning)</li>
+                    </ul>
+                </div>
+
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>Score</th>
+                            <th>Criteria</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="score-5">
+                            <td><strong>5</strong></td>
+                            <td>Complete, faithful rendering of source meaning. No omissions or additions.</td>
+                        </tr>
+                        <tr class="score-4">
+                            <td><strong>4</strong></td>
+                            <td>Meaning preserved; minor imprecision that doesn't change intent (e.g., slight over-specification).</td>
+                        </tr>
+                        <tr class="score-3">
+                            <td><strong>3</strong></td>
+                            <td>Core meaning preserved but with notable gaps — a secondary point is missed or slightly distorted.</td>
+                        </tr>
+                        <tr class="score-2">
+                            <td><strong>2</strong></td>
+                            <td>Meaning partially conveyed; major omission or distortion of an important element.</td>
+                        </tr>
+                        <tr class="score-1">
+                            <td><strong>1</strong></td>
+                            <td>Meaning lost, reversed, or dangerously incorrect (e.g., negation error in legal/medical context).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Dimension 2: Fluency -->
+            <div class="dimension">
+                <h3>2. Fluency</h3>
+                <div class="dimension-definition">
+                    <strong>Definition:</strong> Does the translation read naturally in the target language?
+                </div>
+
+                <div class="key-issues">
+                    <h4>Key Issues to Identify:</h4>
+                    <ul>
+                        <li>Awkward phrasing</li>
+                        <li>Unnatural word order</li>
+                        <li>Grammatical errors</li>
+                        <li>Calques (source language patterns forced into target language)</li>
+                    </ul>
+                </div>
+
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>Score</th>
+                            <th>Criteria</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="score-5">
+                            <td><strong>5</strong></td>
+                            <td>Reads perfectly naturally. Native speaker would not suspect it's a translation.</td>
+                        </tr>
+                        <tr class="score-4">
+                            <td><strong>4</strong></td>
+                            <td>Reads well; one or two slightly unusual phrasings that don't impede reading.</td>
+                        </tr>
+                        <tr class="score-3">
+                            <td><strong>3</strong></td>
+                            <td>Generally readable but with multiple awkward constructions or minor grammar issues.</td>
+                        </tr>
+                        <tr class="score-2">
+                            <td><strong>2</strong></td>
+                            <td>Difficult to read. Frequent grammar errors, unnatural word order, or obvious "translationese."</td>
+                        </tr>
+                        <tr class="score-1">
+                            <td><strong>1</strong></td>
+                            <td>Incomprehensible or riddled with errors. Cannot be understood without reference to source.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Dimension 3: Terminology -->
+            <div class="dimension">
+                <h3>3. Terminology</h3>
+                <div class="dimension-definition">
+                    <strong>Definition:</strong> Are domain-specific terms translated correctly and consistently?
+                </div>
+
+                <div class="key-issues">
+                    <h4>Key Issues to Identify:</h4>
+                    <ul>
+                        <li>Incorrect technical terms</li>
+                        <li>Inconsistent use of the same term</li>
+                        <li>Failure to follow industry conventions</li>
+                    </ul>
+                </div>
+
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>Score</th>
+                            <th>Criteria</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="score-5">
+                            <td><strong>5</strong></td>
+                            <td>All domain terms translated correctly using industry-standard equivalents.</td>
+                        </tr>
+                        <tr class="score-4">
+                            <td><strong>4</strong></td>
+                            <td>Terms mostly correct; one minor term uses an acceptable alternative.</td>
+                        </tr>
+                        <tr class="score-3">
+                            <td><strong>3</strong></td>
+                            <td>Some terms correct but others use generic translations instead of domain-specific ones.</td>
+                        </tr>
+                        <tr class="score-2">
+                            <td><strong>2</strong></td>
+                            <td>Multiple key terms wrong — would confuse a domain expert reading the translation.</td>
+                        </tr>
+                        <tr class="score-1">
+                            <td><strong>1</strong></td>
+                            <td>Terminology completely wrong. Terms invented or sourced from wrong domain.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Dimension 4: Style -->
+            <div class="dimension">
+                <h3>4. Style</h3>
+                <div class="dimension-definition">
+                    <strong>Definition:</strong> Does the translation match the appropriate register, tone, and formality?
+                </div>
+
+                <div class="key-issues">
+                    <h4>Key Issues to Identify:</h4>
+                    <ul>
+                        <li>Formal/informal mismatch</li>
+                        <li>Overly literal rendering</li>
+                        <li>Failure to adapt cultural references</li>
+                        <li>Inappropriate level of directness</li>
+                    </ul>
+                </div>
+
+                <p style="margin: 15px 0; font-style: italic; color: #718096;">
+                    <strong>Note:</strong> Marketing copy requires creative adaptation; legal text requires precision.
+                </p>
+
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>Score</th>
+                            <th>Criteria</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="score-5">
+                            <td><strong>5</strong></td>
+                            <td>Perfect match to source register and tone.</td>
+                        </tr>
+                        <tr class="score-4">
+                            <td><strong>4</strong></td>
+                            <td>Mostly appropriate with minor variations.</td>
+                        </tr>
+                        <tr class="score-3">
+                            <td><strong>3</strong></td>
+                            <td>Noticeable style mismatch but understandable.</td>
+                        </tr>
+                        <tr class="score-2">
+                            <td><strong>2</strong></td>
+                            <td>Significant register/tone issues.</td>
+                        </tr>
+                        <tr class="score-1">
+                            <td><strong>1</strong></td>
+                            <td>Completely inappropriate style.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Dimension 5: Consistency -->
+            <div class="dimension">
+                <h3>5. Consistency</h3>
+                <div class="dimension-definition">
+                    <strong>Definition:</strong> Are terms, style, and conventions applied uniformly across segments?
+                </div>
+
+                <div class="key-issues">
+                    <h4>Key Issues to Identify:</h4>
+                    <ul>
+                        <li>Same source term translated differently across segments</li>
+                        <li>Shifting formality levels</li>
+                        <li>Inconsistent handling of brand names or technical concepts</li>
+                    </ul>
+                </div>
+
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>Score</th>
+                            <th>Criteria</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="score-5">
+                            <td><strong>5</strong></td>
+                            <td>Perfectly consistent throughout.</td>
+                        </tr>
+                        <tr class="score-4">
+                            <td><strong>4</strong></td>
+                            <td>Minor inconsistencies that don't affect understanding.</td>
+                        </tr>
+                        <tr class="score-3">
+                            <td><strong>3</strong></td>
+                            <td>Some noticeable inconsistencies.</td>
+                        </tr>
+                        <tr class="score-2">
+                            <td><strong>2</strong></td>
+                            <td>Frequent inconsistencies.</td>
+                        </tr>
+                        <tr class="score-1">
+                            <td><strong>1</strong></td>
+                            <td>Chaotic, no consistency.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Universal Scoring Scale -->
+        <div class="universal-scale">
+            <h2>📊 Universal Scoring Scale (1-5)</h2>
+            <table class="scoring-table">
+                <thead>
+                    <tr>
+                        <th>Score</th>
+                        <th>Label</th>
+                        <th>Definition</th>
+                        <th>Post-Edit Effort</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="score-5">
+                        <td><strong>5</strong></td>
+                        <td><strong>Excellent</strong></td>
+                        <td>Indistinguishable from professional human translation. No errors detected.</td>
+                        <td>None</td>
+                    </tr>
+                    <tr class="score-4">
+                        <td><strong>4</strong></td>
+                        <td><strong>Good</strong></td>
+                        <td>Minor issues that don't affect meaning or readability. Publishable with light review.</td>
+                        <td>Light (1-2 min)</td>
+                    </tr>
+                    <tr class="score-3">
+                        <td><strong>3</strong></td>
+                        <td><strong>Adequate</strong></td>
+                        <td>Understandable but with noticeable issues. Usable for internal purposes; needs editing for external use.</td>
+                        <td>Moderate (3-5 min)</td>
+                    </tr>
+                    <tr class="score-2">
+                        <td><strong>2</strong></td>
+                        <td><strong>Poor</strong></td>
+                        <td>Significant errors affecting meaning or readability. Requires substantial rewriting.</td>
+                        <td>Heavy (5-10 min)</td>
+                    </tr>
+                    <tr class="score-1">
+                        <td><strong>1</strong></td>
+                        <td><strong>Unusable</strong></td>
+                        <td>Critical errors, nonsensical output, or dangerous mistranslation. Must be retranslated from scratch.</td>
+                        <td>Full retranslation</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Latency Metrics -->
+        <div class="latency-section">
+            <h2>⚡ Latency Metrics</h2>
+            <p style="margin-bottom: 20px;">Response time is a critical factor for production translation systems. Our tool measures end-to-end latency for each translation service using precise timing instrumentation.</p>
+
+            <h3>Measurement Methodology:</h3>
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 15px 0;">
+                <h4 style="color: #2d3748; margin-bottom: 10px;">How Latency Is Measured:</h4>
+                <ol style="margin-left: 25px; line-height: 1.8;">
+                    <li><strong>Start Timestamp:</strong> Recorded immediately before sending the HTTP request to the translation API</li>
+                    <li><strong>API Call Execution:</strong> The request is sent to the translation service (DeepL, Google, or ChatGPT)</li>
+                    <li><strong>End Timestamp:</strong> Recorded immediately after receiving the complete response</li>
+                    <li><strong>Latency Calculation:</strong> End timestamp - Start timestamp = Total latency in milliseconds</li>
+                </ol>
+
+                <h4 style="color: #2d3748; margin-top: 20px; margin-bottom: 10px;">Code Implementation:</h4>
+                <pre style="background: #f7fafc; padding: 15px; border-radius: 6px; overflow-x: auto; font-family: 'Courier New', monospace; font-size: 14px; line-height: 1.6;">
+// Server-side latency measurement (Node.js)
+const startTime = Date.now();
+
+const response = await fetch('https://api-us.deepl.com/v2/translate', {
+    method: 'POST',
+    headers: { 'Authorization': `DeepL-Auth-Key ${API_KEY}` },
+    body: JSON.stringify({ text: [text], target_lang: targetLang })
+});
+
+const data = await response.json();
+const latency = Date.now() - startTime;  // Total time in ms
+
+return { translation: data.translations[0].text, latency };
+                </pre>
+
+                <h4 style="color: #2d3748; margin-top: 20px; margin-bottom: 10px;">Why Server-Side Measurement?</h4>
+                <ul style="margin-left: 25px; line-height: 1.8;">
+                    <li><strong>Consistency:</strong> Eliminates client-side network variability</li>
+                    <li><strong>API Security:</strong> API keys stay secure on the server</li>
+                    <li><strong>Fair Comparison:</strong> All services measured from the same location</li>
+                    <li><strong>Reliable Data:</strong> Not affected by user's internet connection</li>
+                </ul>
+            </div>
+
+            <h3>What's Included in Latency:</h3>
+            <div style="background: #fff5f5; padding: 15px; border-radius: 6px; margin: 15px 0;">
+                <strong>Total Latency = Network Latency + Processing Time + Transfer Time</strong>
+                <ul style="margin: 10px 0 0 25px; line-height: 1.8;">
+                    <li><strong>Network Latency (Request):</strong> Time for request to travel from server to API endpoint</li>
+                    <li><strong>Processing Time:</strong> Time for the translation engine to process the text</li>
+                    <li><strong>Transfer Time (Response):</strong> Time for response to travel back from API to server</li>
+                </ul>
+            </div>
+
+            <h3>What's NOT Included:</h3>
+            <ul style="margin: 15px 0 15px 25px; line-height: 1.8;">
+                <li>Client-to-server time (browser to our Node.js server)</li>
+                <li>Rendering time in the browser</li>
+                <li>JavaScript execution time on the frontend</li>
+                <li>Database or caching operations</li>
+            </ul>
+
+            <h3>Parallel vs. Sequential Measurement:</h3>
+            <div style="background: #ebf8ff; padding: 15px; border-radius: 6px; margin: 15px 0;">
+                <p style="margin-bottom: 10px;"><strong>Our Implementation: Parallel Execution</strong></p>
+                <p style="margin-bottom: 10px;">All three translation services are called simultaneously using <code>Promise.all()</code>:</p>
+                <ul style="margin-left: 25px; line-height: 1.8;">
+                    <li>✅ <strong>Advantage:</strong> Total wait time = slowest service (not sum of all)</li>
+                    <li>✅ <strong>Real-world scenario:</strong> Mimics production systems that call APIs concurrently</li>
+                    <li>✅ <strong>User experience:</strong> Faster results for comparison</li>
+                </ul>
+                <p style="margin-top: 10px;"><em>Example: If DeepL takes 800ms, Google takes 300ms, and ChatGPT takes 1400ms, the total wait is only 1400ms (not 2500ms).</em></p>
+            </div>
+
+            <h3>Factors Affecting Latency:</h3>
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 15px 0;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 10px; font-weight: 600;">Factor</td>
+                        <td style="padding: 10px; font-weight: 600;">Impact</td>
+                        <td style="padding: 10px; font-weight: 600;">Notes</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 10px;"><strong>Text Length</strong></td>
+                        <td style="padding: 10px;">High</td>
+                        <td style="padding: 10px;">Longer texts take more time to process and transfer</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 10px;"><strong>Language Pair</strong></td>
+                        <td style="padding: 10px;">Medium</td>
+                        <td style="padding: 10px;">Complex language pairs (e.g., EN→JA) may take longer</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 10px;"><strong>Server Location</strong></td>
+                        <td style="padding: 10px;">High</td>
+                        <td style="padding: 10px;">Distance between your server and API endpoint affects network latency</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 10px;"><strong>API Tier</strong></td>
+                        <td style="padding: 10px;">High</td>
+                        <td style="padding: 10px;">Premium/paid tiers often have higher priority and faster processing</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 10px;"><strong>API Load</strong></td>
+                        <td style="padding: 10px;">Medium</td>
+                        <td style="padding: 10px;">Peak usage times may result in slower responses</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 10px;"><strong>Text Complexity</strong></td>
+                        <td style="padding: 10px;">Low-Medium</td>
+                        <td style="padding: 10px;">Technical/specialized content may require additional processing</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px;"><strong>Network Conditions</strong></td>
+                        <td style="padding: 10px;">Medium</td>
+                        <td style="padding: 10px;">Internet congestion, routing issues can add variability</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3>Measurement Precision & Reliability:</h3>
+            <div style="background: #f0fff4; padding: 15px; border-radius: 6px; margin: 15px 0;">
+                <ul style="margin-left: 25px; line-height: 1.8;">
+                    <li><strong>Precision:</strong> ±1ms (JavaScript Date.now() millisecond precision)</li>
+                    <li><strong>Variability:</strong> Expect ±10-20% variation between identical requests due to network conditions</li>
+                    <li><strong>Best Practice:</strong> Run multiple tests and calculate average for reliable comparison</li>
+                    <li><strong>Statistical Significance:</strong>
+                        <ul style="margin-left: 25px; margin-top: 5px;">
+                            <li>Difference &lt; 100ms: Not meaningful for most use cases</li>
+                            <li>Difference 100-500ms: Noticeable in real-time applications</li>
+                            <li>Difference &gt; 500ms: Significant for all use cases</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+            <h3>Latency Categories:</h3>
+            <table class="scoring-table" style="margin-top: 15px;">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Latency Range</th>
+                        <th>User Experience</th>
+                        <th>Use Case Suitability</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="score-5">
+                        <td><strong>Excellent</strong></td>
+                        <td>&lt; 500ms</td>
+                        <td>Instant, imperceptible</td>
+                        <td>Real-time chat, live subtitles</td>
+                    </tr>
+                    <tr class="score-4">
+                        <td><strong>Good</strong></td>
+                        <td>500-1500ms</td>
+                        <td>Very fast, acceptable</td>
+                        <td>Web applications, customer support</td>
+                    </tr>
+                    <tr class="score-3">
+                        <td><strong>Acceptable</strong></td>
+                        <td>1500-3000ms</td>
+                        <td>Noticeable wait</td>
+                        <td>Document translation, batch processing</td>
+                    </tr>
+                    <tr class="score-2">
+                        <td><strong>Slow</strong></td>
+                        <td>3000-5000ms</td>
+                        <td>Significant delay</td>
+                        <td>Background processing only</td>
+                    </tr>
+                    <tr class="score-1">
+                        <td><strong>Very Slow</strong></td>
+                        <td>&gt; 5000ms</td>
+                        <td>Frustrating</td>
+                        <td>Offline/asynchronous only</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 20px;">Typical Latency Ranges by Service:</h3>
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 15px 0;">
+                <p style="margin-bottom: 15px;"><em>Based on empirical testing with short-to-medium length texts (10-100 words) from US-East servers:</em></p>
+                <ul style="margin-left: 25px; line-height: 2;">
+                    <li><strong>DeepL (api-us.deepl.com):</strong> 300-1000ms typical, excellent for production use</li>
+                    <li><strong>Google Translate:</strong> 200-800ms typical, consistently fast, lowest variance</li>
+                    <li><strong>ChatGPT (GPT-4o):</strong> 500-2000ms typical, higher for longer texts due to token generation</li>
+                </ul>
+                <p style="margin-top: 15px; font-style: italic; color: #718096;">
+                    Note: These ranges are approximate and will vary based on your server location, API tier, and current service load.
+                </p>
+            </div>
+
+            <h3 style="margin-top: 20px;">Business Implications:</h3>
+            <ul style="margin: 15px 0 0 25px; line-height: 1.8;">
+                <li><strong>User Experience:</strong> Lower latency = better user satisfaction. Studies show users abandon after 3-5 seconds.</li>
+                <li><strong>Throughput:</strong> Faster APIs can process more translations per hour, reducing server costs.</li>
+                <li><strong>Cost Efficiency:</strong> Latency affects server costs and scaling needs. Slower APIs require more concurrent server capacity.</li>
+                <li><strong>Use Case Fit:</strong> Real-time applications require &lt;1s response times for acceptable UX.</li>
+                <li><strong>Quality Trade-offs:</strong> Sometimes slower services produce higher quality. Balance speed vs. quality based on use case.</li>
+                <li><strong>SLA Compliance:</strong> Production systems need consistent, predictable latency for SLA guarantees.</li>
+            </ul>
+
+            <h3 style="margin-top: 20px;">Latency Optimization Strategies:</h3>
+            <div style="background: #fef5e7; padding: 15px; border-radius: 6px; margin: 15px 0;">
+                <ul style="margin-left: 25px; line-height: 1.8;">
+                    <li><strong>Server Location:</strong> Deploy near API endpoints (e.g., use US servers for api-us.deepl.com)</li>
+                    <li><strong>Caching:</strong> Cache frequent translations to avoid repeated API calls</li>
+                    <li><strong>Parallel Processing:</strong> Call multiple services simultaneously when comparing</li>
+                    <li><strong>Text Chunking:</strong> Split large documents into smaller segments for faster processing</li>
+                    <li><strong>API Tier:</strong> Upgrade to premium tiers for priority processing</li>
+                    <li><strong>Connection Pooling:</strong> Reuse HTTP connections to reduce handshake overhead</li>
+                    <li><strong>Async Processing:</strong> For non-urgent translations, use background jobs</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Best Practices -->
+        <div class="criteria-section">
+            <h2>✅ Critical Best Practices</h2>
+            <div class="best-practices">
+                <div class="do-list">
+                    <h4>✅ Do:</h4>
+                    <ul>
+                        <li>Use your own content</li>
+                        <li>Keep evaluation blind (hide engine names)</li>
+                        <li>Include calibration round</li>
+                        <li>Test multiple language pairs</li>
+                        <li>Score one segment at a time across all engines</li>
+                        <li>Add specific notes with examples</li>
+                        <li>Consider post-editing cost at scale</li>
+                        <li>Use native speakers of target language</li>
+                        <li>Evaluate independently before discussion</li>
+                    </ul>
+                </div>
+
+                <div class="dont-list">
+                    <h4>❌ Don't:</h4>
+                    <ul>
+                        <li>Use fewer than 10 segments</li>
+                        <li>Let evaluators see engine names</li>
+                        <li>Test only easy content</li>
+                        <li>Skip the terminology dimension</li>
+                        <li>Average scores across different languages</li>
+                        <li>Evaluate when fatigued (20-25 segments max)</li>
+                        <li>Compare engines at different tiers (free vs. paid)</li>
+                        <li>Rely on automated metrics alone</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistical Significance -->
+        <div class="criteria-section">
+            <h2>📈 Statistical Significance Thresholds</h2>
+            <ul style="margin: 15px 0 0 25px; line-height: 2;">
+                <li><strong>Difference ≥ 0.5 points with 15+ segments:</strong> Likely significant for enterprise decision-making</li>
+                <li><strong>Difference ≥ 0.3 points with 30+ segments:</strong> Statistically significant at standard confidence</li>
+                <li><strong>Difference &lt; 0.3 points:</strong> Engines are functionally equivalent for this content type</li>
+            </ul>
+        </div>
+
+        <!-- Source Citation -->
+        <div style="background: #f7fafc; padding: 20px; border-radius: 8px; margin-top: 30px; text-align: center; color: #718096;">
+            <p><strong>Source:</strong> DeepL Translation Quality Assessment Guide — v1.0, February 2026</p>
+            <p style="margin-top: 10px;">This tool implements the professional evaluation framework used by enterprise translation teams.</p>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <button onclick="window.location.href='index.html'" style="max-width: 400px;">
+                🌐 Start Comparing Translations
+            </button>
+        </div>
+    </div>
+</body>
+</html>
