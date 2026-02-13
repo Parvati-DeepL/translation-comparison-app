@@ -267,6 +267,10 @@ th {
     font-weight: 600;
 }
 
+thead th {
+    color: white;
+}
+
 tbody tr:hover {
     background: var(--dui-color-gray-50);
 }

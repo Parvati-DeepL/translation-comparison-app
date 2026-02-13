@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: translation-quality-dashboard
+spec:
+  replicas: 1  # Number of pod replicas
+  selector:
+    matchLabels:
+      app: translation-quality-dashboard
+  template:
+    metadata:
+      labels:
+        allow-from: public
+        allow-to/fal-ingress: "true" #allow-to/internet: "true" 
+        app: translation-quality-dashboard
+    spec:
+      containers:
+      - name: translation-quality-dashboard
+        image: harbor.deepl.dev/playground/translation-quality-dashboard:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: PORT
+          value: "8080"
+        # Add your API keys as secrets here
+        # - name: DEEPL_API_KEY
+        #   valueFrom:
+        #     secretKeyRef:
+        #       name: translation-quality-secrets
+        #       key: deepl-api-key
+        # - name: GOOGLE_API_KEY
+        #   valueFrom:
+        #     secretKeyRef:
+        #       name: translation-quality-secrets
+        #       key: google-api-key
+        # - name: OPENAI_API_KEY
+        #   valueFrom:
+        #     secretKeyRef:
+        #       name: translation-quality-secrets
+        #       key: openai-api-key
+        # - name: ANTHROPIC_API_KEY
+        #   valueFrom:
+        #     secretKeyRef:
+        #       name: translation-quality-secrets
+        #       key: anthropic-api-key
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsGroup: 1000
+          runAsNonRoot: true
+          runAsUser: 1000
+          seccompProfile:
+            type: RuntimeDefault
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: translation-quality-dashboard
+spec:
+  ports:
+  - name: http-ingress
+    port: 80
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    app: translation-quality-dashboard
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    haproxy.org/timeout-server: "1h"
+  name: translation-quality-dashboard
+spec:
+  ingressClassName: haproxy-internal
+  rules:
+  - host: translation-quality-dashboard.k.fal-dev.deepl.dev # Change to your domain
+    http:
+      paths:
+      - backend:
+          service:
+            name: translation-quality-dashboard
+            port:
+              name: http-ingress
+        path: /
+        pathType: Prefix

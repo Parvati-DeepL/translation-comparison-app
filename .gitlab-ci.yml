@@ -1,0 +1,15 @@
+include:
+  - project: 'deepl/ops/ci-cd-infrastructure/gitlab-ci-lib'
+    file:
+      - '/templates/.buildkit.yml'
+
+default:
+  tags:
+    - k8s
+
+build:
+  extends: .buildkit
+  variables:
+    TAG: $CI_COMMIT_SHA
+    DOCKER_IMAGE: harbor.deepl.dev/playground/translation-quality-dashboard
+    BUILDKIT_IMAGE: harbor.deepl.dev/playground/translation-quality-dashboard
