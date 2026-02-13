@@ -153,7 +153,7 @@
     </div>
 
     <script>
-        const API_BASE = 'http://localhost:3001/api';
+        const API_BASE = '/api';
         let translationData = null;
 
         async function translateBoth() {
@@ -178,24 +178,17 @@
             const startTime = Date.now();
 
             try {
-                // Translate with all three services
-                const [deeplResult, googleResult, chatgptResult] = await Promise.all([
-                    fetch(`${API_BASE}/translate/deepl`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
-                    }).then(r => r.json()),
-                    fetch(`${API_BASE}/translate/google`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
-                    }).then(r => r.json()),
-                    fetch(`${API_BASE}/translate/chatgpt`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
-                    }).then(r => r.json())
-                ]);
+                // Translate with all three services in a single request
+                const response = await fetch(`${API_BASE}/translate/all`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
+                });
+
+                const results = await response.json();
+                const deeplResult = results.deepl;
+                const googleResult = results.google;
+                const chatgptResult = results.chatgpt;
 
                 const totalTime = Date.now() - startTime;
 

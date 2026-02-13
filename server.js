@@ -280,59 +280,40 @@ app.post('/api/analyze', async (req, res) => {
     try {
         const { source_text, target_lang, translations, latencies } = req.body;
 
-        const prompt = `Evaluate these translations using the GEMBA-Stars quality framework adapted with 6 dimensions. Score each dimension 1-5 stars.
+        const prompt = `Score these translations 1-5 on: Accuracy, Fluency, Terminology, Style, Consistency, Understandability.
 
-Original: "${source_text}"
-Target Language: ${target_lang}
+Original: "${source_text}" → ${target_lang}
 
-Translations:
-1. DeepL: "${translations.deepl}" (${latencies?.deepl || 'N/A'}ms)
-2. Google: "${translations.google}" (${latencies?.google || 'N/A'}ms)
-3. ChatGPT: "${translations.chatgpt}" (${latencies?.chatgpt || 'N/A'}ms)
+DeepL: "${translations.deepl}" (${latencies?.deepl}ms)
+Google: "${translations.google}" (${latencies?.google}ms)
+ChatGPT: "${translations.chatgpt}" (${latencies?.chatgpt}ms)
 
-## GEMBA-Stars Scoring Scale (1-5):
-- ★ 1 star: Nonsense/No meaning preserved
-- ★★ 2 stars: Some meaning preserved, but not understandable
-- ★★★ 3 stars: Some meaning preserved and understandable
-- ★★★★ 4 stars: Most meaning preserved with possibly few grammar mistakes
-- ★★★★★ 5 stars: Perfect meaning and grammar
-
-## Evaluate Each Translation on 6 Dimensions:
-
-1. **Accuracy** - Is the meaning preserved from source to target?
-2. **Fluency** - Does it read naturally with correct grammar?
-3. **Terminology** - Are domain-specific terms correct and consistent?
-4. **Style** - Does it match the appropriate register and tone?
-5. **Consistency** - Are terms and conventions applied uniformly?
-6. **Understandability** - Can a target reader easily understand the translation?
-
-Format your response EXACTLY as:
-
+Format:
 ## DeepL Translation
-**Accuracy:** [score]/5 - [brief explanation]
-**Fluency:** [score]/5 - [brief explanation]
-**Terminology:** [score]/5 - [brief explanation]
-**Style:** [score]/5 - [brief explanation]
-**Consistency:** [score]/5 - [brief explanation]
-**Understandability:** [score]/5 - [brief explanation]
+**Accuracy:** [score]/5 - [brief reason]
+**Fluency:** [score]/5 - [brief reason]
+**Terminology:** [score]/5 - [brief reason]
+**Style:** [score]/5 - [brief reason]
+**Consistency:** [score]/5 - [brief reason]
+**Understandability:** [score]/5 - [brief reason]
 **Overall Score:** [average]/5
 
 ## Google Translate
-[Same format]
+[same format]
 
 ## ChatGPT
-[Same format]
+[same format]
 
 ## Summary
-Best for Accuracy: [Engine] - [1 sentence why]
-Best for Fluency: [Engine] - [1 sentence why]
-Best for Understandability: [Engine] - [1 sentence why]
-Fastest: [Engine] (${latencies?.deepl}ms, ${latencies?.google}ms, ${latencies?.chatgpt}ms)
-Recommendation: [Engine] - [1 sentence why]`;
+Best for Accuracy: [Engine] - [why]
+Best for Fluency: [Engine] - [why]
+Best for Understandability: [Engine] - [why]
+Fastest: [Engine]
+Recommendation: [Engine] - [why]`;
 
         const message = await anthropic.messages.create({
             model: 'claude-3-5-haiku-20241022',
-            max_tokens: 1800,
+            max_tokens: 1200,
             messages: [{
                 role: 'user',
                 content: prompt
