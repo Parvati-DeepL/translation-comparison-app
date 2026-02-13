@@ -195,6 +195,9 @@
                             document.getElementById('deeplOutput').textContent = 'Error: ' + (result.error || 'Translation failed');
                         }
                         return result;
+                    }).catch(err => {
+                        document.getElementById('deeplOutput').textContent = 'Error: ' + err.message;
+                        return { translation: null, error: err.message, latency: 0 };
                     }),
                     google: fetch(`${API_BASE}/translate/google`, {
                         method: 'POST',
@@ -211,6 +214,9 @@
                             document.getElementById('googleOutput').textContent = 'Error: ' + (result.error || 'Translation failed');
                         }
                         return result;
+                    }).catch(err => {
+                        document.getElementById('googleOutput').textContent = 'Error: ' + err.message;
+                        return { translation: null, error: err.message, latency: 0 };
                     }),
                     chatgpt: Promise.race([
                         fetch(`${API_BASE}/translate/chatgpt`, {
