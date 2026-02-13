@@ -367,7 +367,7 @@ Format:
 **Recommendation:** [Engine] - [specific use case recommendations explaining when to use each engine]`;
 
         const message = await anthropic.messages.create({
-            model: 'claude-3-7-haiku-20250219',
+            model: 'claude-3-5-sonnet-20241022',
             max_tokens: 2000,
             messages: [{
                 role: 'user',
