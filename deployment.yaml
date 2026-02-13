@@ -17,6 +17,7 @@ spec:
       containers:
       - name: translation-quality-dashboard
         image: harbor.deepl.dev/playground/translation-quality-dashboard:latest
+        imagePullPolicy: Always
         ports:
         - containerPort: 8080
         securityContext:
