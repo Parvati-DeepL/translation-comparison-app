@@ -686,7 +686,7 @@ async function callProviderAPI(provider, text, sourceLang, targetLang) {
                 body: JSON.stringify({
                     text: [text],
                     target_lang: targetLang,
-                    source_lang: sourceLang || undefined
+                    source_lang: normalizeDeepLSourceLang(sourceLang)
                 })
             });
             const data = await response.json();
