@@ -23,7 +23,7 @@ const anthropic = new Anthropic({
 app.post('/api/translate/deepl', async (req, res) => {
     try {
         const { text, target_lang, source_lang } = req.body;
-        const startTime = Date.now();
+        const start = process.hrtime.bigint();
 
         const response = await fetch('https://api-us.deepl.com/v2/translate', {
             method: 'POST',
@@ -39,7 +39,7 @@ app.post('/api/translate/deepl', async (req, res) => {
         });
 
         const data = await response.json();
-        const latency = Date.now() - startTime;
+        const latency = Number((process.hrtime.bigint() - start) / 1000000n); // Convert nanoseconds to milliseconds
 
         if (response.ok) {
             res.json({
@@ -59,7 +59,7 @@ app.post('/api/translate/deepl', async (req, res) => {
 app.post('/api/translate/google', async (req, res) => {
     try {
         const { text, target_lang, source_lang } = req.body;
-        const startTime = Date.now();
+        const start = process.hrtime.bigint();
 
         // Map DeepL language codes to Google Translate codes
         const langMap = {
@@ -91,7 +91,7 @@ app.post('/api/translate/google', async (req, res) => {
         });
 
         const data = await response.json();
-        const latency = Date.now() - startTime;
+        const latency = Number((process.hrtime.bigint() - start) / 1000000n); // Convert nanoseconds to milliseconds
 
         if (response.ok && data.data) {
             res.json({
@@ -121,7 +121,7 @@ app.post('/api/translate/google', async (req, res) => {
 app.post('/api/translate/chatgpt', async (req, res) => {
     try {
         const { text, target_lang, source_lang } = req.body;
-        const startTime = Date.now();
+        const start = process.hrtime.bigint();
 
         // Map DeepL codes to human-readable language names for ChatGPT
         const langNameMap = {
@@ -158,7 +158,7 @@ app.post('/api/translate/chatgpt', async (req, res) => {
         });
 
         const data = await response.json();
-        const latency = Date.now() - startTime;
+        const latency = Number((process.hrtime.bigint() - start) / 1000000n); // Convert nanoseconds to milliseconds
 
         if (response.ok && data.choices) {
             res.json({
@@ -207,65 +207,66 @@ app.post('/api/translate/all', async (req, res) => {
         };
         const chatgptTargetLang = langNameMap[target_lang] || target_lang;
 
-        // Track start time for each service
-        const deeplStart = Date.now();
-        const googleStart = Date.now();
-        const chatgptStart = Date.now();
-
         // Call all three services in parallel
         const [deepl, google, chatgpt] = await Promise.allSettled([
             // DeepL
-            fetch('https://api-us.deepl.com/v2/translate', {
-                method: 'POST',
-                headers: {
-                    'Authorization': `DeepL-Auth-Key ${DEEPL_API_KEY}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    text: [text],
-                    target_lang: target_lang,
-                    source_lang: source_lang || undefined
-                })
-            }).then(async r => {
+            (async () => {
+                const start = process.hrtime.bigint();
+                const r = await fetch('https://api-us.deepl.com/v2/translate', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `DeepL-Auth-Key ${DEEPL_API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: [text],
+                        target_lang: target_lang,
+                        source_lang: source_lang || undefined
+                    })
+                });
                 const data = await r.json();
-                return { ...data, latency: Date.now() - deeplStart };
-            }),
+                return { ...data, latency: Number((process.hrtime.bigint() - start) / 1000000n) };
+            })(),
 
             // Google
-            fetch(`https://translation.googleapis.com/language/translate/v2?key=${process.env.GOOGLE_API_KEY}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    q: text,
-                    target: googleTargetLang,
-                    source: googleSourceLang
-                })
-            }).then(async r => {
+            (async () => {
+                const start = process.hrtime.bigint();
+                const r = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${process.env.GOOGLE_API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        q: text,
+                        target: googleTargetLang,
+                        source: googleSourceLang
+                    })
+                });
                 const data = await r.json();
-                return { ...data, latency: Date.now() - googleStart };
-            }),
+                return { ...data, latency: Number((process.hrtime.bigint() - start) / 1000000n) };
+            })(),
 
             // ChatGPT
-            fetch('https://api.openai.com/v1/chat/completions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${OPENAI_API_KEY}`
-                },
-                body: JSON.stringify({
-                    model: 'gpt-5',
-                    max_completion_tokens: 500,
-                    messages: [{
-                        role: 'user',
-                        content: `Translate the following text to ${chatgptTargetLang}. Provide ONLY the translation, no explanation or additional text:\n\n${text}`
-                    }]
-                })
-            }).then(async r => {
+            (async () => {
+                const start = process.hrtime.bigint();
+                const r = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${OPENAI_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-5',
+                        max_completion_tokens: 500,
+                        messages: [{
+                            role: 'user',
+                            content: `Translate the following text to ${chatgptTargetLang}. Provide ONLY the translation, no explanation or additional text:\n\n${text}`
+                        }]
+                    })
+                });
                 const data = await r.json();
-                return { ...data, latency: Date.now() - chatgptStart };
-            })
+                return { ...data, latency: Number((process.hrtime.bigint() - start) / 1000000n) };
+            })()
         ]);
 
         // Parse DeepL response
