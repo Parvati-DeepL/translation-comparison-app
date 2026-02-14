@@ -5,57 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Batch Translation and Evaluation</title>
   <link rel="stylesheet" href="deepl-theme.css">
+  <link rel="stylesheet" href="styles.css">
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #0F2B46 0%, #1a3d5c 100%);
-      color: #ffffff;
-      min-height: 100vh;
-      margin: 0;
-    }
-
-    nav {
-      padding: 20px 40px;
-      background: rgba(0, 0, 0, 0.2);
-    }
-
-    nav a {
-      color: #A7E9FF;
-      text-decoration: none;
-      font-size: 16px;
-    }
-
-    nav a:hover {
-      text-decoration: underline;
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 40px;
-    }
-
-    h1 {
-      font-size: 42px;
-      font-weight: 300;
-      margin-bottom: 12px;
-      color: #A7E9FF;
-    }
-
-    h2 {
-      font-size: 28px;
-      font-weight: 400;
-      margin-bottom: 24px;
-      color: #DEF5FF;
-    }
-
-    .subtitle {
-      font-size: 18px;
-      color: #DEF5FF;
-      margin-bottom: 40px;
-    }
-
-    /* Section visibility */
+    /* Batch-specific styles */
     .section {
       display: none;
     }
@@ -64,36 +16,32 @@
       display: block;
     }
 
-    /* Form styles */
     .form-group {
       margin-bottom: 20px;
     }
 
-    label {
+    .form-group label {
       display: block;
       margin-bottom: 8px;
-      color: #A7E9FF;
-      font-weight: 500;
+      color: var(--dui-color-gray-900);
+      font-weight: 600;
     }
 
-    textarea, select, input[type="number"], input[type="file"] {
+    .form-group textarea,
+    .form-group select,
+    .form-group input[type="number"],
+    .form-group input[type="file"] {
       width: 100%;
       padding: 12px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 2px solid rgba(167, 233, 255, 0.3);
+      border: 2px solid #cbd5e0;
       border-radius: 8px;
-      color: #ffffff;
       font-family: inherit;
       font-size: 14px;
     }
 
-    textarea {
+    .form-group textarea {
       min-height: 200px;
       resize: vertical;
-    }
-
-    textarea::placeholder {
-      color: rgba(255, 255, 255, 0.5);
     }
 
     .form-row {
@@ -102,7 +50,6 @@
       gap: 20px;
     }
 
-    /* Checkbox groups */
     .checkbox-group {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -116,6 +63,7 @@
       margin-bottom: 0;
       font-weight: normal;
       cursor: pointer;
+      color: var(--dui-color-gray-900);
     }
 
     .checkbox-group input[type="checkbox"] {
@@ -123,7 +71,6 @@
       margin-right: 8px;
     }
 
-    /* Button styles */
     .btn-primary, .btn-secondary {
       padding: 14px 28px;
       border: none;
@@ -136,30 +83,29 @@
     }
 
     .btn-primary {
-      background: linear-gradient(90deg, #42C6FF 0%, #00B8FF 100%);
-      color: #0F2B46;
+      background: var(--dui-color-blue-500);
+      color: white;
     }
 
     .btn-primary:hover {
+      background: var(--dui-color-blue-600);
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(66, 198, 255, 0.4);
+      box-shadow: 0 4px 12px rgba(0, 112, 201, 0.4);
     }
 
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.1);
-      color: #A7E9FF;
-      border: 2px solid rgba(167, 233, 255, 0.3);
+      background: var(--dui-color-gray-200);
+      color: var(--dui-color-gray-900);
     }
 
     .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.15);
+      background: var(--dui-color-gray-300);
     }
 
-    /* Progress bar */
     .progress-bar-container {
       width: 100%;
       height: 30px;
-      background: rgba(255, 255, 255, 0.1);
+      background: var(--dui-color-gray-200);
       border-radius: 15px;
       overflow: hidden;
       margin: 20px 0;
@@ -167,60 +113,61 @@
 
     .progress-bar {
       height: 100%;
-      background: linear-gradient(90deg, #42C6FF 0%, #00B8FF 100%);
+      background: var(--dui-color-blue-500);
       width: 0%;
       transition: width 0.3s;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #0F2B46;
+      color: white;
       font-weight: 600;
       font-size: 14px;
     }
 
     #progress-text {
       font-size: 18px;
-      color: #DEF5FF;
+      color: var(--dui-color-gray-900);
       margin-top: 12px;
     }
 
-    /* Results table */
     .results-table {
       width: 100%;
       border-collapse: collapse;
       margin: 20px 0;
-      background: rgba(255, 255, 255, 0.05);
+      background: white;
       border-radius: 8px;
       overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
 
     .results-table thead {
-      background: rgba(167, 233, 255, 0.2);
+      background: var(--dui-color-brand);
+      color: white;
     }
 
     .results-table th {
       padding: 14px;
       text-align: left;
       font-weight: 600;
-      color: #A7E9FF;
+      color: white;
     }
 
     .results-table td {
       padding: 12px 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      color: #DEF5FF;
+      border-bottom: 1px solid var(--dui-color-gray-200);
+      color: var(--dui-color-gray-900);
     }
 
     .results-table tr:hover {
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--dui-color-gray-50);
     }
 
     .pass {
-      background: rgba(0, 255, 100, 0.1) !important;
+      background: #c6f6d5 !important;
     }
 
     .fail {
-      background: rgba(255, 50, 50, 0.1) !important;
+      background: #fed7d7 !important;
     }
 
     .gate-badge {
@@ -231,40 +178,43 @@
     }
 
     .gate-pass {
-      background: rgba(0, 255, 100, 0.2);
-      color: #00ff64;
+      background: #c6f6d5;
+      color: #22543d;
     }
 
     .gate-fail {
-      background: rgba(255, 50, 50, 0.2);
-      color: #ff6464;
+      background: #fed7d7;
+      color: #742a2a;
     }
 
-    /* Details/Summary */
     details {
       margin: 20px 0;
       padding: 16px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 2px solid rgba(167, 233, 255, 0.2);
+      background: var(--dui-color-gray-50);
+      border: 2px solid var(--dui-color-gray-200);
       border-radius: 8px;
     }
 
-    summary {
+    details summary {
       cursor: pointer;
       font-weight: 600;
-      color: #A7E9FF;
+      color: var(--dui-color-gray-900);
       margin-bottom: 12px;
+    }
+
+    details[open] summary {
+      margin-bottom: 16px;
     }
 
     .actions {
       margin-top: 30px;
     }
 
-    /* Live updates */
     #live-updates {
       max-height: 300px;
       overflow-y: auto;
-      background: rgba(0, 0, 0, 0.2);
+      background: var(--dui-color-gray-50);
+      border: 1px solid var(--dui-color-gray-200);
       border-radius: 8px;
       padding: 16px;
       margin-top: 20px;
@@ -272,9 +222,9 @@
 
     .update-item {
       padding: 8px 0;
-      color: #DEF5FF;
+      color: var(--dui-color-gray-900);
       font-size: 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid var(--dui-color-gray-200);
     }
 
     .update-item:last-child {
@@ -284,14 +234,25 @@
 </head>
 <body>
 
-<!-- Navigation -->
-<nav>
-  <a href="home.html">← Back to Home</a>
-</nav>
-
 <div class="container">
-  <h1>📊 Batch Translation and Evaluation</h1>
-  <p class="subtitle">Benchmark translations at scale with statistical analysis</p>
+  <header>
+    <h1>📊 Batch Translation and Evaluation</h1>
+    <p>Benchmark translations at scale with statistical analysis</p>
+    <p style="margin-top: 10px;">
+      <a href="home.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
+        🏠 Home
+      </a>
+      <a href="index.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
+        ⚡ Quick Test
+      </a>
+      <a href="blind-test.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
+        🎭 Blind Test
+      </a>
+      <a href="evaluation-criteria.html" style="color: #667eea; text-decoration: underline;">
+        📚 Evaluation Criteria
+      </a>
+    </p>
+  </header>
 
   <!-- Section 1: Input Configuration -->
   <div id="input-section" class="section active">

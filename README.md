@@ -1,93 +1,208 @@
-# comparison-app
+# Translation Quality Dashboard
 
+A comprehensive web application for comparing and evaluating translations from DeepL, Google Translate, and ChatGPT with AI-powered quality analysis.
 
+## Features
 
-## Getting started
+### 🏠 Home Dashboard
+Landing page with navigation to all testing modes and evaluation criteria.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### ⚡ Quick Translation Test
+- **Real-time translation comparison** from DeepL, Google Translate, and ChatGPT
+- **Side-by-side output display** with latency metrics
+- **Sample text generation** across 9 domains (business, legal, medical, technical, news, e-commerce, academic, travel, finance)
+- **Detailed results analysis** with comprehensive quality evaluation
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+### 🎭 Blind Quality Evaluation
+- **Unbiased assessment tool** with randomized, anonymous translations
+- **5-dimensional quality scoring**: Accuracy, Fluency, Terminology, Style, Consistency
+- **Eliminates brand bias** by hiding provider identities
+- **Statistical comparison** across all providers
 
-## Add your files
+### 📊 Batch Translation and Evaluation
+- **Large-scale testing** with automatic text segmentation (sentence/line/paragraph)
+- **Concurrent processing** with configurable rate limiting (max 20 concurrent requests)
+- **Real-time progress tracking** via Server-Sent Events (SSE)
+- **Statistical analysis**:
+  - P50/P95/P99 latency percentiles
+  - Mean, min, max latencies
+  - Success rates
+  - Throughput (chars/sec, requests/sec)
+- **Quality gates** with automated pass/fail evaluation
+- **CSV export** for external analysis
+- **Sample text generation** for batch testing (50+ sentences)
 
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+### 🤖 AI-Powered Analysis
+- **Claude-based quality evaluation** with 6-dimensional scoring:
+  - Accuracy
+  - Fluency
+  - Terminology
+  - Style
+  - Consistency
+  - Understandability
+- **Prompt caching** for optimized performance
+- **Real-time progress indicators** with animated progress bars
+- **On-demand analysis** (optional, user-triggered)
 
-```
-cd existing_repo
-git remote add origin https://git.deepl.dev/btkt/comparison-app.git
-git branch -M main
-git push -uf origin main
-```
+### 📚 Evaluation Criteria
+- **GEMBA-Stars framework** documentation
+- **Professional assessment methodology** guide
+- **5-point scoring system** explanation
 
-## Integrate with your tools
+## Tech Stack
 
-* [Set up project integrations](https://git.deepl.dev/btkt/comparison-app/-/settings/integrations)
+### Backend
+- **Node.js** with Express
+- **DeepL API** for professional translations
+- **Google Cloud Translation API** for Google Translate
+- **OpenAI API** (GPT-4o) for ChatGPT translations
+- **Anthropic Claude API** (Sonnet 4.5) for quality analysis
 
-## Collaborate with your team
+### Frontend
+- **Vanilla JavaScript** (no framework dependencies)
+- **Server-Sent Events (SSE)** for real-time updates
+- **DeepL theme** with consistent UI/UX across all pages
 
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### Infrastructure
+- **Docker** containerization
+- **Kubernetes** deployment
+- **GitLab CI/CD** pipeline for automated builds and deployments
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### Prerequisites
+- Node.js 16+ and npm
+- API keys for DeepL, Google Translate, OpenAI, and Anthropic Claude
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Local Setup
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+1. Clone the repository:
+```bash
+git clone https://git.deepl.dev/btkt/comparison-app.git
+cd comparison-app
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Create a `.env` file with your API keys:
+```bash
+DEEPL_API_KEY=your_deepl_key
+GOOGLE_TRANSLATE_API_KEY=your_google_key
+OPENAI_API_KEY=your_openai_key
+ANTHROPIC_API_KEY=your_anthropic_key
+PORT=8080
+```
+
+4. Start the server:
+```bash
+node server.js
+```
+
+5. Open your browser to `http://localhost:8080`
+
+## Deployment
+
+### Docker Build
+```bash
+docker build -t translation-comparison-app .
+docker run -p 8080:8080 --env-file .env translation-comparison-app
+```
+
+### Kubernetes Deployment
+```bash
+# Deploy to Kubernetes
+kubectl apply -f k8s/deployment.yaml
+
+# Check deployment status
+kubectl get pods -n translation-app
+
+# View logs
+kubectl logs -f deployment/translation-comparison-app -n translation-app
+```
+
+The CI/CD pipeline automatically builds and pushes images on commits to the main branch.
+
+## API Endpoints
+
+### Translation
+- `POST /api/translate/deepl` - DeepL translation
+- `POST /api/translate/google` - Google Translate
+- `POST /api/translate/chatgpt` - ChatGPT translation
+- `POST /api/translate/combined` - All three providers (concurrent)
+
+### Analysis
+- `POST /api/analyze` - Claude-powered quality analysis
+
+### Sample Text
+- `GET /api/sample-text/types` - List available text domains
+- `GET /api/sample-text/:type` - Get sample text (small or large)
+
+### Batch Processing
+- `POST /api/batch/start` - Start batch translation job
+- `GET /api/batch/stream/:jobId` - SSE stream for real-time progress
+- `GET /api/batch/export/:jobId` - Export results as CSV
+
+## Architecture
+
+### Batch Processing Flow
+1. **Text Segmentation**: Input text is split into sentences/lines/paragraphs
+2. **Concurrent Translation**: Segments are translated with configurable concurrency (using p-limit)
+3. **Real-time Updates**: Progress broadcasted via SSE to frontend
+4. **Statistical Analysis**: Compute latency percentiles, success rates, throughput
+5. **Quality Gates**: Evaluate against configurable thresholds (P95 latency, success rate)
+6. **Export**: Results available as CSV for external analysis
+
+### Key Utilities
+- `utils/segmentation.js` - Text segmentation (sentence/line/paragraph)
+- `utils/statistics.js` - Statistical analysis (percentiles, success rates, gates)
+- `utils/batch-processor.js` - Concurrent batch processing with rate limiting
+- `utils/sample-text-generator.js` - Sample text generation (9 domains)
+
+## Performance Optimizations
+
+### Claude Analysis
+- **Prompt caching**: System messages cached for repeated use
+- **Reduced token limits**: 1800 max tokens (down from 3000)
+- **Concise format**: Streamlined analysis output
+- **Result**: ~10-13 second analysis time (down from 2+ minutes)
+
+### Batch Processing
+- **Concurrent requests**: Configurable (1-20 concurrent)
+- **Rate limiting**: p-limit semaphore pattern
+- **Streaming updates**: Real-time SSE progress
+- **In-memory job storage**: Map-based job tracking
+
+### Translation APIs
+- **DeepL source language normalization**: Handles EN-US → EN, PT-BR → PT, etc.
+- **Parallel execution**: All providers called concurrently
+- **Timeout handling**: 10-second timeout for ChatGPT
+
+## Language Support
+
+### Source Languages
+38 languages supported including: Arabic, Bulgarian, Chinese (Simplified/Traditional), Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hebrew, Hungarian, Indonesian, Italian, Japanese, Korean, Latvian, Lithuanian, Norwegian, Polish, Portuguese (Brazilian/European), Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, Thai, Turkish, Ukrainian, Vietnamese
+
+### Target Languages
+All source languages plus English (US/GB) and Spanish (Latin American) variants
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+This is an internal DeepL project. For questions or contributions, contact the project maintainer.
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Internal use only - DeepL SE
+
+## Project Status
+
+Active development. Latest features:
+- ✅ Batch translation and evaluation
+- ✅ Statistical analysis (P50/P95/P99 latency)
+- ✅ Quality gates for automated testing
+- ✅ Sample text generation (9 domains)
+- ✅ Claude analysis optimization with prompt caching
+- ✅ Consistent UI/UX with navigation across all pages
+- ✅ CSV export for batch results

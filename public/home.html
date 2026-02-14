@@ -5,34 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Translation Quality Dashboard</title>
 <link rel="stylesheet" href="deepl-theme.css">
+<link rel="stylesheet" href="styles.css">
 <style>
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: linear-gradient(135deg, #0F2B46 0%, #1a3d5c 100%);
-    color: #ffffff;
-    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0;
   }
 
-  .container {
-    max-width: 900px;
-    padding: 40px;
-  }
-
-  h1 {
-    font-size: 42px;
-    font-weight: 300;
-    margin-bottom: 12px;
-    color: #A7E9FF;
-  }
-
-  .subtitle {
-    font-size: 18px;
-    color: #DEF5FF;
+  header {
+    text-align: center;
     margin-bottom: 40px;
+  }
+
+  header h1 {
+    font-size: 42px;
+  }
+
+  header p {
+    font-size: 18px;
   }
 
   .menu-grid {
@@ -43,22 +34,22 @@
   }
 
   .menu-card {
-    background: rgba(255, 255, 255, 0.1);
-    border: 2px solid rgba(167, 233, 255, 0.3);
+    background: var(--dui-color-gray-50);
+    border: 2px solid var(--dui-color-gray-200);
     border-radius: 12px;
     padding: 24px;
     transition: all 0.3s;
     cursor: pointer;
     text-decoration: none;
-    color: #ffffff;
+    color: var(--dui-color-gray-900);
     display: block;
   }
 
   .menu-card:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: #A7E9FF;
+    background: white;
+    border-color: var(--dui-color-blue-500);
     transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 8px 24px rgba(0, 112, 201, 0.2);
   }
 
   .menu-card-icon {
@@ -69,20 +60,20 @@
   .menu-card-title {
     font-size: 20px;
     font-weight: 600;
-    color: #A7E9FF;
+    color: var(--dui-color-gray-900);
     margin-bottom: 8px;
   }
 
   .menu-card-desc {
     font-size: 14px;
     line-height: 1.6;
-    color: #DEF5FF;
+    color: var(--dui-color-gray-600);
   }
 
   .badge {
     display: inline-block;
-    background: #A7E9FF;
-    color: #0F2B46;
+    background: var(--dui-color-blue-500);
+    color: white;
     padding: 4px 12px;
     border-radius: 20px;
     font-size: 11px;
@@ -96,8 +87,10 @@
 <body>
 
 <div class="container">
-  <h1>🌐 Translation Quality Dashboard</h1>
-  <p class="subtitle">Compare DeepL, Google Translate, and ChatGPT with AI-powered analysis</p>
+  <header>
+    <h1>🌐 Translation Quality Dashboard</h1>
+    <p>Compare DeepL, Google Translate, and ChatGPT with AI-powered analysis</p>
+  </header>
 
   <div class="menu-grid">
     <a href="index.html" class="menu-card">
