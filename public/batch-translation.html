@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch Translation and Evaluation</title>
+  <link rel="stylesheet" href="deepl-theme.css">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0F2B46 0%, #1a3d5c 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    nav {
+      padding: 20px 40px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    nav a {
+      color: #A7E9FF;
+      text-decoration: none;
+      font-size: 16px;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px;
+    }
+
+    h1 {
+      font-size: 42px;
+      font-weight: 300;
+      margin-bottom: 12px;
+      color: #A7E9FF;
+    }
+
+    h2 {
+      font-size: 28px;
+      font-weight: 400;
+      margin-bottom: 24px;
+      color: #DEF5FF;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: #DEF5FF;
+      margin-bottom: 40px;
+    }
+
+    /* Section visibility */
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* Form styles */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #A7E9FF;
+      font-weight: 500;
+    }
+
+    textarea, select, input[type="number"], input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(167, 233, 255, 0.3);
+      border-radius: 8px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 200px;
+      resize: vertical;
+    }
+
+    textarea::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    /* Checkbox groups */
+    .checkbox-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .checkbox-group label {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0;
+      font-weight: normal;
+      cursor: pointer;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: auto;
+      margin-right: 8px;
+    }
+
+    /* Button styles */
+    .btn-primary, .btn-secondary {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-right: 12px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #42C6FF 0%, #00B8FF 100%);
+      color: #0F2B46;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(66, 198, 255, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #A7E9FF;
+      border: 2px solid rgba(167, 233, 255, 0.3);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Progress bar */
+    .progress-bar-container {
+      width: 100%;
+      height: 30px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #42C6FF 0%, #00B8FF 100%);
+      width: 0%;
+      transition: width 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0F2B46;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    #progress-text {
+      font-size: 18px;
+      color: #DEF5FF;
+      margin-top: 12px;
+    }
+
+    /* Results table */
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .results-table thead {
+      background: rgba(167, 233, 255, 0.2);
+    }
+
+    .results-table th {
+      padding: 14px;
+      text-align: left;
+      font-weight: 600;
+      color: #A7E9FF;
+    }
+
+    .results-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      color: #DEF5FF;
+    }
+
+    .results-table tr:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .pass {
+      background: rgba(0, 255, 100, 0.1) !important;
+    }
+
+    .fail {
+      background: rgba(255, 50, 50, 0.1) !important;
+    }
+
+    .gate-badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .gate-pass {
+      background: rgba(0, 255, 100, 0.2);
+      color: #00ff64;
+    }
+
+    .gate-fail {
+      background: rgba(255, 50, 50, 0.2);
+      color: #ff6464;
+    }
+
+    /* Details/Summary */
+    details {
+      margin: 20px 0;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(167, 233, 255, 0.2);
+      border-radius: 8px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #A7E9FF;
+      margin-bottom: 12px;
+    }
+
+    .actions {
+      margin-top: 30px;
+    }
+
+    /* Live updates */
+    #live-updates {
+      max-height: 300px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 20px;
+    }
+
+    .update-item {
+      padding: 8px 0;
+      color: #DEF5FF;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .update-item:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <a href="home.html">← Back to Home</a>
+</nav>
+
+<div class="container">
+  <h1>📊 Batch Translation and Evaluation</h1>
+  <p class="subtitle">Benchmark translations at scale with statistical analysis</p>
+
+  <!-- Section 1: Input Configuration -->
+  <div id="input-section" class="section active">
+    <h2>Configure Batch Job</h2>
+
+    <div class="form-group">
+      <label>Input Text:</label>
+      <textarea id="batch-text" placeholder="Paste your text here, upload a file, or generate sample text..."></textarea>
+      <div style="display: flex; gap: 12px; margin-top: 10px; align-items: center;">
+        <input type="file" id="file-upload" accept=".txt" style="flex: 1;">
+        <select id="sample-text-type" style="flex: 1;">
+          <option value="business">Business & Corporate</option>
+          <option value="legal">Legal & Contracts</option>
+          <option value="medical">Medical & Healthcare</option>
+          <option value="technical">Technical & Engineering</option>
+          <option value="news">News & Journalism</option>
+          <option value="ecommerce">E-commerce & Product</option>
+          <option value="academic">Academic & Research</option>
+          <option value="travel">Travel & Tourism</option>
+          <option value="finance">Finance & Investment</option>
+        </select>
+        <button id="generate-sample-btn" class="btn-secondary" style="white-space: nowrap; margin: 0;">
+          🎲 Generate Large Sample (50+ sentences)
+        </button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Source Language:</label>
+        <select id="source-lang">
+          <option value="AR">Arabic</option>
+          <option value="BG">Bulgarian</option>
+          <option value="CS">Czech</option>
+          <option value="DA">Danish</option>
+          <option value="DE">German</option>
+          <option value="EL">Greek</option>
+          <option value="EN-GB">English (British)</option>
+          <option value="EN-US" selected>English (US)</option>
+          <option value="ES">Spanish</option>
+          <option value="ES-419">Spanish (Latin American)</option>
+          <option value="ET">Estonian</option>
+          <option value="FI">Finnish</option>
+          <option value="FR">French</option>
+          <option value="HE">Hebrew</option>
+          <option value="HU">Hungarian</option>
+          <option value="ID">Indonesian</option>
+          <option value="IT">Italian</option>
+          <option value="JA">Japanese</option>
+          <option value="KO">Korean</option>
+          <option value="LT">Lithuanian</option>
+          <option value="LV">Latvian</option>
+          <option value="NB">Norwegian (Bokmål)</option>
+          <option value="NL">Dutch</option>
+          <option value="PL">Polish</option>
+          <option value="PT-BR">Portuguese (Brazilian)</option>
+          <option value="PT-PT">Portuguese (European)</option>
+          <option value="RO">Romanian</option>
+          <option value="RU">Russian</option>
+          <option value="SK">Slovak</option>
+          <option value="SL">Slovenian</option>
+          <option value="SV">Swedish</option>
+          <option value="TH">Thai</option>
+          <option value="TR">Turkish</option>
+          <option value="UK">Ukrainian</option>
+          <option value="VI">Vietnamese</option>
+          <option value="ZH">Chinese</option>
+          <option value="ZH-HANS">Chinese (Simplified)</option>
+          <option value="ZH-HANT">Chinese (Traditional)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Segmentation Method:</label>
+        <select id="segmentation">
+          <option value="sentence" selected>Sentence (recommended)</option>
+          <option value="line">Line</option>
+          <option value="paragraph">Paragraph</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Max Concurrent Requests:</label>
+        <input type="number" id="concurrency" value="5" min="1" max="20">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Target Languages (select at least one):</label>
+      <div class="checkbox-group" id="target-langs">
+        <label><input type="checkbox" value="AR"> Arabic</label>
+        <label><input type="checkbox" value="BG"> Bulgarian</label>
+        <label><input type="checkbox" value="CS"> Czech</label>
+        <label><input type="checkbox" value="DA"> Danish</label>
+        <label><input type="checkbox" value="DE"> German</label>
+        <label><input type="checkbox" value="EL"> Greek</label>
+        <label><input type="checkbox" value="EN-GB"> English (British)</label>
+        <label><input type="checkbox" value="EN-US"> English (US)</label>
+        <label><input type="checkbox" value="ES" checked> Spanish</label>
+        <label><input type="checkbox" value="ES-419"> Spanish (Latin American)</label>
+        <label><input type="checkbox" value="ET"> Estonian</label>
+        <label><input type="checkbox" value="FI"> Finnish</label>
+        <label><input type="checkbox" value="FR" checked> French</label>
+        <label><input type="checkbox" value="HE"> Hebrew</label>
+        <label><input type="checkbox" value="HU"> Hungarian</label>
+        <label><input type="checkbox" value="ID"> Indonesian</label>
+        <label><input type="checkbox" value="IT"> Italian</label>
+        <label><input type="checkbox" value="JA"> Japanese</label>
+        <label><input type="checkbox" value="KO"> Korean</label>
+        <label><input type="checkbox" value="LT"> Lithuanian</label>
+        <label><input type="checkbox" value="LV"> Latvian</label>
+        <label><input type="checkbox" value="NB"> Norwegian (Bokmål)</label>
+        <label><input type="checkbox" value="NL"> Dutch</label>
+        <label><input type="checkbox" value="PL"> Polish</label>
+        <label><input type="checkbox" value="PT-BR"> Portuguese (Brazilian)</label>
+        <label><input type="checkbox" value="PT-PT"> Portuguese (European)</label>
+        <label><input type="checkbox" value="RO"> Romanian</label>
+        <label><input type="checkbox" value="RU"> Russian</label>
+        <label><input type="checkbox" value="SK"> Slovak</label>
+        <label><input type="checkbox" value="SL"> Slovenian</label>
+        <label><input type="checkbox" value="SV"> Swedish</label>
+        <label><input type="checkbox" value="TH"> Thai</label>
+        <label><input type="checkbox" value="TR"> Turkish</label>
+        <label><input type="checkbox" value="UK"> Ukrainian</label>
+        <label><input type="checkbox" value="VI"> Vietnamese</label>
+        <label><input type="checkbox" value="ZH"> Chinese</label>
+        <label><input type="checkbox" value="ZH-HANS"> Chinese (Simplified)</label>
+        <label><input type="checkbox" value="ZH-HANT"> Chinese (Traditional)</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Translation Providers (select at least one):</label>
+      <div class="checkbox-group" id="providers">
+        <label><input type="checkbox" value="deepl" checked> DeepL</label>
+        <label><input type="checkbox" value="google" checked> Google Translate</label>
+        <label><input type="checkbox" value="chatgpt" checked> ChatGPT</label>
+      </div>
+    </div>
+
+    <details>
+      <summary>Advanced: Quality Gates / Thresholds (Optional)</summary>
+      <p style="color: #DEF5FF; font-size: 14px; margin-bottom: 16px;">
+        Set performance thresholds for automated pass/fail evaluation. Leave blank to skip gates.
+      </p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Max P95 Latency (ms):</label>
+          <input type="number" id="gate-p95" placeholder="e.g., 1000">
+        </div>
+        <div class="form-group">
+          <label>Min Success Rate (%):</label>
+          <input type="number" id="gate-success" placeholder="e.g., 95.0" step="0.1" min="0" max="100">
+        </div>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button id="start-batch-btn" class="btn-primary">Start Batch Translation</button>
+    </div>
+  </div>
+
+  <!-- Section 2: Progress Tracking -->
+  <div id="progress-section" class="section">
+    <h2>Translation in Progress</h2>
+
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progress-bar">0%</div>
+    </div>
+    <p id="progress-text">0 / 0 segments completed</p>
+
+    <div id="live-updates">
+      <div class="update-item">Initializing batch translation...</div>
+    </div>
+  </div>
+
+  <!-- Section 3: Results Display -->
+  <div id="results-section" class="section">
+    <h2>Batch Results</h2>
+
+    <table class="results-table">
+      <thead>
+        <tr>
+          <th>Provider</th>
+          <th>Language</th>
+          <th>P50 (ms)</th>
+          <th>P95 (ms)</th>
+          <th>P99 (ms)</th>
+          <th>Mean (ms)</th>
+          <th>Success Rate</th>
+          <th>Chars/sec</th>
+          <th>Gates</th>
+        </tr>
+      </thead>
+      <tbody id="results-tbody">
+        <!-- Results will be populated here -->
+      </tbody>
+    </table>
+
+    <div class="actions">
+      <button id="export-csv-btn" class="btn-secondary">📥 Export CSV</button>
+      <button id="new-batch-btn" class="btn-primary">🔄 Start New Batch</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentJobId = null;
+  let eventSource = null;
+
+  // File upload handler
+  document.getElementById('file-upload').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('batch-text').value = e.target.result;
+      };
+      reader.readAsText(file);
+    }
+  });
+
+  // Generate sample text handler
+  document.getElementById('generate-sample-btn').addEventListener('click', async () => {
+    const textType = document.getElementById('sample-text-type').value;
+    const button = document.getElementById('generate-sample-btn');
+
+    // Disable button and show loading state
+    button.disabled = true;
+    button.textContent = '⏳ Generating...';
+
+    try {
+      const response = await fetch(`/api/sample-text/${textType}?large=true`);
+      const data = await response.json();
+
+      if (response.ok) {
+        document.getElementById('batch-text').value = data.text;
+        alert(`✅ Generated ${data.estimatedSegments || '50+'} sentences of ${textType} text for batch testing`);
+      } else {
+        alert(`Error: ${data.error}`);
+      }
+    } catch (error) {
+      alert(`Error generating sample: ${error.message}`);
+    } finally {
+      // Re-enable button
+      button.disabled = false;
+      button.textContent = '🎲 Generate Large Sample (50+ sentences)';
+    }
+  });
+
+  // Start batch translation
+  document.getElementById('start-batch-btn').addEventListener('click', async () => {
+    const text = document.getElementById('batch-text').value.trim();
+    if (!text) {
+      alert('Please enter text to translate');
+      return;
+    }
+
+    const targetLanguages = getCheckedValues('#target-langs input:checked');
+    const providers = getCheckedValues('#providers input:checked');
+
+    if (targetLanguages.length === 0) {
+      alert('Please select at least one target language');
+      return;
+    }
+
+    if (providers.length === 0) {
+      alert('Please select at least one translation provider');
+      return;
+    }
+
+    const config = {
+      text,
+      sourceLanguage: document.getElementById('source-lang').value,
+      targetLanguages,
+      providers,
+      segmentationMethod: document.getElementById('segmentation').value,
+      concurrency: parseInt(document.getElementById('concurrency').value),
+      gates: {
+        p95LatencyMaxMs: parseInt(document.getElementById('gate-p95').value) || null,
+        successRateMin: parseFloat(document.getElementById('gate-success').value) || null
+      }
+    };
+
+    // Start batch job
+    try {
+      const response = await fetch('/api/batch/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(config)
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        alert(`Error: ${error.error}`);
+        return;
+      }
+
+      const { jobId, totalSegments } = await response.json();
+      currentJobId = jobId;
+
+      // Show progress section
+      showSection('progress-section');
+      document.getElementById('progress-text').textContent = `0 / ${totalSegments * targetLanguages.length * providers.length} translations completed`;
+      document.getElementById('live-updates').innerHTML = '<div class="update-item">Starting batch translation...</div>';
+
+      // Connect to SSE stream
+      connectEventStream(jobId);
+    } catch (error) {
+      alert(`Error starting batch: ${error.message}`);
+    }
+  });
+
+  // SSE connection for real-time updates
+  function connectEventStream(jobId) {
+    if (eventSource) {
+      eventSource.close();
+    }
+
+    eventSource = new EventSource(`/api/batch/stream/${jobId}`);
+
+    eventSource.addEventListener('status', (event) => {
+      const { status } = JSON.parse(event.data);
+      addLiveUpdate(`Job status: ${status}`);
+    });
+
+    eventSource.addEventListener('progress', (event) => {
+      const { completed, total } = JSON.parse(event.data);
+      const percentage = Math.round((completed / total) * 100);
+      document.getElementById('progress-bar').style.width = `${percentage}%`;
+      document.getElementById('progress-bar').textContent = `${percentage}%`;
+      document.getElementById('progress-text').textContent = `${completed} / ${total} translations completed`;
+      addLiveUpdate(`Progress: ${completed}/${total} (${percentage}%)`);
+    });
+
+    eventSource.addEventListener('complete', (event) => {
+      const { summary } = JSON.parse(event.data);
+      eventSource.close();
+      addLiveUpdate('Batch translation completed! Generating results...');
+      showResults(summary);
+    });
+
+    eventSource.addEventListener('error', (event) => {
+      eventSource.close();
+      alert('Translation failed or connection lost. Please try again.');
+      showSection('input-section');
+    });
+  }
+
+  // Add live update message
+  function addLiveUpdate(message) {
+    const liveUpdates = document.getElementById('live-updates');
+    const item = document.createElement('div');
+    item.className = 'update-item';
+    item.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+    liveUpdates.appendChild(item);
+    liveUpdates.scrollTop = liveUpdates.scrollHeight;
+  }
+
+  // Display results
+  function showResults(summary) {
+    showSection('results-section');
+
+    const tbody = document.getElementById('results-tbody');
+    tbody.innerHTML = '';
+
+    if (!summary.results || summary.results.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">No results available</td></tr>';
+      return;
+    }
+
+    summary.results.forEach(result => {
+      const row = document.createElement('tr');
+      row.className = result.passedGates ? 'pass' : (result.gateFailures && result.gateFailures.length > 0 ? 'fail' : '');
+
+      const gateStatus = result.passedGates
+        ? '<span class="gate-badge gate-pass">✓ Pass</span>'
+        : (result.gateFailures && result.gateFailures.length > 0
+          ? '<span class="gate-badge gate-fail">✗ Fail</span>'
+          : '<span class="gate-badge">—</span>');
+
+      row.innerHTML = `
+        <td><strong>${result.provider}</strong></td>
+        <td>${result.targetLanguage}</td>
+        <td>${result.latencyMetrics.p50Ms.toFixed(1)}</td>
+        <td>${result.latencyMetrics.p95Ms.toFixed(1)}</td>
+        <td>${result.latencyMetrics.p99Ms.toFixed(1)}</td>
+        <td>${result.latencyMetrics.meanMs.toFixed(1)}</td>
+        <td>${result.reliabilityMetrics.successRate.toFixed(1)}%</td>
+        <td>${result.latencyMetrics.charsPerSecond.toFixed(0)}</td>
+        <td>${gateStatus}</td>
+      `;
+
+      tbody.appendChild(row);
+    });
+  }
+
+  // Export CSV
+  document.getElementById('export-csv-btn').addEventListener('click', () => {
+    if (currentJobId) {
+      window.location.href = `/api/batch/export/${currentJobId}`;
+    }
+  });
+
+  // New batch
+  document.getElementById('new-batch-btn').addEventListener('click', () => {
+    showSection('input-section');
+    document.getElementById('batch-text').value = '';
+    document.getElementById('progress-bar').style.width = '0%';
+    document.getElementById('progress-bar').textContent = '0%';
+    currentJobId = null;
+    if (eventSource) {
+      eventSource.close();
+      eventSource = null;
+    }
+  });
+
+  // Helper functions
+  function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');
+  }
+
+  function getCheckedValues(selector) {
+    return Array.from(document.querySelectorAll(selector)).map(input => input.value);
+  }
+</script>
+
+</body>
+</html>

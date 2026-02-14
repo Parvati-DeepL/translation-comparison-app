@@ -47,11 +47,13 @@
                         </tr>
                     </thead>
                     <tbody id="metricsBody">
-                        <tr id="loadingRow">
+                        <tr id="analysisPrompt">
                             <td colspan="4" style="text-align: center; padding: 40px;">
-                                <div style="display: inline-block; width: 40px; height: 40px; border: 4px solid var(--dui-color-gray-200); border-top-color: var(--dui-color-blue-500); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
-                                <p style="margin-top: 15px; color: var(--dui-color-gray-600); font-weight: 600;">Claude is analyzing translations...</p>
-                                <p style="margin-top: 5px; color: var(--dui-color-gray-500); font-size: 14px;">Evaluating using GEMBA-Stars across 6 quality dimensions</p>
+                                <button onclick="startAnalysis()" id="analyzeBtn" style="padding: 12px 32px; font-size: 16px; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);">
+                                    🤖 Analyze Quality with Claude
+                                </button>
+                                <p style="margin-top: 12px; color: var(--dui-color-gray-500); font-size: 14px;">Optional: Get detailed AI-powered quality assessment using GEMBA-Stars framework</p>
+                                <p style="margin-top: 4px; color: var(--dui-color-gray-400); font-size: 12px;">Takes ~5 seconds</p>
                             </td>
                         </tr>
                     </tbody>
@@ -103,9 +105,51 @@
             const data = JSON.parse(storedData);
             displayResults(data);
 
-            // Auto-trigger Claude analysis
-            getClaudeAnalysis(data);
+            // Don't auto-trigger analysis - let user decide
+            // Analysis button will trigger it on demand
         };
+
+        function startAnalysis() {
+            const storedData = sessionStorage.getItem('translationData');
+            if (!storedData) return;
+
+            const data = JSON.parse(storedData);
+
+            // Replace button with progress bar
+            const promptRow = document.getElementById('analysisPrompt');
+            promptRow.innerHTML = `
+                <td colspan="4" style="text-align: center; padding: 40px;">
+                    <p style="margin-bottom: 15px; color: var(--dui-color-gray-600); font-weight: 600;">🤖 Claude is analyzing translations...</p>
+                    <div style="width: 100%; max-width: 400px; height: 8px; background: rgba(0,0,0,0.1); border-radius: 4px; margin: 0 auto; overflow: hidden;">
+                        <div id="analysisProgress" style="width: 0%; height: 100%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); transition: width 0.3s ease;"></div>
+                    </div>
+                    <p style="margin-top: 10px; color: var(--dui-color-gray-500); font-size: 14px;" id="progressText">Starting analysis...</p>
+                </td>
+            `;
+
+            // Simulate progress while waiting
+            let progress = 0;
+            const progressBar = setInterval(() => {
+                progress += 2;
+                const bar = document.getElementById('analysisProgress');
+                const text = document.getElementById('progressText');
+                if (bar && progress <= 90) {
+                    bar.style.width = progress + '%';
+                    if (progress < 30) text.textContent = 'Analyzing DeepL translation...';
+                    else if (progress < 60) text.textContent = 'Analyzing Google translation...';
+                    else text.textContent = 'Analyzing ChatGPT translation...';
+                }
+            }, 200);
+
+            // Trigger analysis
+            getClaudeAnalysis(data).then(() => {
+                clearInterval(progressBar);
+                const bar = document.getElementById('analysisProgress');
+                if (bar) bar.style.width = '100%';
+            }).catch(() => {
+                clearInterval(progressBar);
+            });
+        }
 
         function toggleAnalysisDetails() {
             const content = document.getElementById('detailedAnalysisContent');
@@ -238,6 +282,7 @@
         async function getClaudeAnalysis(data) {
             const tbody = document.getElementById('metricsBody');
 
+            return new Promise(async (resolve, reject) => {
             try {
                 const response = await fetch(`${API_BASE}/analyze`, {
                     method: 'POST',
@@ -260,9 +305,9 @@
                     // Parse the analysis to extract scores and explanations
                     const parsed = parseClaudeAnalysis(result.analysis);
 
-                    // Remove loading row if it exists
-                    const loadingRow = document.getElementById('loadingRow');
-                    if (loadingRow) loadingRow.remove();
+                    // Remove loading/prompt row if it exists
+                    const promptRow = document.getElementById('analysisPrompt');
+                    if (promptRow) promptRow.remove();
 
                     // Add quality dimension rows in clean table format
                     addQualityDimensionTable(parsed.scores, data.latencies);
@@ -274,6 +319,7 @@
 
                     // Populate detailed analysis table
                     populateDetailedAnalysisTable(parsed);
+                    resolve();
                 } else {
                     tbody.innerHTML = `
                         <tr>
@@ -283,6 +329,7 @@
                             </td>
                         </tr>
                     `;
+                    reject(new Error(result.error || 'Analysis failed'));
                 }
             } catch (error) {
                 tbody.innerHTML = `
@@ -293,7 +340,9 @@
                         </td>
                     </tr>
                 `;
+                reject(error);
             }
+            });
         }
 
         function parseClaudeAnalysis(analysisText) {
