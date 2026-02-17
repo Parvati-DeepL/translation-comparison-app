@@ -288,11 +288,27 @@
         async function getClaudeAnalysis(data) {
             const tbody = document.getElementById('metricsBody');
 
+            // Get Anthropic API key from localStorage
+            const saved = localStorage.getItem('apiKeys');
+            let anthropicKey = '';
+            if (saved) {
+                const keys = JSON.parse(saved);
+                anthropicKey = keys.anthropic || '';
+            }
+
+            if (!anthropicKey) {
+                reject({ error: 'Anthropic API key not found. Please go back to the Quick Test page and enter your Anthropic API key for Claude analysis.' });
+                return;
+            }
+
             return new Promise(async (resolve, reject) => {
             try {
                 const response = await fetch(`${API_BASE}/analyze`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Anthropic-API-Key': anthropicKey
+                    },
                     body: JSON.stringify({
                         source_text: data.input,
                         target_lang: data.targetLang,

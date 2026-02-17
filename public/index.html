@@ -28,6 +28,58 @@
             </p>
         </header>
 
+        <!-- API Key Configuration Section -->
+        <div style="background: #fff9e6; border: 2px solid #f0ad4e; border-radius: 12px; padding: 20px; margin-bottom: 30px;">
+            <h3 style="margin-top: 0; color: #856404;">🔑 API Key Configuration</h3>
+            <p style="margin-bottom: 15px; font-size: 14px; color: #856404;">
+                <strong>Required:</strong> Enter your API keys to use translation services.
+                Keys are stored securely in your browser's localStorage and never sent to our servers except when making API calls.
+            </p>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #856404;">DeepL API Key:</label>
+                    <input type="password" id="deepl-api-key" placeholder="Enter DeepL API key"
+                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #856404;">Google Translate API Key:</label>
+                    <input type="password" id="google-api-key" placeholder="Enter Google API key"
+                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #856404;">OpenAI API Key (ChatGPT):</label>
+                    <input type="password" id="openai-api-key" placeholder="Enter OpenAI API key"
+                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+            </div>
+
+            <div style="background: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                <p style="margin: 0 0 10px 0; font-size: 14px; color: #004085;">
+                    <strong>📊 Test the providers above first, then add your Anthropic key for Claude analysis:</strong>
+                </p>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #004085;">Anthropic API Key (Claude - Optional):</label>
+                    <input type="password" id="anthropic-api-key" placeholder="Enter Anthropic API key (for quality analysis)"
+                           style="width: 100%; padding: 8px; border: 1px solid #b3d9ff; border-radius: 4px;">
+                    <small style="color: #004085;">Only needed for AI-powered quality analysis on the results page</small>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button onclick="saveApiKeys()" style="padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">
+                    💾 Save Keys
+                </button>
+                <button onclick="clearApiKeys()" style="padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">
+                    🗑️ Clear Keys
+                </button>
+                <button onclick="toggleKeyVisibility()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">
+                    👁️ Show/Hide Keys
+                </button>
+            </div>
+            <div id="key-status" style="margin-top: 10px; font-weight: 600;"></div>
+        </div>
+
         <div class="translation-section">
             <div class="input-box">
                 <h2>Input Text</h2>
@@ -181,8 +233,77 @@
         const API_BASE = '/api';
         let translationData = null;
 
+        // API Key Management Functions
+        function saveApiKeys() {
+            const keys = {
+                deepl: document.getElementById('deepl-api-key').value.trim(),
+                google: document.getElementById('google-api-key').value.trim(),
+                openai: document.getElementById('openai-api-key').value.trim(),
+                anthropic: document.getElementById('anthropic-api-key').value.trim()
+            };
+
+            if (!keys.deepl || !keys.google || !keys.openai) {
+                alert('⚠️ Please enter DeepL, Google Translate, and OpenAI API keys (required for translations)');
+                return;
+            }
+
+            localStorage.setItem('apiKeys', JSON.stringify(keys));
+            document.getElementById('key-status').innerHTML = '<span style="color: #28a745;">✅ API keys saved successfully!</span>';
+            setTimeout(() => {
+                document.getElementById('key-status').innerHTML = '';
+            }, 3000);
+        }
+
+        function loadApiKeys() {
+            const saved = localStorage.getItem('apiKeys');
+            if (saved) {
+                const keys = JSON.parse(saved);
+                document.getElementById('deepl-api-key').value = keys.deepl || '';
+                document.getElementById('google-api-key').value = keys.google || '';
+                document.getElementById('openai-api-key').value = keys.openai || '';
+                document.getElementById('anthropic-api-key').value = keys.anthropic || '';
+                return keys;
+            }
+            return null;
+        }
+
+        function clearApiKeys() {
+            if (confirm('Are you sure you want to clear all saved API keys?')) {
+                localStorage.removeItem('apiKeys');
+                document.getElementById('deepl-api-key').value = '';
+                document.getElementById('google-api-key').value = '';
+                document.getElementById('openai-api-key').value = '';
+                document.getElementById('anthropic-api-key').value = '';
+                document.getElementById('key-status').innerHTML = '<span style="color: #dc3545;">🗑️ API keys cleared</span>';
+                setTimeout(() => {
+                    document.getElementById('key-status').innerHTML = '';
+                }, 3000);
+            }
+        }
+
+        function toggleKeyVisibility() {
+            const inputs = ['deepl-api-key', 'google-api-key', 'openai-api-key', 'anthropic-api-key'];
+            inputs.forEach(id => {
+                const input = document.getElementById(id);
+                input.type = input.type === 'password' ? 'text' : 'password';
+            });
+        }
+
+        function getApiKeys() {
+            return {
+                deepl: document.getElementById('deepl-api-key').value.trim(),
+                google: document.getElementById('google-api-key').value.trim(),
+                openai: document.getElementById('openai-api-key').value.trim(),
+                anthropic: document.getElementById('anthropic-api-key').value.trim()
+            };
+        }
+
         // Generate sample text handler
         document.addEventListener('DOMContentLoaded', () => {
+            // Load saved API keys on page load
+            loadApiKeys();
+
+            document.getElementById('generate-sample-btn').addEventListener('click', async () => {
             document.getElementById('generate-sample-btn').addEventListener('click', async () => {
                 const textType = document.getElementById('sample-text-type').value;
                 const button = document.getElementById('generate-sample-btn');
@@ -219,6 +340,13 @@
                 return;
             }
 
+            // Check for API keys
+            const apiKeys = getApiKeys();
+            if (!apiKeys.deepl || !apiKeys.google || !apiKeys.openai) {
+                alert('⚠️ Please enter your API keys first! DeepL, Google Translate, and OpenAI keys are required.');
+                return;
+            }
+
             const translateBtn = document.getElementById('translateBtn');
             translateBtn.disabled = true;
             translateBtn.textContent = 'Translating...';
@@ -235,7 +363,10 @@
                 const requests = {
                     deepl: fetch(`${API_BASE}/translate/deepl`, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-DeepL-API-Key': apiKeys.deepl
+                        },
                         body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
                     }).then(r => r.json()).then(result => {
                         // Display DeepL result immediately
@@ -254,7 +385,10 @@
                     }),
                     google: fetch(`${API_BASE}/translate/google`, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Google-API-Key': apiKeys.google
+                        },
                         body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
                     }).then(r => r.json()).then(result => {
                         // Display Google result immediately
@@ -274,7 +408,10 @@
                     chatgpt: Promise.race([
                         fetch(`${API_BASE}/translate/chatgpt`, {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-OpenAI-API-Key': apiKeys.openai
+                            },
                             body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
                         }).then(r => r.json()),
                         new Promise((_, reject) =>

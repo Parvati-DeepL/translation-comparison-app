@@ -40,12 +40,18 @@ function normalizeDeepLSourceLang(lang) {
 app.post('/api/translate/deepl', async (req, res) => {
     try {
         const { text, target_lang, source_lang } = req.body;
+        const deeplKey = req.headers['x-deepl-api-key'];
+
+        if (!deeplKey) {
+            return res.status(400).json({ error: 'DeepL API key required in X-DeepL-API-Key header' });
+        }
+
         const start = process.hrtime.bigint();
 
         const response = await fetch('https://api.deepl.com/v2/translate', {
             method: 'POST',
             headers: {
-                'Authorization': `DeepL-Auth-Key ${DEEPL_API_KEY}`,
+                'Authorization': `DeepL-Auth-Key ${deeplKey}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
@@ -76,6 +82,12 @@ app.post('/api/translate/deepl', async (req, res) => {
 app.post('/api/translate/google', async (req, res) => {
     try {
         const { text, target_lang, source_lang } = req.body;
+        const googleKey = req.headers['x-google-api-key'];
+
+        if (!googleKey) {
+            return res.status(400).json({ error: 'Google API key required in X-Google-API-Key header' });
+        }
+
         const start = process.hrtime.bigint();
 
         // Map DeepL language codes to Google Translate codes
@@ -91,8 +103,8 @@ app.post('/api/translate/google', async (req, res) => {
         const googleTargetLang = langMap[target_lang] || target_lang.toLowerCase();
         const googleSourceLang = source_lang ? (langMap[source_lang] || source_lang.toLowerCase()) : undefined;
 
-        // Using Google Translate free tier endpoint
-        const url = `https://translation.googleapis.com/language/translate/v2?key=${process.env.GOOGLE_API_KEY || 'demo'}`;
+        // Using Google Translate API endpoint
+        const url = `https://translation.googleapis.com/language/translate/v2?key=${googleKey}`;
 
         const response = await fetch(url, {
             method: 'POST',
@@ -138,6 +150,12 @@ app.post('/api/translate/google', async (req, res) => {
 app.post('/api/translate/chatgpt', async (req, res) => {
     try {
         const { text, target_lang, source_lang } = req.body;
+        const openaiKey = req.headers['x-openai-api-key'];
+
+        if (!openaiKey) {
+            return res.status(400).json({ error: 'OpenAI API key required in X-OpenAI-API-Key header' });
+        }
+
         const start = process.hrtime.bigint();
 
         // Map DeepL codes to human-readable language names for ChatGPT
@@ -162,7 +180,7 @@ app.post('/api/translate/chatgpt', async (req, res) => {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${OPENAI_API_KEY}`
+                'Authorization': `Bearer ${openaiKey}`
             },
             body: JSON.stringify({
                 model: 'gpt-4o',
@@ -197,8 +215,18 @@ app.post('/api/translate/chatgpt', async (req, res) => {
 app.post('/api/analyze', async (req, res) => {
     try {
         const { source_text, target_lang, translations, latencies } = req.body;
+        const anthropicKey = req.headers['x-anthropic-api-key'];
 
-        const message = await anthropic.messages.create({
+        if (!anthropicKey) {
+            return res.status(400).json({ error: 'Anthropic API key required in X-Anthropic-API-Key header for Claude analysis' });
+        }
+
+        // Create Anthropic client with user-provided key
+        const userAnthropic = new Anthropic({
+            apiKey: anthropicKey
+        });
+
+        const message = await userAnthropic.messages.create({
             model: 'claude-sonnet-4-5-20250929',
             max_tokens: 1800,
             system: [
