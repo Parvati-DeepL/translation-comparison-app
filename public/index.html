@@ -303,31 +303,33 @@
             // Load saved API keys on page load
             loadApiKeys();
 
-            document.getElementById('generate-sample-btn').addEventListener('click', async () => {
-            document.getElementById('generate-sample-btn').addEventListener('click', async () => {
-                const textType = document.getElementById('sample-text-type').value;
-                const button = document.getElementById('generate-sample-btn');
+            const generateBtn = document.getElementById('generate-sample-btn');
+            if (generateBtn) {
+                generateBtn.addEventListener('click', async () => {
+                    const textType = document.getElementById('sample-text-type').value;
+                    const button = document.getElementById('generate-sample-btn');
 
-                button.disabled = true;
-                button.textContent = '⏳ Generating...';
+                    button.disabled = true;
+                    button.textContent = '⏳ Generating...';
 
-                try {
-                    // For single translation, use small sample (not large)
-                    const response = await fetch(`${API_BASE}/sample-text/${textType}`);
-                    const data = await response.json();
+                    try {
+                        // For single translation, use small sample (not large)
+                        const response = await fetch(`${API_BASE}/sample-text/${textType}`);
+                        const data = await response.json();
 
-                    if (response.ok) {
-                        document.getElementById('inputText').value = data.text;
-                    } else {
-                        alert(`Error: ${data.error}`);
+                        if (response.ok) {
+                            document.getElementById('inputText').value = data.text;
+                        } else {
+                            alert(`Error: ${data.error}`);
+                        }
+                    } catch (error) {
+                        alert(`Error generating sample: ${error.message}`);
+                    } finally {
+                        button.disabled = false;
+                        button.textContent = '🎲 Generate Sample';
                     }
-                } catch (error) {
-                    alert(`Error generating sample: ${error.message}`);
-                } finally {
-                    button.disabled = false;
-                    button.textContent = '🎲 Generate Sample';
-                }
-            });
+                });
+            }
         });
 
         async function translateBoth() {
