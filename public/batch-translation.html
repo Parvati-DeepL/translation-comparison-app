@@ -261,7 +261,7 @@
     <div class="form-group">
       <label>Input Text:</label>
       <textarea id="batch-text" placeholder="Paste your text here, upload a file, or generate sample text..."></textarea>
-      <div style="display: flex; gap: 12px; margin-top: 10px; align-items: center;">
+      <div style="display: flex; gap: 12px; margin-top: 10px; align-items: stretch;">
         <input type="file" id="file-upload" accept=".txt" style="flex: 1;">
         <select id="sample-text-type" style="flex: 1;">
           <option value="business">Business & Corporate</option>
@@ -274,7 +274,7 @@
           <option value="travel">Travel & Tourism</option>
           <option value="finance">Finance & Investment</option>
         </select>
-        <button id="generate-sample-btn" class="btn-secondary" style="white-space: nowrap; margin: 0;">
+        <button id="generate-sample-btn" class="btn-secondary" style="white-space: nowrap; margin: 0; min-width: 280px; padding: 12px 20px;">
           🎲 Generate Large Sample (50+ sentences)
         </button>
       </div>
