@@ -13,3 +13,10 @@ build:
     TAG: $CI_COMMIT_SHA
     DOCKER_IMAGE: harbor.deepl.dev/playground/translation-quality-dashboard
     BUILDKIT_IMAGE: harbor.deepl.dev/playground/translation-quality-dashboard
+  after_script:
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "main" ]; then
+        docker pull harbor.deepl.dev/playground/translation-quality-dashboard:$CI_COMMIT_SHA
+        docker tag harbor.deepl.dev/playground/translation-quality-dashboard:$CI_COMMIT_SHA harbor.deepl.dev/playground/translation-quality-dashboard:latest
+        docker push harbor.deepl.dev/playground/translation-quality-dashboard:latest
+      fi
