@@ -226,7 +226,7 @@ const chatgptStart = Date.now();
 // Call all three services in parallel
 const [deepl, google, chatgpt] = await Promise.allSettled([
     // DeepL Translation
-    fetch('https://api-us.deepl.com/v2/translate', {
+    fetch('https://api.deepl.com/v2/translate', {
         method: 'POST',
         headers: {
             'Authorization': `DeepL-Auth-Key ${DEEPL_API_KEY}`,
@@ -450,7 +450,7 @@ The evaluation prompt is condensed from ~2400 to ~400 tokens while maintaining q
 ## API Endpoints
 
 ### POST `/api/translate/deepl`
-Translates text using DeepL API (api-us.deepl.com endpoint)
+Translates text using DeepL API (api.deepl.com endpoint)
 
 **Request:**
 ```json

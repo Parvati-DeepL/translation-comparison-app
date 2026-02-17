@@ -533,7 +533,7 @@
 // Server-side latency measurement (Node.js)
 const startTime = Date.now();
 
-const response = await fetch('https://api-us.deepl.com/v2/translate', {
+const response = await fetch('https://api.deepl.com/v2/translate', {
     method: 'POST',
     headers: { 'Authorization': `DeepL-Auth-Key ${API_KEY}` },
     body: JSON.stringify({ text: [text], target_lang: targetLang })
@@ -694,7 +694,7 @@ return { translation: data.translations[0].text, latency };
             <div style="background: white; padding: 20px; border-radius: 8px; margin: 15px 0;">
                 <p style="margin-bottom: 15px;"><em>Based on empirical testing with short-to-medium length texts (10-100 words) from US-East servers:</em></p>
                 <ul style="margin-left: 25px; line-height: 2;">
-                    <li><strong>DeepL (api-us.deepl.com):</strong> 300-1000ms typical, excellent for production use</li>
+                    <li><strong>DeepL (api.deepl.com):</strong> 300-1000ms typical, excellent for production use</li>
                     <li><strong>Google Translate:</strong> 200-800ms typical, consistently fast, lowest variance</li>
                     <li><strong>ChatGPT (GPT-4o):</strong> 500-2000ms typical, higher for longer texts due to token generation</li>
                 </ul>
@@ -716,7 +716,7 @@ return { translation: data.translations[0].text, latency };
             <h3 style="margin-top: 20px;">Latency Optimization Strategies:</h3>
             <div style="background: #fef5e7; padding: 15px; border-radius: 6px; margin: 15px 0;">
                 <ul style="margin-left: 25px; line-height: 1.8;">
-                    <li><strong>Server Location:</strong> Deploy near API endpoints (e.g., use US servers for api-us.deepl.com)</li>
+                    <li><strong>Server Location:</strong> Deploy near API endpoints (e.g., use EU servers for api.deepl.com)</li>
                     <li><strong>Caching:</strong> Cache frequent translations to avoid repeated API calls</li>
                     <li><strong>Parallel Processing:</strong> Call multiple services simultaneously when comparing</li>
                     <li><strong>Text Chunking:</strong> Split large documents into smaller segments for faster processing</li>

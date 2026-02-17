@@ -42,7 +42,7 @@ app.post('/api/translate/deepl', async (req, res) => {
         const { text, target_lang, source_lang } = req.body;
         const start = process.hrtime.bigint();
 
-        const response = await fetch('https://api-us.deepl.com/v2/translate', {
+        const response = await fetch('https://api.deepl.com/v2/translate', {
             method: 'POST',
             headers: {
                 'Authorization': `DeepL-Auth-Key ${DEEPL_API_KEY}`,
@@ -229,7 +229,7 @@ app.post('/api/translate/all', async (req, res) => {
             // DeepL
             (async () => {
                 const start = process.hrtime.bigint();
-                const r = await fetch('https://api-us.deepl.com/v2/translate', {
+                const r = await fetch('https://api.deepl.com/v2/translate', {
                     method: 'POST',
                     headers: {
                         'Authorization': `DeepL-Auth-Key ${DEEPL_API_KEY}`,
@@ -430,7 +430,7 @@ app.post('/api/translate-and-analyze', async (req, res) => {
             // DeepL
             (async () => {
                 const start = process.hrtime.bigint();
-                const r = await fetch('https://api-us.deepl.com/v2/translate', {
+                const r = await fetch('https://api.deepl.com/v2/translate', {
                     method: 'POST',
                     headers: {
                         'Authorization': `DeepL-Auth-Key ${DEEPL_API_KEY}`,
@@ -677,7 +677,7 @@ app.get('/api/sample-text/:type', async (req, res) => {
 async function callProviderAPI(provider, text, sourceLang, targetLang) {
     try {
         if (provider === 'deepl') {
-            const response = await fetch('https://api-us.deepl.com/v2/translate', {
+            const response = await fetch('https://api.deepl.com/v2/translate', {
                 method: 'POST',
                 headers: {
                     'Authorization': `DeepL-Auth-Key ${DEEPL_API_KEY}`,
