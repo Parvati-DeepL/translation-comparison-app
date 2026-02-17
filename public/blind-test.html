@@ -338,6 +338,23 @@
       <h2>Input Text</h2>
       <textarea id="sourceText" placeholder="Enter text to translate..." style="min-height: 200px; width: 100%;"></textarea>
 
+      <div style="display: flex; gap: 12px; margin: 12px 0; align-items: center;">
+        <select id="sample-text-type" style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid #ddd;">
+          <option value="business">Business & Corporate</option>
+          <option value="legal">Legal & Contracts</option>
+          <option value="medical">Medical & Healthcare</option>
+          <option value="technical">Technical & Engineering</option>
+          <option value="news">News & Journalism</option>
+          <option value="ecommerce">E-commerce & Product</option>
+          <option value="academic">Academic & Research</option>
+          <option value="travel">Travel & Tourism</option>
+          <option value="finance">Finance & Investment</option>
+        </select>
+        <button id="generate-sample-btn" style="padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap;">
+          🎲 Generate Sample
+        </button>
+      </div>
+
       <div class="language-selectors">
         <div class="lang-group">
           <label>Source Language:</label>
@@ -727,6 +744,36 @@ function escapeHtml(text) {
   div.textContent = text;
   return div.innerHTML;
 }
+
+// Generate sample text functionality
+document.addEventListener('DOMContentLoaded', () => {
+  const generateBtn = document.getElementById('generate-sample-btn');
+  if (generateBtn) {
+    generateBtn.addEventListener('click', async () => {
+      const textType = document.getElementById('sample-text-type').value;
+      const button = document.getElementById('generate-sample-btn');
+
+      button.disabled = true;
+      button.textContent = '⏳ Generating...';
+
+      try {
+        const response = await fetch(`${API_BASE}/sample-text/${textType}`);
+        const data = await response.json();
+
+        if (response.ok) {
+          document.getElementById('sourceText').value = data.text;
+        } else {
+          alert(`Error: ${data.error}`);
+        }
+      } catch (error) {
+        alert(`Error generating sample: ${error.message}`);
+      } finally {
+        button.disabled = false;
+        button.textContent = '🎲 Generate Sample';
+      }
+    });
+  }
+});
 </script>
 
 </body>
