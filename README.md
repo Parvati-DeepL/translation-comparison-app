@@ -131,7 +131,6 @@ The CI/CD pipeline automatically builds and pushes images on commits to the main
 - `POST /api/translate/deepl` - DeepL translation
 - `POST /api/translate/google` - Google Translate
 - `POST /api/translate/chatgpt` - ChatGPT translation
-- `POST /api/translate/combined` - All three providers (concurrent)
 
 ### Analysis
 - `POST /api/analyze` - Claude-powered quality analysis
