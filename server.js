@@ -7,6 +7,7 @@ const { v4: uuidv4 } = require('uuid');
 const { segmentText } = require('./utils/segmentation');
 const { processBatchTranslation } = require('./utils/batch-processor');
 const { computeLatencyMetrics, computeReliabilityMetrics, checkGates } = require('./utils/statistics');
+const { computeFormattingMetrics } = require('./utils/formatting-metrics');
 const { getSampleText, getAvailableTypes, generateBatchText, generateLargeText } = require('./utils/sample-text-generator');
 
 const app = express();
@@ -517,19 +518,21 @@ app.get('/api/sample-text/types', (req, res) => {
  *   - batch=true for multiple paragraphs
  *   - count=N for number of paragraphs
  *   - large=true for LLM-generated large text (50+ sentences)
+ *   - tagHandling=html|xml to generate HTML or XML tagged content
  */
 app.get('/api/sample-text/:type', async (req, res) => {
     try {
         const { type } = req.params;
-        const { batch, count, large } = req.query;
+        const { batch, count, large, tagHandling } = req.query;
 
         // Generate large text using LLM for batch testing
         if (large === 'true') {
-            const text = await generateLargeText(type);
+            const text = await generateLargeText(type, tagHandling);
             res.json({
                 text,
                 type,
                 mode: 'large',
+                tagHandling: tagHandling || 'none',
                 estimatedSegments: Math.floor(text.split(/[.!?]+\s+/).length)
             });
             return;
@@ -560,20 +563,28 @@ app.get('/api/sample-text/:type', async (req, res) => {
  * Helper function to call provider API for a single segment
  * Reuses existing translation logic
  */
-async function callProviderAPI(provider, text, sourceLang, targetLang) {
+async function callProviderAPI(provider, text, sourceLang, targetLang, options = {}) {
     try {
         if (provider === 'deepl') {
+            const requestBody = {
+                text: [text],
+                target_lang: targetLang,
+                source_lang: normalizeDeepLSourceLang(sourceLang)
+            };
+
+            // Add tag handling if specified (always use v2 algorithm)
+            if (options.tagHandling) {
+                requestBody.tag_handling = options.tagHandling;
+                requestBody.tag_handling_version = 'v2';
+            }
+
             const response = await fetch('https://api.deepl.com/v2/translate', {
                 method: 'POST',
                 headers: {
                     'Authorization': `DeepL-Auth-Key ${DEEPL_API_KEY}`,
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({
-                    text: [text],
-                    target_lang: targetLang,
-                    source_lang: normalizeDeepLSourceLang(sourceLang)
-                })
+                body: JSON.stringify(requestBody)
             });
             const data = await response.json();
             if (response.ok && data.translations && data.translations[0]) {
@@ -680,7 +691,7 @@ async function processBatchJob(jobId) {
     if (!job) return;
 
     const { segments, config } = job;
-    const { sourceLanguage, targetLanguages, providers, concurrency, gates } = config;
+    const { sourceLanguage, targetLanguages, providers, concurrency, tagHandling, gates } = config;
 
     try {
         for (const provider of providers) {
@@ -689,7 +700,7 @@ async function processBatchJob(jobId) {
 
                 // Create translation function for this provider/language combo
                 const translateFn = async (segment) => {
-                    return await callProviderAPI(provider, segment, sourceLanguage, targetLang);
+                    return await callProviderAPI(provider, segment, sourceLanguage, targetLang, { tagHandling });
                 };
 
                 // Process batch with concurrency control
@@ -702,6 +713,7 @@ async function processBatchJob(jobId) {
                 // Compute metrics
                 const latencyMetrics = computeLatencyMetrics(results, totalTimeSeconds);
                 const reliabilityMetrics = computeReliabilityMetrics(results);
+                const formattingMetrics = computeFormattingMetrics(results);
                 const gateCheck = checkGates(latencyMetrics, reliabilityMetrics, gates || {});
 
                 // Store results
@@ -711,6 +723,7 @@ async function processBatchJob(jobId) {
                     segments: results,
                     latencyMetrics,
                     reliabilityMetrics,
+                    formattingMetrics,
                     passedGates: gateCheck.passed,
                     gateFailures: gateCheck.failures
                 });
@@ -747,7 +760,7 @@ async function processBatchJob(jobId) {
  */
 app.post('/api/batch/start', async (req, res) => {
     try {
-        const { text, sourceLanguage, targetLanguages, providers, segmentationMethod, concurrency, gates } = req.body;
+        const { text, sourceLanguage, targetLanguages, providers, segmentationMethod, concurrency, tagHandling, gates } = req.body;
 
         // Validate required fields
         if (!text || !sourceLanguage || !targetLanguages || !providers) {
@@ -778,7 +791,7 @@ app.post('/api/batch/start', async (req, res) => {
             totalSegments: segments.length,
             completed: 0,
             results: [],
-            config: { sourceLanguage, targetLanguages, providers, concurrency, gates },
+            config: { sourceLanguage, targetLanguages, providers, concurrency, tagHandling, gates },
             createdAt: new Date()
         };
 
@@ -863,10 +876,11 @@ app.get('/api/batch/export/:jobId', (req, res) => {
 
         // Generate CSV content
         const csvRows = [
-            ['Provider', 'Language', 'P50_ms', 'P95_ms', 'P99_ms', 'Mean_ms', 'Success_Rate_%', 'Chars_Per_Sec', 'Req_Per_Sec', 'Gates_Passed']
+            ['Provider', 'Language', 'P50_ms', 'P95_ms', 'P99_ms', 'Mean_ms', 'Success_Rate_%', 'Chars_Per_Sec', 'Req_Per_Sec', 'Placeholder_Integrity_%', 'HTML_Tag_Preservation_%', 'HTML_Nesting_Valid_%', 'Whitespace_Preservation_%', 'JSON_Validity_Preserved_%', 'Gates_Passed']
         ];
 
         job.results.forEach(result => {
+            const fmt = result.formattingMetrics || {};
             csvRows.push([
                 result.provider,
                 result.targetLanguage,
@@ -877,6 +891,11 @@ app.get('/api/batch/export/:jobId', (req, res) => {
                 result.reliabilityMetrics.successRate.toFixed(2),
                 result.latencyMetrics.charsPerSecond.toFixed(2),
                 result.latencyMetrics.requestsPerSecond.toFixed(2),
+                (fmt.placeholderIntegrityRate || 100).toFixed(2),
+                (fmt.htmlTagPreservationRate || 100).toFixed(2),
+                (fmt.htmlNestingValidRate || 100).toFixed(2),
+                (fmt.whitespacePreservationScore || 100).toFixed(2),
+                (fmt.jsonValidityPreservedRate || 100).toFixed(2),
                 result.passedGates ? 'Yes' : 'No'
             ]);
         });

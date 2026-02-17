@@ -238,6 +238,13 @@
   <header>
     <h1>📊 Batch Translation and Evaluation</h1>
     <p>Benchmark translations at scale with statistical analysis</p>
+    <div style="background: #e6f7ff; border-left: 4px solid #0070c9; padding: 16px; margin: 20px 0; border-radius: 8px;">
+      <strong style="color: #0070c9;">📈 What gets tested:</strong>
+      <ul style="margin: 8px 0 0 20px; color: #333;">
+        <li><strong>Latency Metrics:</strong> P50/P95/P99 percentiles, throughput, success rates</li>
+        <li><strong>Formatting Integrity:</strong> Placeholder preservation, HTML/XML tag accuracy, whitespace & JSON validity</li>
+      </ul>
+    </div>
     <p style="margin-top: 10px;">
       <a href="home.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
         🏠 Home
@@ -338,6 +345,17 @@
         <label>Max Concurrent Requests:</label>
         <input type="number" id="concurrency" value="5" min="1" max="20">
       </div>
+
+      <div class="form-group">
+        <label>Tag Handling (for HTML/XML content):</label>
+        <select id="tag-handling">
+          <option value="html" selected>HTML (web content, emails)</option>
+          <option value="xml">XML (structured data, XLIFF)</option>
+        </select>
+        <small style="display: block; margin-top: 4px; color: #666; font-size: 12px;">
+          Uses DeepL's v2 improved tag handling algorithm for better preservation
+        </small>
+      </div>
     </div>
 
     <div class="form-group">
@@ -436,15 +454,21 @@
     <table class="results-table">
       <thead>
         <tr>
-          <th>Provider</th>
-          <th>Language</th>
-          <th>P50 (ms)</th>
-          <th>P95 (ms)</th>
-          <th>P99 (ms)</th>
-          <th>Mean (ms)</th>
-          <th>Success Rate</th>
-          <th>Chars/sec</th>
-          <th>Gates</th>
+          <th rowspan="2">Provider</th>
+          <th rowspan="2">Language</th>
+          <th colspan="4" style="border-bottom: 1px solid rgba(255,255,255,0.3);">Latency Metrics</th>
+          <th colspan="4" style="border-bottom: 1px solid rgba(255,255,255,0.3);">Formatting Integrity</th>
+          <th rowspan="2">Gates</th>
+        </tr>
+        <tr>
+          <th style="font-size: 11px;">P50 (ms)</th>
+          <th style="font-size: 11px;">P95 (ms)</th>
+          <th style="font-size: 11px;">P99 (ms)</th>
+          <th style="font-size: 11px;">Success%</th>
+          <th style="font-size: 11px;">Placeholder%</th>
+          <th style="font-size: 11px;">HTML Tags%</th>
+          <th style="font-size: 11px;">Whitespace%</th>
+          <th style="font-size: 11px;">JSON Valid</th>
         </tr>
       </thead>
       <tbody id="results-tbody">
@@ -478,6 +502,7 @@
   // Generate sample text handler
   document.getElementById('generate-sample-btn').addEventListener('click', async () => {
     const textType = document.getElementById('sample-text-type').value;
+    const tagHandling = document.getElementById('tag-handling').value;
     const button = document.getElementById('generate-sample-btn');
 
     // Disable button and show loading state
@@ -485,12 +510,16 @@
     button.textContent = '⏳ Generating...';
 
     try {
-      const response = await fetch(`/api/sample-text/${textType}?large=true`);
+      const url = `/api/sample-text/${textType}?large=true&tagHandling=${tagHandling}`;
+      const response = await fetch(url);
       const data = await response.json();
 
       if (response.ok) {
         document.getElementById('batch-text').value = data.text;
-        alert(`✅ Generated ${data.estimatedSegments || '50+'} sentences of ${textType} text for batch testing`);
+        const formatNote = data.tagHandling && data.tagHandling !== 'none'
+          ? ` with ${data.tagHandling.toUpperCase()} tags and placeholders`
+          : '';
+        alert(`✅ Generated ${data.estimatedSegments || '50+'} sentences of ${textType} text${formatNote} for batch testing`);
       } else {
         alert(`Error: ${data.error}`);
       }
@@ -499,7 +528,7 @@
     } finally {
       // Re-enable button
       button.disabled = false;
-      button.textContent = '🎲 Generate Large Sample (50+ sentences)';
+      button.textContent = '🎲 Generate Sample';
     }
   });
 
@@ -531,6 +560,7 @@
       providers,
       segmentationMethod: document.getElementById('segmentation').value,
       concurrency: parseInt(document.getElementById('concurrency').value),
+      tagHandling: document.getElementById('tag-handling').value,
       gates: {
         p95LatencyMaxMs: parseInt(document.getElementById('gate-p95').value) || null,
         successRateMin: parseFloat(document.getElementById('gate-success').value) || null
@@ -620,7 +650,7 @@
     tbody.innerHTML = '';
 
     if (!summary.results || summary.results.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">No results available</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align: center;">No results available</td></tr>';
       return;
     }
 
@@ -634,15 +664,30 @@
           ? '<span class="gate-badge gate-fail">✗ Fail</span>'
           : '<span class="gate-badge">—</span>');
 
+      // Formatting metrics with color coding
+      const fmt = result.formattingMetrics || {};
+      const placeholderScore = fmt.placeholderIntegrityRate || 100;
+      const htmlScore = fmt.htmlTagPreservationRate || 100;
+      const whitespaceScore = fmt.whitespacePreservationScore || 100;
+      const jsonValid = fmt.jsonValidityPreservedRate || 100;
+
+      const colorCode = (score) => {
+        if (score >= 95) return '#22c55e'; // green
+        if (score >= 80) return '#f59e0b'; // orange
+        return '#ef4444'; // red
+      };
+
       row.innerHTML = `
         <td><strong>${result.provider}</strong></td>
         <td>${result.targetLanguage}</td>
         <td>${result.latencyMetrics.p50Ms.toFixed(1)}</td>
         <td>${result.latencyMetrics.p95Ms.toFixed(1)}</td>
         <td>${result.latencyMetrics.p99Ms.toFixed(1)}</td>
-        <td>${result.latencyMetrics.meanMs.toFixed(1)}</td>
         <td>${result.reliabilityMetrics.successRate.toFixed(1)}%</td>
-        <td>${result.latencyMetrics.charsPerSecond.toFixed(0)}</td>
+        <td style="color: ${colorCode(placeholderScore)}; font-weight: 600;">${placeholderScore.toFixed(1)}%</td>
+        <td style="color: ${colorCode(htmlScore)}; font-weight: 600;">${htmlScore.toFixed(1)}%</td>
+        <td style="color: ${colorCode(whitespaceScore)}; font-weight: 600;">${whitespaceScore.toFixed(1)}%</td>
+        <td style="color: ${colorCode(jsonValid)}; font-weight: 600;">${jsonValid === 100 ? '✓' : '✗'}</td>
         <td>${gateStatus}</td>
       `;
 

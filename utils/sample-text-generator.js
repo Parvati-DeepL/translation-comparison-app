@@ -155,9 +155,10 @@ function generateBatchText(type = 'business', count = 3) {
  * Generate large coherent text using LLM for batch testing
  * This creates 50+ sentences for meaningful statistical analysis
  * @param {string} type - Text domain type
+ * @param {string} tagHandling - 'html' or 'xml' to generate tagged content (optional)
  * @returns {Promise<string>} Generated text with 50+ sentences
  */
-async function generateLargeText(type = 'business') {
+async function generateLargeText(type = 'business', tagHandling = null) {
   const domainDescriptions = {
     business: 'corporate communications, quarterly reports, strategic planning documents, and executive memos',
     legal: 'contracts, terms of service, privacy policies, and legal correspondence',
@@ -173,6 +174,30 @@ async function generateLargeText(type = 'business') {
   const typeLabel = getAvailableTypes().find(t => t.value === type)?.label || 'Business';
   const description = domainDescriptions[type] || domainDescriptions.business;
 
+  let formatInstructions = '';
+
+  if (tagHandling === 'html') {
+    formatInstructions = `
+CRITICAL FORMATTING REQUIREMENTS:
+- Use proper HTML tags throughout: <p>, <strong>, <em>, <a>, <span>, <div>, <h2>, <h3>, <ul>, <li>, <code>, <pre>
+- Include inline formatting: <strong>bold text</strong>, <em>emphasized text</em>
+- Add placeholders: {company_name}, {user_name}, {amount}, %s, %(variable)s, \${value}
+- Use semantic tags for structure
+- Include at least 15-20 HTML tags total distributed throughout the text
+- Example opening: "<p>The <strong>{company_name}</strong> quarterly report shows <em>significant growth</em> of %s in revenue.</p>"
+- Each paragraph should start with <p> and end with </p>
+- Include lists with <ul><li>items</li></ul> where appropriate`;
+  } else if (tagHandling === 'xml') {
+    formatInstructions = `
+CRITICAL FORMATTING REQUIREMENTS:
+- Use XML-style tags throughout: <segment>, <text>, <item>, <value>, <note>
+- Include placeholders: <x id="1"/>, <x id="2"/>, {variable}, \${value}
+- Use proper XML structure with opening and closing tags
+- Include at least 15-20 XML tags total
+- Example: "<segment>The <x id="1"/> shows growth of <x id="2"/> in Q3.</segment>"
+- Each section should be wrapped in appropriate XML elements`;
+  }
+
   const prompt = `Generate a comprehensive ${typeLabel.toLowerCase()} document with multiple coherent paragraphs. The text should be:
 - Professional and well-written
 - At least 50-60 sentences total (about 1000-1200 words)
@@ -182,6 +207,7 @@ async function generateLargeText(type = 'business') {
 - Each paragraph should be 5-8 sentences
 - Use proper transitions between paragraphs
 - Maintain consistent tone and style throughout
+${formatInstructions}
 
 Write the complete document now:`;
 
