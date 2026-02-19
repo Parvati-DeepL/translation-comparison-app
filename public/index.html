@@ -29,8 +29,12 @@
         </header>
 
         <!-- API Key Configuration Section -->
-        <div style="background: #fff9e6; border: 2px solid #f0ad4e; border-radius: 12px; padding: 20px; margin-bottom: 30px;">
-            <h3 style="margin-top: 0; color: #856404;">🔑 API Key Configuration</h3>
+        <details id="api-key-section" style="background: #fff9e6; border: 2px solid #f0ad4e; border-radius: 12px; margin-bottom: 30px;">
+            <summary style="padding: 15px 20px; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none;">
+                <h3 style="margin: 0; color: #856404;">🔑 API Key Configuration</h3>
+                <span id="api-key-chevron" style="color: #856404; font-size: 18px; transition: transform 0.2s;">▶</span>
+            </summary>
+            <div style="padding: 0 20px 20px 20px;">
             <p style="margin-bottom: 15px; font-size: 14px; color: #856404;">
                 <strong>Required:</strong> Enter your API keys to use translation services.
                 Keys are stored securely in your browser's localStorage and never sent to our servers except when making API calls.
@@ -78,7 +82,24 @@
                 </button>
             </div>
             <div id="key-status" style="margin-top: 10px; font-weight: 600;"></div>
-        </div>
+            </div>
+        </details>
+        <script>
+            (function() {
+                var details = document.getElementById('api-key-section');
+                var chevron = document.getElementById('api-key-chevron');
+                details.addEventListener('toggle', function() {
+                    chevron.style.transform = details.open ? 'rotate(90deg)' : '';
+                });
+                // Auto-open if any required key is missing
+                var saved = localStorage.getItem('apiKeys');
+                var keys = saved ? JSON.parse(saved) : {};
+                if (!keys.deepl || !keys.google || !keys.openai) {
+                    details.open = true;
+                    chevron.style.transform = 'rotate(90deg)';
+                }
+            })();
+        </script>
 
         <div class="translation-section">
             <div class="input-box">
