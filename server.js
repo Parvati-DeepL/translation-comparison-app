@@ -281,6 +281,44 @@ ChatGPT: "${translations.chatgpt}" (${latencies?.chatgpt}ms)`
     }
 });
 
+// Bulk eval per-row scoring endpoint
+app.post('/api/score', async (req, res) => {
+    try {
+        const { source_text, deepl, google, chatgpt, target_lang } = req.body;
+        const anthropicKey = req.headers['x-anthropic-api-key'];
+
+        if (!anthropicKey) {
+            return res.status(400).json({ error: 'Anthropic API key required in X-Anthropic-API-Key header' });
+        }
+
+        const userAnthropic = new Anthropic({ apiKey: anthropicKey });
+
+        const response = await userAnthropic.messages.create({
+            model: 'claude-sonnet-4-5-20250929',
+            max_tokens: 300,
+            messages: [{
+                role: 'user',
+                content: `Score these three translations from 1-5 for overall quality. Return ONLY valid JSON with no other text.
+
+Source: "${source_text}"
+Target language: ${target_lang}
+DeepL: "${deepl}"
+Google: "${google}"
+ChatGPT: "${chatgpt}"
+
+{"deepl_score": X, "google_score": X, "chatgpt_score": X, "best": "DeepL or Google or ChatGPT", "notes": "one sentence comparison"}`
+            }]
+        });
+
+        const text = response.content[0].text.trim();
+        const jsonMatch = text.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Invalid score response from Claude');
+        res.json(JSON.parse(jsonMatch[0]));
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
 // Combined translate + analyze endpoint (optimized for speed)
 app.post('/api/translate-and-analyze', async (req, res) => {
     try {
