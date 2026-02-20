@@ -46,15 +46,16 @@
                 <table id="comparisonTable">
                     <thead>
                         <tr>
-                            <th style="width: 25%;">Quality Dimension</th>
-                            <th style="width: 25%;">DeepL</th>
-                            <th style="width: 25%;">Google Translate</th>
-                            <th style="width: 25%;">ChatGPT</th>
+                            <th style="width: 20%;">Quality Dimension</th>
+                            <th style="width: 20%;">DeepL</th>
+                            <th style="width: 20%;">Google Translate</th>
+                            <th style="width: 20%;">ChatGPT</th>
+                            <th style="width: 20%;">Azure</th>
                         </tr>
                     </thead>
                     <tbody id="metricsBody">
                         <tr id="analysisPrompt">
-                            <td colspan="4" style="text-align: center; padding: 40px;">
+                            <td colspan="5" style="text-align: center; padding: 40px;">
                                 <button onclick="startAnalysis()" id="analyzeBtn" style="padding: 12px 32px; font-size: 16px; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);">
                                     🤖 Analyze Quality with Claude
                                 </button>
@@ -73,10 +74,11 @@
                         <table id="detailedAnalysisTable" style="margin-bottom: 20px;">
                             <thead>
                                 <tr>
-                                    <th style="width: 20%;">Dimension</th>
-                                    <th style="width: 27%;">DeepL</th>
-                                    <th style="width: 27%;">Google Translate</th>
-                                    <th style="width: 26%;">ChatGPT</th>
+                                    <th style="width: 16%;">Dimension</th>
+                                    <th style="width: 21%;">DeepL</th>
+                                    <th style="width: 21%;">Google Translate</th>
+                                    <th style="width: 21%;">ChatGPT</th>
+                                    <th style="width: 21%;">Azure</th>
                                 </tr>
                             </thead>
                             <tbody id="detailedTableBody"></tbody>
@@ -141,9 +143,10 @@
                 const text = document.getElementById('progressText');
                 if (bar && progress <= 90) {
                     bar.style.width = progress + '%';
-                    if (progress < 30) text.textContent = 'Analyzing DeepL translation...';
-                    else if (progress < 60) text.textContent = 'Analyzing Google translation...';
-                    else text.textContent = 'Analyzing ChatGPT translation...';
+                    if (progress < 25) text.textContent = 'Analyzing DeepL translation...';
+                    else if (progress < 50) text.textContent = 'Analyzing Google translation...';
+                    else if (progress < 75) text.textContent = 'Analyzing ChatGPT translation...';
+                    else text.textContent = 'Analyzing Azure translation...';
                 }
             }, 200);
 
@@ -182,7 +185,8 @@
                 targetLang: data.targetLang,
                 deeplTranslation: data.deepl,
                 googleTranslation: data.google,
-                chatgptTranslation: data.chatgpt
+                chatgptTranslation: data.chatgpt,
+                azureTranslation: data.azure
             };
         }
 
@@ -315,9 +319,10 @@
                         translations: {
                             deepl: data.deepl,
                             google: data.google,
-                            chatgpt: data.chatgpt
+                            chatgpt: data.chatgpt,
+                            azure: data.azure
                         },
-                        latencies: data.latencies || { deepl: 'N/A', google: 'N/A', chatgpt: 'N/A' }
+                        latencies: data.latencies || { deepl: 'N/A', google: 'N/A', chatgpt: 'N/A', azure: 'N/A' }
                     })
                 });
 
@@ -345,7 +350,7 @@
                 } else {
                     tbody.innerHTML = `
                         <tr>
-                            <td colspan="4" style="text-align: center; padding: 30px; color: var(--dui-color-red-500);">
+                            <td colspan="5" style="text-align: center; padding: 30px; color: var(--dui-color-red-500);">
                                 <strong>Analysis Error</strong><br>
                                 <small>${result.error || 'Failed to analyze translations'}</small>
                             </td>
@@ -356,7 +361,7 @@
             } catch (error) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="4" style="text-align: center; padding: 30px; color: var(--dui-color-red-500);">
+                        <td colspan="5" style="text-align: center; padding: 30px; color: var(--dui-color-red-500);">
                             <strong>Analysis Error</strong><br>
                             <small>${error.message}</small>
                         </td>
@@ -373,12 +378,14 @@
                 scores: {
                     deepl: { accuracy: 'N/A', fluency: 'N/A', terminology: 'N/A', style: 'N/A', consistency: 'N/A', understandability: 'N/A', overall: 'N/A' },
                     google: { accuracy: 'N/A', fluency: 'N/A', terminology: 'N/A', style: 'N/A', consistency: 'N/A', understandability: 'N/A', overall: 'N/A' },
-                    chatgpt: { accuracy: 'N/A', fluency: 'N/A', terminology: 'N/A', style: 'N/A', consistency: 'N/A', understandability: 'N/A', overall: 'N/A' }
+                    chatgpt: { accuracy: 'N/A', fluency: 'N/A', terminology: 'N/A', style: 'N/A', consistency: 'N/A', understandability: 'N/A', overall: 'N/A' },
+                    azure: { accuracy: 'N/A', fluency: 'N/A', terminology: 'N/A', style: 'N/A', consistency: 'N/A', understandability: 'N/A', overall: 'N/A' }
                 },
                 explanations: {
                     deepl: {},
                     google: {},
-                    chatgpt: {}
+                    chatgpt: {},
+                    azure: {}
                 },
                 summary: ''
             };
@@ -394,7 +401,8 @@
             const services = [
                 { key: 'deepl', pattern: /## DeepL Translation([\s\S]*?)(?=## |$)/ },
                 { key: 'google', pattern: /## Google Translate([\s\S]*?)(?=## |$)/ },
-                { key: 'chatgpt', pattern: /## ChatGPT([\s\S]*?)(?=## |$)/ }
+                { key: 'chatgpt', pattern: /## ChatGPT([\s\S]*?)(?=## |$)/ },
+                { key: 'azure', pattern: /## Azure Translation([\s\S]*?)(?=## |$)/ }
             ];
 
             services.forEach(service => {
@@ -455,6 +463,9 @@
                         </td>
                         <td style="font-size: 14px; color: var(--dui-color-gray-700); line-height: 1.5;">
                             ${parsed.explanations.chatgpt[dim.key] || 'N/A'}
+                        </td>
+                        <td style="font-size: 14px; color: var(--dui-color-gray-700); line-height: 1.5;">
+                            ${parsed.explanations.azure[dim.key] || 'N/A'}
                         </td>
                     </tr>
                 `;
@@ -530,12 +541,14 @@
                 const deeplScore = scores.deepl[dim.key];
                 const googleScore = scores.google[dim.key];
                 const chatgptScore = scores.chatgpt[dim.key];
+                const azureScore = scores.azure[dim.key];
 
                 // Find the best score
                 const numScores = [
                     parseFloat(deeplScore) || 0,
                     parseFloat(googleScore) || 0,
-                    parseFloat(chatgptScore) || 0
+                    parseFloat(chatgptScore) || 0,
+                    parseFloat(azureScore) || 0
                 ];
                 const maxScore = Math.max(...numScores);
 
@@ -548,6 +561,7 @@
                         <td style="text-align: center;">${formatScore(deeplScore, parseFloat(deeplScore) === maxScore)}</td>
                         <td style="text-align: center;">${formatScore(googleScore, parseFloat(googleScore) === maxScore)}</td>
                         <td style="text-align: center;">${formatScore(chatgptScore, parseFloat(chatgptScore) === maxScore)}</td>
+                        <td style="text-align: center;">${formatScore(azureScore, parseFloat(azureScore) === maxScore)}</td>
                     </tr>
                 `;
                 tbody.innerHTML += row;
@@ -562,6 +576,7 @@
                     <td style="text-align: center;">${formatScore(scores.deepl.overall, false)}</td>
                     <td style="text-align: center;">${formatScore(scores.google.overall, false)}</td>
                     <td style="text-align: center;">${formatScore(scores.chatgpt.overall, false)}</td>
+                    <td style="text-align: center;">${formatScore(scores.azure.overall, false)}</td>
                 </tr>
             `;
             tbody.innerHTML += overallRow;
@@ -575,6 +590,7 @@
                     <td style="text-align: center; color: var(--dui-color-gray-700);">${latencies?.deepl || 'N/A'}ms</td>
                     <td style="text-align: center; color: var(--dui-color-gray-700);">${latencies?.google || 'N/A'}ms</td>
                     <td style="text-align: center; color: var(--dui-color-gray-700);">${latencies?.chatgpt || 'N/A'}ms</td>
+                    <td style="text-align: center; color: var(--dui-color-gray-700);">${latencies?.azure || 'N/A'}ms</td>
                 </tr>
             `;
             tbody.innerHTML += latencyRow;
