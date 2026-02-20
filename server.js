@@ -20,6 +20,7 @@ app.use(express.static('public'));
 const DEEPL_API_KEY = process.env.DEEPL_API_KEY;
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
+const AZURE_API_KEY = process.env.AZURE_API_KEY;
 
 const anthropic = new Anthropic({
     apiKey: ANTHROPIC_API_KEY
@@ -212,6 +213,65 @@ app.post('/api/translate/chatgpt', async (req, res) => {
     }
 });
 
+// Helper: Map app language codes to Azure BCP-47 codes
+function mapToAzureLangCode(lang) {
+    if (!lang) return undefined;
+    const azureMap = {
+        'EN-GB': 'en', 'EN-US': 'en', 'EN': 'en',
+        'PT-BR': 'pt-br', 'PT-PT': 'pt-pt', 'PT': 'pt',
+        'ZH-HANS': 'zh-Hans', 'ZH-HANT': 'zh-Hant', 'ZH': 'zh-Hans',
+        'ES-419': 'es', 'NB': 'nb', 'HE': 'he'
+    };
+    return azureMap[lang] || lang.toLowerCase();
+}
+
+// Azure Translator
+app.post('/api/translate/azure', async (req, res) => {
+    try {
+        const { text, target_lang, source_lang } = req.body;
+        const azureKey = req.headers['x-azure-api-key'];
+
+        if (!azureKey) {
+            return res.status(400).json({ error: 'Azure API key required in X-Azure-API-Key header' });
+        }
+
+        const start = process.hrtime.bigint();
+
+        const azureTarget = mapToAzureLangCode(target_lang);
+        const azureSource = source_lang ? mapToAzureLangCode(source_lang) : undefined;
+
+        let url = `https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${azureTarget}`;
+        if (azureSource) {
+            url += `&from=${azureSource}`;
+        }
+
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Ocp-Apim-Subscription-Key': azureKey,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify([{ text }])
+        });
+
+        const data = await response.json();
+        const latency = Number((process.hrtime.bigint() - start) / 1000000n);
+
+        if (response.ok && Array.isArray(data) && data[0]?.translations?.[0]) {
+            res.json({
+                translation: data[0].translations[0].text,
+                detected_source: data[0].detectedLanguage?.language || source_lang || 'auto',
+                latency: latency
+            });
+        } else {
+            const errorMsg = data.error?.message || (Array.isArray(data) ? 'Azure translation failed' : JSON.stringify(data));
+            res.status(response.status).json({ error: errorMsg });
+        }
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
 // Claude Analysis endpoint (optimized with prompt caching)
 app.post('/api/analyze', async (req, res) => {
     try {
@@ -229,7 +289,7 @@ app.post('/api/analyze', async (req, res) => {
 
         const message = await userAnthropic.messages.create({
             model: 'claude-sonnet-4-5-20250929',
-            max_tokens: 1800,
+            max_tokens: 2400,
             system: [
                 {
                     type: "text",
@@ -254,6 +314,9 @@ app.post('/api/analyze', async (req, res) => {
 ## ChatGPT Translation
 [Same 6 dimensions + Overall Score]
 
+## Azure Translation
+[Same 6 dimensions + Overall Score]
+
 ## Summary
 **Best:** [Engine] - [Why in 1 sentence]
 **Fastest:** [Engine] (Xms)`,
@@ -268,7 +331,8 @@ Source: "${source_text}" → ${target_lang}
 
 DeepL: "${translations.deepl}" (${latencies?.deepl}ms)
 Google: "${translations.google}" (${latencies?.google}ms)
-ChatGPT: "${translations.chatgpt}" (${latencies?.chatgpt}ms)`
+ChatGPT: "${translations.chatgpt}" (${latencies?.chatgpt}ms)
+Azure: "${translations.azure}" (${latencies?.azure}ms)`
             }]
         });
 
@@ -312,8 +376,12 @@ app.post('/api/translate-and-analyze', async (req, res) => {
         };
         const chatgptTargetLang = langNameMap[target_lang] || target_lang;
 
-        // Call all three translation services + Claude analysis in parallel
-        const [deepl, google, chatgpt] = await Promise.allSettled([
+        // Map DeepL codes for Azure
+        const azureTargetLang = mapToAzureLangCode(target_lang);
+        const azureSourceLang = source_lang ? mapToAzureLangCode(source_lang) : undefined;
+
+        // Call all four translation services in parallel
+        const [deepl, google, chatgpt, azure] = await Promise.allSettled([
             // DeepL
             (async () => {
                 const start = process.hrtime.bigint();
@@ -369,6 +437,23 @@ app.post('/api/translate-and-analyze', async (req, res) => {
                 });
                 const data = await r.json();
                 return { ...data, latency: Number((process.hrtime.bigint() - start) / 1000000n) };
+            })(),
+
+            // Azure
+            (async () => {
+                const start = process.hrtime.bigint();
+                let url = `https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${azureTargetLang}`;
+                if (azureSourceLang) url += `&from=${azureSourceLang}`;
+                const r = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Ocp-Apim-Subscription-Key': AZURE_API_KEY,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify([{ text }])
+                });
+                const data = await r.json();
+                return { data, latency: Number((process.hrtime.bigint() - start) / 1000000n) };
             })()
         ]);
 
@@ -400,14 +485,24 @@ app.post('/api/translate-and-analyze', async (req, res) => {
             };
         }
 
+        let azureResult = { error: 'Translation failed' };
+        if (azure.status === 'fulfilled' && Array.isArray(azure.value.data) && azure.value.data[0]?.translations?.[0]) {
+            azureResult = {
+                translation: azure.value.data[0].translations[0].text,
+                detected_source: azure.value.data[0].detectedLanguage?.language || source_lang || 'auto',
+                latency: azure.value.latency
+            };
+        }
+
         // Now immediately start Claude analysis (don't wait to send translations first)
-        const analysisPrompt = `You are a professional translation quality evaluator. Analyze these three translations in detail.
+        const analysisPrompt = `You are a professional translation quality evaluator. Analyze these four translations in detail.
 
 Original text: "${text}" → ${target_lang}
 
 **DeepL:** "${deeplResult.translation}" (${deeplResult.latency}ms)
 **Google:** "${googleResult.translation}" (${googleResult.latency}ms)
 **ChatGPT:** "${chatgptResult.translation}" (${chatgptResult.latency}ms)
+**Azure:** "${azureResult.translation}" (${azureResult.latency}ms)
 
 CRITICAL RULES - MUST FOLLOW:
 1. ABSOLUTELY FORBIDDEN: Never write "N/A", "n/a", "not applicable", "none", "-", or leave ANY field blank
@@ -438,8 +533,11 @@ Format:
 ## ChatGPT Translation
 [same detailed format with specific examples]
 
+## Azure Translation
+[same detailed format with specific examples]
+
 ## Comparative Analysis
-**Accuracy Comparison:** Compare all three engines on meaning preservation. Which handled the source meaning best? Cite specific differences.
+**Accuracy Comparison:** Compare all four engines on meaning preservation. Which handled the source meaning best? Cite specific differences.
 **Fluency Comparison:** Compare naturalness and readability. Which sounds most natural? Give examples.
 **Terminology Comparison:** Compare word choices. Which used the best terminology? Give examples.
 **Style Comparison:** Compare tone and register. Which matched the source style best? Give examples.
@@ -448,12 +546,12 @@ Format:
 
 ## Summary
 **Best Overall:** [Engine] - [detailed reasoning with specific strengths]
-**Fastest:** [Engine] (${deeplResult.latency}ms vs ${googleResult.latency}ms vs ${chatgptResult.latency}ms)
+**Fastest:** [Engine] (${deeplResult.latency}ms vs ${googleResult.latency}ms vs ${chatgptResult.latency}ms vs ${azureResult.latency}ms)
 **Recommendation:** [Engine] - [specific use case recommendations explaining when to use each engine]`;
 
         const message = await anthropic.messages.create({
             model: 'claude-sonnet-4-5-20250929',
-            max_tokens: 3000,
+            max_tokens: 4000,
             messages: [{
                 role: 'user',
                 content: analysisPrompt
@@ -464,7 +562,8 @@ Format:
             translations: {
                 deepl: deeplResult,
                 google: googleResult,
-                chatgpt: chatgptResult
+                chatgpt: chatgptResult,
+                azure: azureResult
             },
             analysis: message.content[0].text
         });
@@ -657,6 +756,30 @@ async function callProviderAPI(provider, text, sourceLang, targetLang, options =
                 return { translation: data.choices[0].message.content.trim(), metadata: {} };
             }
             throw new Error(data.error?.message || 'ChatGPT translation failed');
+        }
+
+        if (provider === 'azure') {
+            const azureTarget = mapToAzureLangCode(targetLang);
+            const azureSource = sourceLang ? mapToAzureLangCode(sourceLang) : undefined;
+
+            let url = `https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${azureTarget}`;
+            if (azureSource) {
+                url += `&from=${azureSource}`;
+            }
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Ocp-Apim-Subscription-Key': AZURE_API_KEY,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify([{ text }])
+            });
+            const data = await response.json();
+            if (response.ok && Array.isArray(data) && data[0]?.translations?.[0]) {
+                return { translation: data[0].translations[0].text, metadata: {} };
+            }
+            throw new Error(data.error?.message || 'Azure translation failed');
         }
 
         throw new Error(`Unknown provider: ${provider}`);

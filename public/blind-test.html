@@ -306,7 +306,7 @@
 <div class="container">
   <header>
     <h1>🎭 Blind Translation Testing <span class="blind-badge">Bias-Free</span></h1>
-    <p>Compare DeepL, Google Translate, and ChatGPT without knowing which is which</p>
+    <p>Compare DeepL, Google Translate, ChatGPT, and Azure Translator without knowing which is which</p>
     <p style="margin-top: 10px;">
       <a href="home.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
         🏠 Home
@@ -328,8 +328,8 @@
     <div class="info-banner">
       <strong>🔬 How Blind Testing Works</strong>
       1. Enter text to translate and select languages<br>
-      2. System automatically calls DeepL, Google Translate, and ChatGPT APIs<br>
-      3. Translations are randomized and shown as "Translation A / B / C" (identities hidden)<br>
+      2. System automatically calls DeepL, Google Translate, ChatGPT, and Azure Translator APIs<br>
+      3. Translations are randomized and shown as "Translation A / B / C / D" (identities hidden)<br>
       4. Rate each translation on 5 quality dimensions (1-5 stars)<br>
       5. Results reveal which engine performed best — eliminating brand bias
     </div>
@@ -472,9 +472,9 @@ const CRITERIA_LABELS = {
   style: 'Style',
   consistency: 'Consistency',
 };
-const BLIND_LABELS = ['Translation A', 'Translation B', 'Translation C'];
-const COLORS = ['#42A2FF', '#8878FF', '#50B432'];
-const ENGINES = ['DeepL', 'Google Translate', 'ChatGPT'];
+const BLIND_LABELS = ['Translation A', 'Translation B', 'Translation C', 'Translation D'];
+const COLORS = ['#42A2FF', '#8878FF', '#50B432', '#0078d4'];
+const ENGINES = ['DeepL', 'Google Translate', 'ChatGPT', 'Azure Translator'];
 
 let state = {
   sourceText: '',
@@ -506,11 +506,11 @@ async function generateTranslations() {
   generateBtn.disabled = true;
   generateBtn.textContent = 'Translating...';
 
-  document.getElementById('eval-content').innerHTML = '<div class="loading">🔄 Generating translations from DeepL, Google Translate, and ChatGPT...</div>';
+  document.getElementById('eval-content').innerHTML = '<div class="loading">🔄 Generating translations from DeepL, Google Translate, ChatGPT, and Azure Translator...</div>';
   switchPanel('evaluate');
 
   try {
-    const [deeplResult, googleResult, chatgptResult] = await Promise.all([
+    const [deeplResult, googleResult, chatgptResult, azureResult] = await Promise.all([
       fetch(`${API_BASE}/translate/deepl`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -525,15 +525,22 @@ async function generateTranslations() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
+      }).then(r => r.json()),
+      fetch(`${API_BASE}/translate/azure`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
       }).then(r => r.json())
     ]);
 
     state.translations['DeepL'] = deeplResult.translation || 'Translation failed';
     state.translations['Google Translate'] = googleResult.translation || 'Translation failed';
     state.translations['ChatGPT'] = chatgptResult.translation || 'Translation failed';
+    state.translations['Azure Translator'] = azureResult.translation || 'Translation failed';
     state.latencies['DeepL'] = deeplResult.latency || 0;
     state.latencies['Google Translate'] = googleResult.latency || 0;
     state.latencies['ChatGPT'] = chatgptResult.latency || 0;
+    state.latencies['Azure Translator'] = azureResult.latency || 0;
 
     // Create blind mapping (randomize)
     const engineNames = [...ENGINES];

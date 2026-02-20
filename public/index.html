@@ -11,7 +11,7 @@
     <div class="container">
         <header>
             <h1>🌐 Translation Quality Dashboard</h1>
-            <p>Compare DeepL, Google Translate, and ChatGPT with AI-powered quality analysis</p>
+            <p>Compare DeepL, Google Translate, ChatGPT, and Azure Translator with AI-powered quality analysis</p>
             <p style="margin-top: 10px;">
                 <a href="home.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
                     🏠 Home
@@ -56,6 +56,11 @@
                     <input type="password" id="openai-api-key" placeholder="Enter OpenAI API key"
                            style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
                 </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #856404;">Azure Translator API Key:</label>
+                    <input type="password" id="azure-api-key" placeholder="Enter Azure API key"
+                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
             </div>
 
             <div style="background: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
@@ -94,7 +99,7 @@
                 // Auto-open if any required key is missing
                 var saved = localStorage.getItem('apiKeys');
                 var keys = saved ? JSON.parse(saved) : {};
-                if (!keys.deepl || !keys.google || !keys.openai) {
+                if (!keys.deepl || !keys.google || !keys.openai || !keys.azure) {
                     details.open = true;
                     chevron.style.transform = 'rotate(90deg)';
                 }
@@ -242,6 +247,16 @@
                     </div>
                     <div id="chatgptMeta" class="meta-info"></div>
                 </div>
+
+                <div class="output-box azure-box">
+                    <h2>
+                        ☁️ Azure Translator Output
+                    </h2>
+                    <div id="azureOutput" class="output-content">
+                        Translation will appear here...
+                    </div>
+                    <div id="azureMeta" class="meta-info"></div>
+                </div>
             </div>
         </div>
 
@@ -260,11 +275,12 @@
                 deepl: document.getElementById('deepl-api-key').value.trim(),
                 google: document.getElementById('google-api-key').value.trim(),
                 openai: document.getElementById('openai-api-key').value.trim(),
-                anthropic: document.getElementById('anthropic-api-key').value.trim()
+                anthropic: document.getElementById('anthropic-api-key').value.trim(),
+                azure: document.getElementById('azure-api-key').value.trim()
             };
 
-            if (!keys.deepl || !keys.google || !keys.openai) {
-                alert('⚠️ Please enter DeepL, Google Translate, and OpenAI API keys (required for translations)');
+            if (!keys.deepl || !keys.google || !keys.openai || !keys.azure) {
+                alert('⚠️ Please enter DeepL, Google Translate, OpenAI, and Azure API keys (required for translations)');
                 return;
             }
 
@@ -283,6 +299,7 @@
                 document.getElementById('google-api-key').value = keys.google || '';
                 document.getElementById('openai-api-key').value = keys.openai || '';
                 document.getElementById('anthropic-api-key').value = keys.anthropic || '';
+                document.getElementById('azure-api-key').value = keys.azure || '';
                 return keys;
             }
             return null;
@@ -295,6 +312,7 @@
                 document.getElementById('google-api-key').value = '';
                 document.getElementById('openai-api-key').value = '';
                 document.getElementById('anthropic-api-key').value = '';
+                document.getElementById('azure-api-key').value = '';
                 document.getElementById('key-status').innerHTML = '<span style="color: #dc3545;">🗑️ API keys cleared</span>';
                 setTimeout(() => {
                     document.getElementById('key-status').innerHTML = '';
@@ -303,7 +321,7 @@
         }
 
         function toggleKeyVisibility() {
-            const inputs = ['deepl-api-key', 'google-api-key', 'openai-api-key', 'anthropic-api-key'];
+            const inputs = ['deepl-api-key', 'google-api-key', 'openai-api-key', 'anthropic-api-key', 'azure-api-key'];
             inputs.forEach(id => {
                 const input = document.getElementById(id);
                 input.type = input.type === 'password' ? 'text' : 'password';
@@ -315,7 +333,8 @@
                 deepl: document.getElementById('deepl-api-key').value.trim(),
                 google: document.getElementById('google-api-key').value.trim(),
                 openai: document.getElementById('openai-api-key').value.trim(),
-                anthropic: document.getElementById('anthropic-api-key').value.trim()
+                anthropic: document.getElementById('anthropic-api-key').value.trim(),
+                azure: document.getElementById('azure-api-key').value.trim()
             };
         }
 
@@ -365,8 +384,8 @@
 
             // Check for API keys
             const apiKeys = getApiKeys();
-            if (!apiKeys.deepl || !apiKeys.google || !apiKeys.openai) {
-                alert('⚠️ Please enter your API keys first! DeepL, Google Translate, and OpenAI keys are required.');
+            if (!apiKeys.deepl || !apiKeys.google || !apiKeys.openai || !apiKeys.azure) {
+                alert('⚠️ Please enter your API keys first! DeepL, Google Translate, OpenAI, and Azure keys are required.');
                 return;
             }
 
@@ -378,6 +397,7 @@
             document.getElementById('deeplOutput').textContent = 'Translating...';
             document.getElementById('googleOutput').textContent = 'Translating...';
             document.getElementById('chatgptOutput').textContent = 'Translating...';
+            document.getElementById('azureOutput').textContent = 'Translating...';
 
             const startTime = Date.now();
 
@@ -460,6 +480,27 @@
                         document.getElementById('chatgptOutput').textContent = timeoutResult.error;
                         document.getElementById('chatgptMeta').innerHTML = `<small>Timed out after 30s</small>`;
                         return timeoutResult;
+                    }),
+                    azure: fetch(`${API_BASE}/translate/azure`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Azure-API-Key': apiKeys.azure
+                        },
+                        body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
+                    }).then(r => r.json()).then(result => {
+                        if (result.translation) {
+                            document.getElementById('azureOutput').textContent = result.translation;
+                            document.getElementById('azureMeta').innerHTML = `
+                                <small>Detected source: ${result.detected_source || sourceLang} | Latency: ${result.latency || 'N/A'}ms</small>
+                            `;
+                        } else {
+                            document.getElementById('azureOutput').textContent = 'Error: ' + (result.error || 'Translation failed');
+                        }
+                        return result;
+                    }).catch(err => {
+                        document.getElementById('azureOutput').textContent = 'Error: ' + err.message;
+                        return { translation: null, error: err.message, latency: 0 };
                     })
                 };
 
@@ -468,7 +509,7 @@
                 translateBtn.disabled = false;
 
                 // Wait for all to complete to enable comparison button
-                Promise.all([requests.deepl, requests.google, requests.chatgpt]).then(([deeplResult, googleResult, chatgptResult]) => {
+                Promise.all([requests.deepl, requests.google, requests.chatgpt, requests.azure]).then(([deeplResult, googleResult, chatgptResult, azureResult]) => {
                     const totalTime = Date.now() - startTime;
 
                     // Store data for results page
@@ -479,10 +520,12 @@
                         deepl: deeplResult.translation || 'Translation failed',
                         google: googleResult.translation || 'Translation failed',
                         chatgpt: chatgptResult.translation || chatgptResult.error || 'Translation failed',
+                        azure: azureResult.translation || 'Translation failed',
                         latencies: {
                             deepl: deeplResult.latency || 0,
                             google: googleResult.latency || 0,
-                            chatgpt: chatgptResult.latency || 10000
+                            chatgpt: chatgptResult.latency || 10000,
+                            azure: azureResult.latency || 0
                         },
                         timestamp: new Date().toISOString(),
                         totalTime: totalTime
@@ -497,6 +540,7 @@
                 document.getElementById('deeplOutput').textContent = 'Error occurred';
                 document.getElementById('googleOutput').textContent = 'Error occurred';
                 document.getElementById('chatgptOutput').textContent = 'Error occurred';
+                document.getElementById('azureOutput').textContent = 'Error occurred';
             } finally {
                 translateBtn.disabled = false;
                 translateBtn.textContent = 'Translate';
