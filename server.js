@@ -15,9 +15,10 @@ const PORT = process.env.PORT || 8080;
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static('public'));
 
 app.get('/', (req, res) => res.redirect('/home.html'));
+
+app.use(express.static('public'));
 
 const DEEPL_API_KEY = process.env.DEEPL_API_KEY;
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
