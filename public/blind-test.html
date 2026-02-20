@@ -464,6 +464,11 @@
 
 <script>
 const API_BASE = '/api';
+
+function getApiKeys() {
+  const saved = localStorage.getItem('apiKeys');
+  return saved ? JSON.parse(saved) : {};
+}
 const CRITERIA = ['accuracy', 'fluency', 'terminology', 'style', 'consistency'];
 const CRITERIA_LABELS = {
   accuracy: 'Accuracy',
@@ -509,21 +514,23 @@ async function generateTranslations() {
   document.getElementById('eval-content').innerHTML = '<div class="loading">🔄 Generating translations from DeepL, Google Translate, and ChatGPT...</div>';
   switchPanel('evaluate');
 
+  const apiKeys = getApiKeys();
+
   try {
     const [deeplResult, googleResult, chatgptResult] = await Promise.all([
       fetch(`${API_BASE}/translate/deepl`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-DeepL-API-Key': apiKeys.deepl },
         body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
       }).then(r => r.json()),
       fetch(`${API_BASE}/translate/google`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Google-API-Key': apiKeys.google },
         body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
       }).then(r => r.json()),
       fetch(`${API_BASE}/translate/chatgpt`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-OpenAI-API-Key': apiKeys.openai },
         body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
       }).then(r => r.json())
     ]);
