@@ -184,7 +184,7 @@ app.post('/api/translate/chatgpt', async (req, res) => {
                 'Authorization': `Bearer ${openaiKey}`
             },
             body: JSON.stringify({
-                model: 'gpt-4o',
+                model: 'gpt-5',
                 max_completion_tokens: 500,
                 messages: [{
                     role: 'user',
@@ -359,7 +359,7 @@ app.post('/api/translate-and-analyze', async (req, res) => {
                         'Authorization': `Bearer ${OPENAI_API_KEY}`
                     },
                     body: JSON.stringify({
-                        model: 'gpt-4o',
+                        model: 'gpt-5',
                         max_completion_tokens: 500,
                         messages: [{
                             role: 'user',
@@ -644,7 +644,7 @@ async function callProviderAPI(provider, text, sourceLang, targetLang, options =
                     'Authorization': `Bearer ${OPENAI_API_KEY}`
                 },
                 body: JSON.stringify({
-                    model: 'gpt-4o',
+                    model: 'gpt-5',
                     max_completion_tokens: 500,
                     messages: [{
                         role: 'user',
