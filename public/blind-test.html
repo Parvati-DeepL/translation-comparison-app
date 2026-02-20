@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Blind Translation Testing — DeepL vs Google vs ChatGPT</title>
+<title>Blind Test Tool — Human Review</title>
 <link rel="stylesheet" href="deepl-theme.css">
 <link rel="stylesheet" href="styles.css">
 <style>
@@ -312,10 +312,10 @@
         🏠 Home
       </a>
       <a href="index.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-        ⚡ Quick Test
+        ⚡ AI Eval
       </a>
       <a href="batch-translation.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-        📊 Batch Testing
+        📊 API Benchmark Testing
       </a>
       <a href="evaluation-criteria.html" style="color: #667eea; text-decoration: underline;">
         📚 Evaluation Criteria
@@ -326,7 +326,7 @@
   <!-- SETUP PANEL -->
   <div class="panel active" id="panel-setup">
     <div class="info-banner">
-      <strong>🔬 How Blind Testing Works</strong>
+      <strong>👤 How Human Review Works</strong>
       1. Enter text to translate and select languages<br>
       2. System automatically calls DeepL, Google Translate, ChatGPT, and Azure Translator APIs<br>
       3. Translations are randomized and shown as "Translation A / B / C / D" (identities hidden)<br>
@@ -464,6 +464,11 @@
 
 <script>
 const API_BASE = '/api';
+
+function getApiKeys() {
+  const saved = localStorage.getItem('apiKeys');
+  return saved ? JSON.parse(saved) : {};
+}
 const CRITERIA = ['accuracy', 'fluency', 'terminology', 'style', 'consistency'];
 const CRITERIA_LABELS = {
   accuracy: 'Accuracy',
@@ -509,21 +514,23 @@ async function generateTranslations() {
   document.getElementById('eval-content').innerHTML = '<div class="loading">🔄 Generating translations from DeepL, Google Translate, ChatGPT, and Azure Translator...</div>';
   switchPanel('evaluate');
 
+  const apiKeys = getApiKeys();
+
   try {
     const [deeplResult, googleResult, chatgptResult, azureResult] = await Promise.all([
       fetch(`${API_BASE}/translate/deepl`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-DeepL-API-Key': apiKeys.deepl },
         body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
       }).then(r => r.json()),
       fetch(`${API_BASE}/translate/google`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Google-API-Key': apiKeys.google },
         body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
       }).then(r => r.json()),
       fetch(`${API_BASE}/translate/chatgpt`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-OpenAI-API-Key': apiKeys.openai },
         body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
       }).then(r => r.json()),
       fetch(`${API_BASE}/translate/azure`, {

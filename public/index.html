@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Translation Quality Dashboard</title>
+    <title>AI Eval — Translation Quality</title>
     <link rel="stylesheet" href="deepl-theme.css">
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -17,10 +17,10 @@
                     🏠 Home
                 </a>
                 <a href="blind-test.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-                    🎭 Blind Test
+                    🎭 Blind Test Tool
                 </a>
                 <a href="batch-translation.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-                    📊 Batch Testing
+                    📊 API Benchmark Testing
                 </a>
                 <a href="evaluation-criteria.html" style="color: #667eea; text-decoration: underline;">
                     📚 Evaluation Criteria
@@ -106,6 +106,18 @@
             })();
         </script>
 
+        <!-- Mode Switcher -->
+        <div style="display: flex; margin-bottom: 24px; border-radius: 8px; overflow: hidden; border: 2px solid #667eea;">
+            <button id="tab-single" onclick="switchMode('single')" style="flex:1; padding: 12px 20px; background: #667eea; color: white; border: none; cursor: pointer; font-weight: 600; font-size: 15px;">
+                ⚡ Single Text Eval
+            </button>
+            <button id="tab-bulk" onclick="switchMode('bulk')" style="flex:1; padding: 12px 20px; background: white; color: #667eea; border: none; border-left: 2px solid #667eea; cursor: pointer; font-weight: 600; font-size: 15px;">
+                📋 Bulk Upload — up to 20 rows
+            </button>
+        </div>
+
+        <!-- Single Text Mode -->
+        <div id="mode-single">
         <div class="translation-section">
             <div class="input-box">
                 <h2>Input Text</h2>
@@ -263,6 +275,84 @@
         <div class="action-buttons">
             <button id="viewResultsBtn" onclick="viewResults()" disabled>View Detailed Comparison →</button>
         </div>
+        </div><!-- end mode-single -->
+
+        <!-- Bulk Upload Mode -->
+        <div id="mode-bulk" style="display:none;">
+            <div style="background:#e7f3ff; border:1px solid #b3d9ff; border-radius:12px; padding:20px; margin-bottom:24px;">
+                <h3 style="margin:0 0 10px 0; color:#004085;">📋 Bulk Upload — AI Evaluation</h3>
+                <p style="margin:0 0 8px 0; color:#004085;">Upload a CSV with up to 20 rows of source text. Claude AI will get translations from DeepL, Google, and ChatGPT for each row, then score all three for quality. Results are exported as a <strong>CSV download only</strong> — no on-page analysis.</p>
+                <p style="margin:0; color:#004085; font-size:13px;"><strong>CSV format:</strong> One column of text, one row per string to translate (max 20 rows). An optional header row will be automatically skipped.</p>
+            </div>
+
+            <div style="background:white; border:1px solid #ddd; border-radius:12px; padding:24px; margin-bottom:20px;">
+                <h3 style="margin:0 0 16px 0;">Upload CSV File</h3>
+                <input type="file" id="csvFile" accept=".csv,.txt" style="display:block; width:100%; box-sizing:border-box; padding:10px; border:2px dashed #667eea; border-radius:8px; cursor:pointer; margin-bottom:12px;">
+                <div id="csv-preview"></div>
+            </div>
+
+            <div style="background:white; border:1px solid #ddd; border-radius:12px; padding:24px; margin-bottom:20px;">
+                <h3 style="margin:0 0 16px 0;">Language Settings</h3>
+                <div class="language-selectors">
+                    <div class="lang-group">
+                        <label>Source Language:</label>
+                        <select id="bulkSourceLang">
+                            <option value="" selected>Auto-detect</option>
+                            <option value="AR">Arabic</option><option value="BG">Bulgarian</option><option value="CS">Czech</option>
+                            <option value="DA">Danish</option><option value="DE">German</option><option value="EL">Greek</option>
+                            <option value="EN">English</option><option value="ES">Spanish</option><option value="ET">Estonian</option>
+                            <option value="FI">Finnish</option><option value="FR">French</option><option value="HE">Hebrew</option>
+                            <option value="HU">Hungarian</option><option value="ID">Indonesian</option><option value="IT">Italian</option>
+                            <option value="JA">Japanese</option><option value="KO">Korean</option><option value="LT">Lithuanian</option>
+                            <option value="LV">Latvian</option><option value="NB">Norwegian Bokmål</option><option value="NL">Dutch</option>
+                            <option value="PL">Polish</option><option value="PT">Portuguese</option><option value="RO">Romanian</option>
+                            <option value="RU">Russian</option><option value="SK">Slovak</option><option value="SL">Slovenian</option>
+                            <option value="SV">Swedish</option><option value="TH">Thai</option><option value="TR">Turkish</option>
+                            <option value="UK">Ukrainian</option><option value="VI">Vietnamese</option><option value="ZH">Chinese</option>
+                        </select>
+                    </div>
+                    <div class="lang-group">
+                        <label>Target Language:</label>
+                        <select id="bulkTargetLang">
+                            <option value="AR">Arabic</option><option value="BG">Bulgarian</option><option value="CS">Czech</option>
+                            <option value="DA">Danish</option><option value="DE">German</option><option value="EL">Greek</option>
+                            <option value="EN-GB">English (British)</option><option value="EN-US" selected>English (American)</option>
+                            <option value="ES">Spanish</option><option value="ES-419">Spanish (Latin American)</option>
+                            <option value="ET">Estonian</option><option value="FI">Finnish</option><option value="FR">French</option>
+                            <option value="HE">Hebrew</option><option value="HU">Hungarian</option><option value="ID">Indonesian</option>
+                            <option value="IT">Italian</option><option value="JA">Japanese</option><option value="KO">Korean</option>
+                            <option value="LT">Lithuanian</option><option value="LV">Latvian</option><option value="NB">Norwegian Bokmål</option>
+                            <option value="NL">Dutch</option><option value="PL">Polish</option><option value="PT-BR">Portuguese (Brazilian)</option>
+                            <option value="PT-PT">Portuguese (European)</option><option value="RO">Romanian</option><option value="RU">Russian</option>
+                            <option value="SK">Slovak</option><option value="SL">Slovenian</option><option value="SV">Swedish</option>
+                            <option value="TH">Thai</option><option value="TR">Turkish</option><option value="UK">Ukrainian</option>
+                            <option value="VI">Vietnamese</option><option value="ZH-HANS">Chinese (Simplified)</option><option value="ZH-HANT">Chinese (Traditional)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button id="runBulkBtn" onclick="runBulkEval()" style="width:100%; padding:14px; background:#667eea; color:white; border:none; border-radius:8px; cursor:pointer; font-size:16px; font-weight:600; margin-bottom:20px;">
+                ▶ Run Bulk Eval
+            </button>
+
+            <div id="bulk-progress" style="display:none; margin-bottom:20px; padding:20px; background:#f0f4ff; border:1px solid #c5cff5; border-radius:12px;">
+                <div id="bulk-progress-text" style="font-weight:600; margin-bottom:10px; color:#333;">Starting...</div>
+                <div style="background:#ddd; border-radius:4px; height:10px; overflow:hidden;">
+                    <div id="bulk-progress-bar" style="background:#667eea; height:10px; border-radius:4px; width:0%; transition:width 0.4s;"></div>
+                </div>
+                <div id="bulk-progress-sub" style="margin-top:8px; font-size:13px; color:#666; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+            </div>
+
+            <div id="bulk-results" style="display:none; margin-bottom:20px; padding:30px; background:#f0fff4; border:2px solid #28a745; border-radius:12px; text-align:center;">
+                <div style="font-size:40px; margin-bottom:12px;">✅</div>
+                <h3 style="margin:0 0 8px 0; color:#155724;">Bulk Evaluation Complete</h3>
+                <p style="color:#155724; margin:0 0 20px 0;">Claude AI has scored all translations. Download your results as a CSV.</p>
+                <button onclick="downloadBulkCSV()" style="padding:14px 32px; background:#28a745; color:white; border:none; border-radius:8px; cursor:pointer; font-size:16px; font-weight:700;">
+                    ⬇️ Download Results CSV
+                </button>
+            </div>
+        </div><!-- end mode-bulk -->
     </div>
 
     <script>
@@ -556,6 +646,179 @@
             // Store in sessionStorage and navigate to results page
             sessionStorage.setItem('translationData', JSON.stringify(translationData));
             window.location.href = 'results.html';
+        }
+
+        // ── Mode switcher ─────────────────────────────────────────────────
+        function switchMode(mode) {
+            const isSingle = mode === 'single';
+            document.getElementById('mode-single').style.display = isSingle ? '' : 'none';
+            document.getElementById('mode-bulk').style.display = isSingle ? 'none' : '';
+            document.getElementById('tab-single').style.background = isSingle ? '#667eea' : 'white';
+            document.getElementById('tab-single').style.color = isSingle ? 'white' : '#667eea';
+            document.getElementById('tab-bulk').style.background = isSingle ? 'white' : '#667eea';
+            document.getElementById('tab-bulk').style.color = isSingle ? '#667eea' : 'white';
+        }
+
+        // ── CSV parsing ───────────────────────────────────────────────────
+        function parseCSVLine(line) {
+            const result = [];
+            let field = '', inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const c = line[i];
+                if (c === '"' && !inQuotes) { inQuotes = true; }
+                else if (c === '"' && inQuotes && line[i + 1] === '"') { field += '"'; i++; }
+                else if (c === '"' && inQuotes) { inQuotes = false; }
+                else if (c === ',' && !inQuotes) { result.push(field); field = ''; }
+                else { field += c; }
+            }
+            result.push(field);
+            return result;
+        }
+
+        function parseCSV(text) {
+            const SKIP = ['text', 'source', 'source_text', 'input', 'source text'];
+            return text.split('\n')
+                .map(l => l.trim()).filter(l => l)
+                .map(l => parseCSVLine(l)[0].replace(/^"|"$/g, '').trim())
+                .filter(t => t && !SKIP.includes(t.toLowerCase()))
+                .slice(0, 20);
+        }
+
+        document.getElementById('csvFile').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const text = await file.text();
+            const rows = parseCSV(text);
+            const preview = document.getElementById('csv-preview');
+            if (!rows.length) {
+                preview.innerHTML = '<p style="color:#dc3545; margin:8px 0;">No valid rows found.</p>';
+                return;
+            }
+            preview.innerHTML = `
+                <p style="color:#28a745; font-weight:600; margin:8px 0;">${rows.length} row${rows.length !== 1 ? 's' : ''} ready${rows.length === 20 ? ' (max 20 reached)' : ''}</p>
+                <div style="max-height:150px; overflow-y:auto; border:1px solid #ddd; border-radius:6px; padding:8px; background:#f8f9fa; font-size:13px; font-family:monospace;">
+                    ${rows.map((r, i) => `<div style="padding:2px 0; border-bottom:1px solid #eee; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${i + 1}. ${r.length > 90 ? r.slice(0, 90) + '…' : r}</div>`).join('')}
+                </div>`;
+        });
+
+        // ── Bulk eval ─────────────────────────────────────────────────────
+        let bulkResults = [];
+
+        async function runBulkEval() {
+            const fileInput = document.getElementById('csvFile');
+            if (!fileInput.files[0]) { alert('Please upload a CSV file first'); return; }
+
+            const apiKeys = getApiKeys();
+            if (!apiKeys.deepl || !apiKeys.google || !apiKeys.openai) {
+                alert('⚠️ DeepL, Google, and OpenAI API keys are required');
+                return;
+            }
+
+            const rows = parseCSV(await fileInput.files[0].text());
+            if (!rows.length) { alert('No valid rows found in the CSV'); return; }
+
+            const sourceLang = document.getElementById('bulkSourceLang').value;
+            const targetLang = document.getElementById('bulkTargetLang').value;
+
+            document.getElementById('runBulkBtn').disabled = true;
+            document.getElementById('runBulkBtn').textContent = '⏳ Running…';
+            document.getElementById('bulk-progress').style.display = 'block';
+            document.getElementById('bulk-results').style.display = 'none';
+            bulkResults = [];
+
+            for (let i = 0; i < rows.length; i++) {
+                const rowText = rows[i];
+                document.getElementById('bulk-progress-text').textContent = `Processing row ${i + 1} of ${rows.length}…`;
+                document.getElementById('bulk-progress-bar').style.width = Math.round((i / rows.length) * 100) + '%';
+                document.getElementById('bulk-progress-sub').textContent = rowText.slice(0, 90) + (rowText.length > 90 ? '…' : '');
+
+                let deepl = {}, google = {}, chatgpt = {};
+                try {
+                    const [dr, gr, cr] = await Promise.allSettled([
+                        fetch(`${API_BASE}/translate/deepl`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-DeepL-API-Key': apiKeys.deepl },
+                            body: JSON.stringify({ text: rowText, source_lang: sourceLang, target_lang: targetLang })
+                        }).then(r => r.json()),
+                        fetch(`${API_BASE}/translate/google`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-Google-API-Key': apiKeys.google },
+                            body: JSON.stringify({ text: rowText, source_lang: sourceLang, target_lang: targetLang })
+                        }).then(r => r.json()),
+                        Promise.race([
+                            fetch(`${API_BASE}/translate/chatgpt`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'X-OpenAI-API-Key': apiKeys.openai },
+                                body: JSON.stringify({ text: rowText, source_lang: sourceLang, target_lang: targetLang })
+                            }).then(r => r.json()),
+                            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 30000))
+                        ])
+                    ]);
+                    deepl = dr.status === 'fulfilled' ? dr.value : { error: 'Failed' };
+                    google = gr.status === 'fulfilled' ? gr.value : { error: 'Failed' };
+                    chatgpt = cr.status === 'fulfilled' ? cr.value : { error: 'Timed out' };
+                } catch (e) {
+                    deepl = google = chatgpt = { error: e.message };
+                }
+
+                let scores = { deepl_score: '', google_score: '', chatgpt_score: '', best: '', notes: '' };
+                if (apiKeys.anthropic && deepl.translation && google.translation && chatgpt.translation) {
+                    try {
+                        const sr = await fetch(`${API_BASE}/score`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-Anthropic-API-Key': apiKeys.anthropic },
+                            body: JSON.stringify({ source_text: rowText, deepl: deepl.translation, google: google.translation, chatgpt: chatgpt.translation, target_lang: targetLang })
+                        });
+                        if (sr.ok) scores = await sr.json();
+                    } catch (_) {}
+                }
+
+                bulkResults.push({
+                    row: i + 1,
+                    source_text: rowText,
+                    deepl_translation: deepl.translation || deepl.error || '',
+                    google_translation: google.translation || google.error || '',
+                    chatgpt_translation: chatgpt.translation || chatgpt.error || '',
+                    deepl_latency_ms: deepl.latency || '',
+                    google_latency_ms: google.latency || '',
+                    chatgpt_latency_ms: chatgpt.latency || '',
+                    deepl_score: scores.deepl_score,
+                    google_score: scores.google_score,
+                    chatgpt_score: scores.chatgpt_score,
+                    best_engine: scores.best,
+                    notes: scores.notes
+                });
+            }
+
+            document.getElementById('bulk-progress-bar').style.width = '100%';
+            document.getElementById('bulk-progress-text').textContent = `✅ Done — ${bulkResults.length} row${bulkResults.length !== 1 ? 's' : ''} processed`;
+            document.getElementById('bulk-progress-sub').textContent = '';
+            document.getElementById('bulk-results').style.display = 'block';
+            document.getElementById('runBulkBtn').disabled = false;
+            document.getElementById('runBulkBtn').textContent = '▶ Run Bulk Eval';
+        }
+
+        function escapeCSV(val) {
+            const s = String(val === null || val === undefined ? '' : val);
+            return (s.includes(',') || s.includes('"') || s.includes('\n'))
+                ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }
+
+        function downloadBulkCSV() {
+            const headers = ['Row', 'Source Text', 'DeepL Translation', 'Google Translation', 'ChatGPT Translation', 'DeepL Score /5', 'Google Score /5', 'ChatGPT Score /5', 'Best Engine', 'Claude Notes', 'DeepL Latency (ms)', 'Google Latency (ms)', 'ChatGPT Latency (ms)'];
+            const csvRows = bulkResults.map(r => [
+                r.row, r.source_text, r.deepl_translation, r.google_translation, r.chatgpt_translation,
+                r.deepl_score, r.google_score, r.chatgpt_score, r.best_engine, r.notes,
+                r.deepl_latency_ms, r.google_latency_ms, r.chatgpt_latency_ms
+            ].map(escapeCSV).join(','));
+            const csv = [headers.join(','), ...csvRows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = Object.assign(document.createElement('a'), { href: url, download: `ai-eval-bulk-${new Date().toISOString().slice(0, 10)}.csv` });
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         }
     </script>
 </body>
