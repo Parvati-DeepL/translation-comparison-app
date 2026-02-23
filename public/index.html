@@ -281,8 +281,8 @@
         <div id="mode-bulk" style="display:none;">
             <div style="background:#e7f3ff; border:1px solid #b3d9ff; border-radius:12px; padding:20px; margin-bottom:24px;">
                 <h3 style="margin:0 0 10px 0; color:#004085;">📋 Bulk Upload — AI Evaluation</h3>
-                <p style="margin:0 0 8px 0; color:#004085;">Upload a CSV with up to 20 rows of source text. Claude AI will get translations from DeepL, Google, and ChatGPT for each row, then score all three for quality. Results are exported as a <strong>CSV download only</strong> — no on-page analysis.</p>
-                <p style="margin:0; color:#004085; font-size:13px;"><strong>CSV format:</strong> One column of text, one row per string to translate (max 20 rows). An optional header row will be automatically skipped.</p>
+                <p style="margin:0 0 8px 0; color:#004085;">Upload a CSV with up to 20 rows of source text. The tool will get translations from DeepL, Google, ChatGPT, and Azure for each row, then use Claude to score all four for quality. Results are exported as a <strong>CSV download only</strong> — no on-page analysis.</p>
+                <p style="margin:0; color:#004085; font-size:13px;"><strong>CSV format:</strong> One column of text, one row per string to translate (max 20 rows).</p>
             </div>
 
             <div style="background:white; border:1px solid #ddd; border-radius:12px; padding:24px; margin-bottom:20px;">
@@ -730,8 +730,8 @@
             if (!fileInput.files[0]) { alert('Please upload a CSV file first'); return; }
 
             const apiKeys = getApiKeys();
-            if (!apiKeys.deepl || !apiKeys.google || !apiKeys.openai) {
-                alert('⚠️ DeepL, Google, and OpenAI API keys are required');
+            if (!apiKeys.deepl || !apiKeys.google || !apiKeys.openai || !apiKeys.azure) {
+                alert('⚠️ DeepL, Google, OpenAI, and Azure API keys are required');
                 return;
             }
 
@@ -753,9 +753,9 @@
                 document.getElementById('bulk-progress-bar').style.width = Math.round((i / rows.length) * 100) + '%';
                 document.getElementById('bulk-progress-sub').textContent = rowText.slice(0, 90) + (rowText.length > 90 ? '…' : '');
 
-                let deepl = {}, google = {}, chatgpt = {};
+                let deepl = {}, google = {}, chatgpt = {}, azure = {};
                 try {
-                    const [dr, gr, cr] = await Promise.allSettled([
+                    const [dr, gr, cr, ar] = await Promise.allSettled([
                         fetch(`${API_BASE}/translate/deepl`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'X-DeepL-API-Key': apiKeys.deepl },
@@ -773,22 +773,28 @@
                                 body: JSON.stringify({ text: rowText, source_lang: sourceLang, target_lang: targetLang })
                             }).then(r => r.json()),
                             new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 30000))
-                        ])
+                        ]),
+                        fetch(`${API_BASE}/translate/azure`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-Azure-API-Key': apiKeys.azure },
+                            body: JSON.stringify({ text: rowText, source_lang: sourceLang, target_lang: targetLang })
+                        }).then(r => r.json())
                     ]);
                     deepl = dr.status === 'fulfilled' ? dr.value : { error: 'Failed' };
                     google = gr.status === 'fulfilled' ? gr.value : { error: 'Failed' };
                     chatgpt = cr.status === 'fulfilled' ? cr.value : { error: 'Timed out' };
+                    azure = ar.status === 'fulfilled' ? ar.value : { error: 'Failed' };
                 } catch (e) {
-                    deepl = google = chatgpt = { error: e.message };
+                    deepl = google = chatgpt = azure = { error: e.message };
                 }
 
-                let scores = { deepl_score: '', google_score: '', chatgpt_score: '', best: '', notes: '' };
-                if (apiKeys.anthropic && deepl.translation && google.translation && chatgpt.translation) {
+                let scores = { deepl_score: '', google_score: '', chatgpt_score: '', azure_score: '', best: '', notes: '' };
+                if (apiKeys.anthropic && deepl.translation && google.translation && chatgpt.translation && azure.translation) {
                     try {
                         const sr = await fetch(`${API_BASE}/score`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'X-Anthropic-API-Key': apiKeys.anthropic },
-                            body: JSON.stringify({ source_text: rowText, deepl: deepl.translation, google: google.translation, chatgpt: chatgpt.translation, target_lang: targetLang })
+                            body: JSON.stringify({ source_text: rowText, deepl: deepl.translation, google: google.translation, chatgpt: chatgpt.translation, azure: azure.translation, target_lang: targetLang })
                         });
                         if (sr.ok) scores = await sr.json();
                     } catch (_) {}
@@ -800,12 +806,15 @@
                     deepl_translation: deepl.translation || deepl.error || '',
                     google_translation: google.translation || google.error || '',
                     chatgpt_translation: chatgpt.translation || chatgpt.error || '',
+                    azure_translation: azure.translation || azure.error || '',
                     deepl_latency_ms: deepl.latency || '',
                     google_latency_ms: google.latency || '',
                     chatgpt_latency_ms: chatgpt.latency || '',
+                    azure_latency_ms: azure.latency || '',
                     deepl_score: scores.deepl_score,
                     google_score: scores.google_score,
                     chatgpt_score: scores.chatgpt_score,
+                    azure_score: scores.azure_score,
                     best_engine: scores.best,
                     notes: scores.notes
                 });
@@ -826,11 +835,11 @@
         }
 
         function downloadBulkCSV() {
-            const headers = ['Row', 'Source Text', 'DeepL Translation', 'Google Translation', 'ChatGPT Translation', 'DeepL Score /5', 'Google Score /5', 'ChatGPT Score /5', 'Best Engine', 'Claude Notes', 'DeepL Latency (ms)', 'Google Latency (ms)', 'ChatGPT Latency (ms)'];
+            const headers = ['Row', 'Source Text', 'DeepL Translation', 'Google Translation', 'ChatGPT Translation', 'Azure Translation', 'DeepL Score /5', 'Google Score /5', 'ChatGPT Score /5', 'Azure Score /5', 'Best Engine', 'Claude Notes', 'DeepL Latency (ms)', 'Google Latency (ms)', 'ChatGPT Latency (ms)', 'Azure Latency (ms)'];
             const csvRows = bulkResults.map(r => [
-                r.row, r.source_text, r.deepl_translation, r.google_translation, r.chatgpt_translation,
-                r.deepl_score, r.google_score, r.chatgpt_score, r.best_engine, r.notes,
-                r.deepl_latency_ms, r.google_latency_ms, r.chatgpt_latency_ms
+                r.row, r.source_text, r.deepl_translation, r.google_translation, r.chatgpt_translation, r.azure_translation,
+                r.deepl_score, r.google_score, r.chatgpt_score, r.azure_score, r.best_engine, r.notes,
+                r.deepl_latency_ms, r.google_latency_ms, r.chatgpt_latency_ms, r.azure_latency_ms
             ].map(escapeCSV).join(','));
             const csv = [headers.join(','), ...csvRows].join('\n');
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
