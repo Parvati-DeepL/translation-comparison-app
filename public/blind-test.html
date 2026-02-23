@@ -761,6 +761,18 @@ function escapeHtml(text) {
 
 // Generate sample text functionality
 document.addEventListener('DOMContentLoaded', () => {
+  // Restore saved target language selection
+  const savedTargetLang = localStorage.getItem('targetLang');
+  if (savedTargetLang) {
+    const targetLangSelect = document.getElementById('targetLang');
+    if (targetLangSelect) targetLangSelect.value = savedTargetLang;
+  }
+
+  // Save target language when changed
+  document.getElementById('targetLang')?.addEventListener('change', (e) => {
+    localStorage.setItem('targetLang', e.target.value);
+  });
+
   const generateBtn = document.getElementById('generate-sample-btn');
   if (generateBtn) {
     generateBtn.addEventListener('click', async () => {
