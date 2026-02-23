@@ -433,6 +433,27 @@
             // Load saved API keys on page load
             loadApiKeys();
 
+            // Restore saved target language selection
+            const savedTargetLang = localStorage.getItem('targetLang');
+            if (savedTargetLang) {
+                const targetLangSelect = document.getElementById('targetLang');
+                const bulkTargetLangSelect = document.getElementById('bulkTargetLang');
+                if (targetLangSelect) targetLangSelect.value = savedTargetLang;
+                if (bulkTargetLangSelect) bulkTargetLangSelect.value = savedTargetLang;
+            }
+
+            // Save target language when changed
+            document.getElementById('targetLang')?.addEventListener('change', (e) => {
+                localStorage.setItem('targetLang', e.target.value);
+                const bulkSelect = document.getElementById('bulkTargetLang');
+                if (bulkSelect) bulkSelect.value = e.target.value;
+            });
+            document.getElementById('bulkTargetLang')?.addEventListener('change', (e) => {
+                localStorage.setItem('targetLang', e.target.value);
+                const singleSelect = document.getElementById('targetLang');
+                if (singleSelect) singleSelect.value = e.target.value;
+            });
+
             const generateBtn = document.getElementById('generate-sample-btn');
             if (generateBtn) {
                 generateBtn.addEventListener('click', async () => {
