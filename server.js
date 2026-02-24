@@ -351,7 +351,7 @@ Azure: "${translations.azure}" (${latencies?.azure}ms)`
 // Bulk eval per-row scoring endpoint
 app.post('/api/score', async (req, res) => {
     try {
-        const { source_text, deepl, google, chatgpt, target_lang } = req.body;
+        const { source_text, deepl, google, chatgpt, azure, target_lang } = req.body;
         const anthropicKey = req.headers['x-anthropic-api-key'];
 
         if (!anthropicKey) {
@@ -362,18 +362,19 @@ app.post('/api/score', async (req, res) => {
 
         const response = await userAnthropic.messages.create({
             model: 'claude-sonnet-4-5-20250929',
-            max_tokens: 300,
+            max_tokens: 400,
             messages: [{
                 role: 'user',
-                content: `Score these three translations from 1-5 for overall quality. Return ONLY valid JSON with no other text.
+                content: `Score these four translations from 1-5 for overall quality. Return ONLY valid JSON with no other text.
 
 Source: "${source_text}"
 Target language: ${target_lang}
 DeepL: "${deepl}"
 Google: "${google}"
 ChatGPT: "${chatgpt}"
+Azure: "${azure}"
 
-{"deepl_score": X, "google_score": X, "chatgpt_score": X, "best": "DeepL or Google or ChatGPT", "notes": "one sentence comparison"}`
+{"deepl_score": X, "google_score": X, "chatgpt_score": X, "azure_score": X, "best": "DeepL or Google or ChatGPT or Azure", "notes": "one sentence comparison"}`
             }]
         });
 
