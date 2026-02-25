@@ -305,28 +305,20 @@
 
 <div class="container">
   <header>
-    <h1>🎭 Blind Translation Testing <span class="blind-badge">Bias-Free</span></h1>
+    <h1>Blind Translation Testing <span class="blind-badge">Bias-Free</span></h1>
     <p>Compare DeepL, Google Translate, ChatGPT, and Azure Translator without knowing which is which</p>
-    <p style="margin-top: 10px;">
-      <a href="home.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-        🏠 Home
-      </a>
-      <a href="index.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-        ⚡ AI Eval
-      </a>
-      <a href="batch-translation.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-        📊 API Benchmark Testing
-      </a>
-      <a href="evaluation-criteria.html" style="color: #667eea; text-decoration: underline;">
-        📚 Evaluation Criteria
-      </a>
+    <p class="nav-links">
+      <a href="home.html">Home</a>
+      <a href="index.html">AI Eval</a>
+      <a href="batch-translation.html">API Benchmark Testing</a>
+      <a href="evaluation-criteria.html">Evaluation Criteria</a>
     </p>
   </header>
 
   <!-- SETUP PANEL -->
   <div class="panel active" id="panel-setup">
     <div class="info-banner">
-      <strong>👤 How Human Review Works</strong>
+      <strong>How Human Review Works</strong>
       1. Enter text to translate and select languages<br>
       2. System automatically calls DeepL, Google Translate, ChatGPT, and Azure Translator APIs<br>
       3. Translations are randomized and shown as "Translation A / B / C / D" (identities hidden)<br>
@@ -350,8 +342,8 @@
           <option value="travel">Travel & Tourism</option>
           <option value="finance">Finance & Investment</option>
         </select>
-        <button id="generate-sample-btn" style="padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap;">
-          🎲 Generate Sample
+        <button id="generate-sample-btn" style="padding: 8px 16px; background: var(--dui-color-blue-500); color: white; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap;">
+          Generate Sample
         </button>
       </div>
 
@@ -511,7 +503,7 @@ async function generateTranslations() {
   generateBtn.disabled = true;
   generateBtn.textContent = 'Translating...';
 
-  document.getElementById('eval-content').innerHTML = '<div class="loading">🔄 Generating translations from DeepL, Google Translate, ChatGPT, and Azure Translator...</div>';
+  document.getElementById('eval-content').innerHTML = '<div class="loading">Generating translations from DeepL, Google Translate, ChatGPT, and Azure Translator...</div>';
   switchPanel('evaluate');
 
   const apiKeys = getApiKeys();
@@ -680,7 +672,7 @@ function renderResults() {
     if (avg > maxAvg) { maxAvg = avg; winner = name; }
   });
 
-  let html = '<h2 style="color: var(--dui-color-gray-900); margin-bottom: 20px; font-size: 28px;">🏆 Results — Identities Revealed</h2>';
+  let html = '<h2 style="color: var(--dui-color-gray-900); margin-bottom: 20px; font-size: 28px;">Results — Identities Revealed</h2>';
   html += '<div class="results-grid">';
 
   const sortedEngines = [...ENGINES].sort((a, b) => (engineAvgs[b] || 0) - (engineAvgs[a] || 0));
@@ -780,7 +772,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const button = document.getElementById('generate-sample-btn');
 
       button.disabled = true;
-      button.textContent = '⏳ Generating...';
+      button.textContent = 'Generating...';
 
       try {
         const response = await fetch(`${API_BASE}/sample-text/${textType}`);
@@ -795,7 +787,7 @@ document.addEventListener('DOMContentLoaded', () => {
         alert(`Error generating sample: ${error.message}`);
       } finally {
         button.disabled = false;
-        button.textContent = '🎲 Generate Sample';
+        button.textContent = 'Generate Sample';
       }
     });
   }

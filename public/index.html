@@ -10,62 +10,54 @@
 <body>
     <div class="container">
         <header>
-            <h1>🌐 Translation Quality Dashboard</h1>
+            <h1>Translation Quality Dashboard</h1>
             <p>Compare DeepL, Google Translate, ChatGPT, and Azure Translator with AI-powered quality analysis</p>
-            <p style="margin-top: 10px;">
-                <a href="home.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-                    🏠 Home
-                </a>
-                <a href="blind-test.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-                    🎭 Blind Test Tool
-                </a>
-                <a href="batch-translation.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-                    📊 API Benchmark Testing
-                </a>
-                <a href="evaluation-criteria.html" style="color: #667eea; text-decoration: underline;">
-                    📚 Evaluation Criteria
-                </a>
+            <p class="nav-links">
+                <a href="home.html">Home</a>
+                <a href="blind-test.html">Blind Test Tool</a>
+                <a href="batch-translation.html">API Benchmark Testing</a>
+                <a href="evaluation-criteria.html">Evaluation Criteria</a>
             </p>
         </header>
 
         <!-- API Key Configuration Section -->
-        <details id="api-key-section" style="background: #fff9e6; border: 2px solid #f0ad4e; border-radius: 12px; margin-bottom: 30px;">
+        <details id="api-key-section" style="background: var(--dui-color-gray-0); border: 2px solid var(--dui-color-gray-200); border-radius: 12px; margin-bottom: 30px;">
             <summary style="padding: 15px 20px; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none;">
-                <h3 style="margin: 0; color: #856404;">🔑 API Key Configuration</h3>
-                <span id="api-key-chevron" style="color: #856404; font-size: 18px; transition: transform 0.2s;">▶</span>
+                <h3 style="margin: 0; color: var(--dui-color-gray-700);">API Key Configuration</h3>
+                <span id="api-key-chevron" style="color: var(--dui-color-gray-500); font-size: 18px; transition: transform 0.2s;">▶</span>
             </summary>
             <div style="padding: 0 20px 20px 20px;">
-            <p style="margin-bottom: 15px; font-size: 14px; color: #856404;">
+            <p style="margin-bottom: 15px; font-size: 14px; color: var(--dui-color-gray-600);">
                 <strong>Required:</strong> Enter your API keys to use translation services.
                 Keys are stored securely in your browser's localStorage and never sent to our servers except when making API calls.
             </p>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin-bottom: 15px;">
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #856404;">DeepL API Key:</label>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: var(--dui-color-gray-700);">DeepL API Key:</label>
                     <input type="password" id="deepl-api-key" placeholder="Enter DeepL API key"
-                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                           style="width: 100%; padding: 8px; border: 1px solid var(--dui-color-gray-200); border-radius: 4px;">
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #856404;">Google Translate API Key:</label>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: var(--dui-color-gray-700);">Google Translate API Key:</label>
                     <input type="password" id="google-api-key" placeholder="Enter Google API key"
-                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                           style="width: 100%; padding: 8px; border: 1px solid var(--dui-color-gray-200); border-radius: 4px;">
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #856404;">OpenAI API Key (ChatGPT):</label>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: var(--dui-color-gray-700);">OpenAI API Key (ChatGPT):</label>
                     <input type="password" id="openai-api-key" placeholder="Enter OpenAI API key"
-                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                           style="width: 100%; padding: 8px; border: 1px solid var(--dui-color-gray-200); border-radius: 4px;">
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #856404;">Azure Translator API Key:</label>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: var(--dui-color-gray-700);">Azure Translator API Key:</label>
                     <input type="password" id="azure-api-key" placeholder="Enter Azure API key"
-                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                           style="width: 100%; padding: 8px; border: 1px solid var(--dui-color-gray-200); border-radius: 4px;">
                 </div>
             </div>
 
             <div style="background: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
                 <p style="margin: 0 0 10px 0; font-size: 14px; color: #004085;">
-                    <strong>📊 Test the providers above first, then add your Anthropic key for Claude analysis:</strong>
+                    <strong>Test the providers above first, then add your Anthropic key for Claude analysis:</strong>
                 </p>
                 <div>
                     <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #004085;">Anthropic API Key (Claude - Optional):</label>
@@ -77,13 +69,13 @@
 
             <div style="display: flex; gap: 10px;">
                 <button onclick="saveApiKeys()" style="padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">
-                    💾 Save Keys
+                    Save Keys
                 </button>
                 <button onclick="clearApiKeys()" style="padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">
-                    🗑️ Clear Keys
+                    Clear Keys
                 </button>
                 <button onclick="toggleKeyVisibility()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">
-                    👁️ Show/Hide Keys
+                    Show/Hide Keys
                 </button>
             </div>
             <div id="key-status" style="margin-top: 10px; font-weight: 600;"></div>
@@ -107,12 +99,12 @@
         </script>
 
         <!-- Mode Switcher -->
-        <div style="display: flex; margin-bottom: 24px; border-radius: 8px; overflow: hidden; border: 2px solid #667eea;">
-            <button id="tab-single" onclick="switchMode('single')" style="flex:1; padding: 12px 20px; background: #667eea; color: white; border: none; cursor: pointer; font-weight: 600; font-size: 15px;">
-                ⚡ Single Text Eval
+        <div style="display: flex; margin-bottom: 24px; border-radius: 8px; overflow: hidden; border: 2px solid var(--dui-color-blue-500);">
+            <button id="tab-single" onclick="switchMode('single')" style="flex:1; padding: 12px 20px; background: var(--dui-color-blue-500); color: white; border: none; cursor: pointer; font-weight: 600; font-size: 15px;">
+                Single Text Eval
             </button>
-            <button id="tab-bulk" onclick="switchMode('bulk')" style="flex:1; padding: 12px 20px; background: white; color: #667eea; border: none; border-left: 2px solid #667eea; cursor: pointer; font-weight: 600; font-size: 15px;">
-                📋 Bulk Upload — up to 20 rows
+            <button id="tab-bulk" onclick="switchMode('bulk')" style="flex:1; padding: 12px 20px; background: white; color: var(--dui-color-blue-500); border: none; border-left: 2px solid var(--dui-color-blue-500); cursor: pointer; font-weight: 600; font-size: 15px;">
+                Bulk Upload — up to 20 rows
             </button>
         </div>
 
@@ -135,8 +127,8 @@
                         <option value="travel">Travel & Tourism</option>
                         <option value="finance">Finance & Investment</option>
                     </select>
-                    <button id="generate-sample-btn" style="padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap;">
-                        🎲 Generate Sample
+                    <button id="generate-sample-btn" style="padding: 8px 16px; background: var(--dui-color-blue-500); color: white; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap;">
+                        Generate Sample
                     </button>
                 </div>
 
@@ -242,7 +234,8 @@
 
                 <div class="output-box google-box">
                     <h2>
-                        🌍 Google Translate Output
+                        <span class="provider-icon icon-google">G</span>
+                        Google Translate Output
                     </h2>
                     <div id="googleOutput" class="output-content">
                         Translation will appear here...
@@ -252,7 +245,8 @@
 
                 <div class="output-box chatgpt-box">
                     <h2>
-                        🤖 ChatGPT Output
+                        <span class="provider-icon icon-chatgpt">C</span>
+                        ChatGPT Output
                     </h2>
                     <div id="chatgptOutput" class="output-content">
                         Translation will appear here...
@@ -262,7 +256,8 @@
 
                 <div class="output-box azure-box">
                     <h2>
-                        ☁️ Azure Translator Output
+                        <span class="provider-icon icon-azure">A</span>
+                        Azure Translator Output
                     </h2>
                     <div id="azureOutput" class="output-content">
                         Translation will appear here...
@@ -280,14 +275,14 @@
         <!-- Bulk Upload Mode -->
         <div id="mode-bulk" style="display:none;">
             <div style="background:#e7f3ff; border:1px solid #b3d9ff; border-radius:12px; padding:20px; margin-bottom:24px;">
-                <h3 style="margin:0 0 10px 0; color:#004085;">📋 Bulk Upload — AI Evaluation</h3>
+                <h3 style="margin:0 0 10px 0; color:#004085;">Bulk Upload — AI Evaluation</h3>
                 <p style="margin:0 0 8px 0; color:#004085;">Upload a CSV with up to 20 rows of source text. The tool will get translations from DeepL, Google, ChatGPT, and Azure for each row, then use Claude to score all four for quality. Results are exported as a <strong>CSV download only</strong> — no on-page analysis.</p>
                 <p style="margin:0; color:#004085; font-size:13px;"><strong>CSV format:</strong> One column of text, one row per string to translate (max 20 rows).</p>
             </div>
 
             <div style="background:white; border:1px solid #ddd; border-radius:12px; padding:24px; margin-bottom:20px;">
                 <h3 style="margin:0 0 16px 0;">Upload CSV File</h3>
-                <input type="file" id="csvFile" accept=".csv,.txt" style="display:block; width:100%; box-sizing:border-box; padding:10px; border:2px dashed #667eea; border-radius:8px; cursor:pointer; margin-bottom:12px;">
+                <input type="file" id="csvFile" accept=".csv,.txt" style="display:block; width:100%; box-sizing:border-box; padding:10px; border:2px dashed var(--dui-color-blue-500); border-radius:8px; cursor:pointer; margin-bottom:12px;">
                 <div id="csv-preview"></div>
             </div>
 
@@ -332,24 +327,24 @@
                 </div>
             </div>
 
-            <button id="runBulkBtn" onclick="runBulkEval()" style="width:100%; padding:14px; background:#667eea; color:white; border:none; border-radius:8px; cursor:pointer; font-size:16px; font-weight:600; margin-bottom:20px;">
+            <button id="runBulkBtn" onclick="runBulkEval()" style="width:100%; padding:14px; background:var(--dui-color-blue-500); color:white; border:none; border-radius:8px; cursor:pointer; font-size:16px; font-weight:600; margin-bottom:20px;">
                 ▶ Run Bulk Eval
             </button>
 
             <div id="bulk-progress" style="display:none; margin-bottom:20px; padding:20px; background:#f0f4ff; border:1px solid #c5cff5; border-radius:12px;">
                 <div id="bulk-progress-text" style="font-weight:600; margin-bottom:10px; color:#333;">Starting...</div>
                 <div style="background:#ddd; border-radius:4px; height:10px; overflow:hidden;">
-                    <div id="bulk-progress-bar" style="background:#667eea; height:10px; border-radius:4px; width:0%; transition:width 0.4s;"></div>
+                    <div id="bulk-progress-bar" style="background:var(--dui-color-blue-500); height:10px; border-radius:4px; width:0%; transition:width 0.4s;"></div>
                 </div>
                 <div id="bulk-progress-sub" style="margin-top:8px; font-size:13px; color:#666; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
             </div>
 
             <div id="bulk-results" style="display:none; margin-bottom:20px; padding:30px; background:#f0fff4; border:2px solid #28a745; border-radius:12px; text-align:center;">
-                <div style="font-size:40px; margin-bottom:12px;">✅</div>
+                <div style="font-size:20px; margin-bottom:12px; color: var(--dui-color-green-400); font-weight: 700;">Done</div>
                 <h3 style="margin:0 0 8px 0; color:#155724;">Bulk Evaluation Complete</h3>
                 <p style="color:#155724; margin:0 0 20px 0;">Claude AI has scored all translations. Download your results as a CSV.</p>
                 <button onclick="downloadBulkCSV()" style="padding:14px 32px; background:#28a745; color:white; border:none; border-radius:8px; cursor:pointer; font-size:16px; font-weight:700;">
-                    ⬇️ Download Results CSV
+                    Download Results CSV
                 </button>
             </div>
         </div><!-- end mode-bulk -->
@@ -370,12 +365,12 @@
             };
 
             if (!keys.deepl || !keys.google || !keys.openai || !keys.azure) {
-                alert('⚠️ Please enter DeepL, Google Translate, OpenAI, and Azure API keys (required for translations)');
+                alert('Please enter DeepL, Google Translate, OpenAI, and Azure API keys (required for translations).');
                 return;
             }
 
             localStorage.setItem('apiKeys', JSON.stringify(keys));
-            document.getElementById('key-status').innerHTML = '<span style="color: #28a745;">✅ API keys saved successfully!</span>';
+            document.getElementById('key-status').innerHTML = '<span style="color: #28a745;">API keys saved successfully.</span>';
             setTimeout(() => {
                 document.getElementById('key-status').innerHTML = '';
             }, 3000);
@@ -403,7 +398,7 @@
                 document.getElementById('openai-api-key').value = '';
                 document.getElementById('anthropic-api-key').value = '';
                 document.getElementById('azure-api-key').value = '';
-                document.getElementById('key-status').innerHTML = '<span style="color: #dc3545;">🗑️ API keys cleared</span>';
+                document.getElementById('key-status').innerHTML = '<span style="color: #dc3545;">API keys cleared.</span>';
                 setTimeout(() => {
                     document.getElementById('key-status').innerHTML = '';
                 }, 3000);
@@ -461,7 +456,7 @@
                     const button = document.getElementById('generate-sample-btn');
 
                     button.disabled = true;
-                    button.textContent = '⏳ Generating...';
+                    button.textContent = 'Generating...';
 
                     try {
                         // For single translation, use small sample (not large)
@@ -477,7 +472,7 @@
                         alert(`Error generating sample: ${error.message}`);
                     } finally {
                         button.disabled = false;
-                        button.textContent = '🎲 Generate Sample';
+                        button.textContent = 'Generate Sample';
                     }
                 });
             }
@@ -496,7 +491,7 @@
             // Check for API keys
             const apiKeys = getApiKeys();
             if (!apiKeys.deepl || !apiKeys.google || !apiKeys.openai || !apiKeys.azure) {
-                alert('⚠️ Please enter your API keys first! DeepL, Google Translate, OpenAI, and Azure keys are required.');
+                alert('Please enter your API keys first. DeepL, Google Translate, OpenAI, and Azure keys are required.');
                 return;
             }
 
@@ -674,10 +669,11 @@
             const isSingle = mode === 'single';
             document.getElementById('mode-single').style.display = isSingle ? '' : 'none';
             document.getElementById('mode-bulk').style.display = isSingle ? 'none' : '';
-            document.getElementById('tab-single').style.background = isSingle ? '#667eea' : 'white';
-            document.getElementById('tab-single').style.color = isSingle ? 'white' : '#667eea';
-            document.getElementById('tab-bulk').style.background = isSingle ? 'white' : '#667eea';
-            document.getElementById('tab-bulk').style.color = isSingle ? '#667eea' : 'white';
+            const blue = getComputedStyle(document.documentElement).getPropertyValue('--dui-color-blue-500').trim();
+            document.getElementById('tab-single').style.background = isSingle ? blue : 'white';
+            document.getElementById('tab-single').style.color = isSingle ? 'white' : blue;
+            document.getElementById('tab-bulk').style.background = isSingle ? 'white' : blue;
+            document.getElementById('tab-bulk').style.color = isSingle ? blue : 'white';
         }
 
         // ── CSV parsing ───────────────────────────────────────────────────
@@ -731,7 +727,7 @@
 
             const apiKeys = getApiKeys();
             if (!apiKeys.deepl || !apiKeys.google || !apiKeys.openai || !apiKeys.azure) {
-                alert('⚠️ DeepL, Google, OpenAI, and Azure API keys are required');
+                alert('DeepL, Google, OpenAI, and Azure API keys are required.');
                 return;
             }
 
@@ -742,7 +738,7 @@
             const targetLang = document.getElementById('bulkTargetLang').value;
 
             document.getElementById('runBulkBtn').disabled = true;
-            document.getElementById('runBulkBtn').textContent = '⏳ Running…';
+            document.getElementById('runBulkBtn').textContent = 'Running…';
             document.getElementById('bulk-progress').style.display = 'block';
             document.getElementById('bulk-results').style.display = 'none';
             bulkResults = [];
@@ -821,7 +817,7 @@
             }
 
             document.getElementById('bulk-progress-bar').style.width = '100%';
-            document.getElementById('bulk-progress-text').textContent = `✅ Done — ${bulkResults.length} row${bulkResults.length !== 1 ? 's' : ''} processed`;
+            document.getElementById('bulk-progress-text').textContent = `Done — ${bulkResults.length} row${bulkResults.length !== 1 ? 's' : ''} processed`;
             document.getElementById('bulk-progress-sub').textContent = '';
             document.getElementById('bulk-results').style.display = 'block';
             document.getElementById('runBulkBtn').disabled = false;

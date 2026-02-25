@@ -53,9 +53,22 @@
   }
 
   .menu-card-icon {
-    font-size: 36px;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
     margin-bottom: 12px;
   }
+
+  .menu-card-icon.icon-ai { background: var(--dui-color-blue-500); }
+  .menu-card-icon.icon-blind { background: var(--dui-color-purple-500); }
+  .menu-card-icon.icon-guide { background: var(--dui-color-green-400); }
+  .menu-card-icon.icon-bench { background: var(--dui-color-brand); }
 
   .menu-card-title {
     font-size: 20px;
@@ -88,13 +101,13 @@
 
 <div class="container">
   <header>
-    <h1>🌐 Translation Quality Dashboard</h1>
+    <h1>Translation Quality Dashboard</h1>
     <p>Compare DeepL, Google Translate, and ChatGPT with AI-powered analysis</p>
   </header>
 
   <div class="menu-grid">
     <a href="index.html" class="menu-card">
-      <div class="menu-card-icon">⚡</div>
+      <div class="menu-card-icon icon-ai">AI</div>
       <div class="menu-card-title">AI Eval</div>
       <div class="menu-card-desc">
         Get instant translations from DeepL, Google, and ChatGPT. Claude AI automatically evaluates and scores each translation for quality.
@@ -103,7 +116,7 @@
     </a>
 
     <a href="blind-test.html" class="menu-card">
-      <div class="menu-card-icon">🎭</div>
+      <div class="menu-card-icon icon-blind">BT</div>
       <div class="menu-card-title">Blind Test Tool</div>
       <div class="menu-card-desc">
         Human-reviewed evaluation. Translations are anonymised and randomised so you can score each one fairly — no AI, just your own judgement across 5 quality dimensions.
@@ -112,7 +125,7 @@
     </a>
 
     <a href="evaluation-criteria.html" class="menu-card">
-      <div class="menu-card-icon">📚</div>
+      <div class="menu-card-icon icon-guide">EM</div>
       <div class="menu-card-title">Evaluation Methodology</div>
       <div class="menu-card-desc">
         Learn about the GEMBA-Stars framework and quality assessment criteria used to evaluate translation quality.
@@ -121,7 +134,7 @@
     </a>
 
     <a href="batch-translation.html" class="menu-card">
-      <div class="menu-card-icon">📊</div>
+      <div class="menu-card-icon icon-bench">AB</div>
       <div class="menu-card-title">API Benchmark Testing</div>
       <div class="menu-card-desc">
         Benchmark translations at scale. Automatic text segmentation, concurrent processing, and statistical analysis with P50/P95/P99 latency metrics.
