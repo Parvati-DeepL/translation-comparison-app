@@ -27,6 +27,26 @@ header {
     position: relative;
 }
 
+.nav-links {
+    margin-top: 12px;
+}
+
+.nav-links a {
+    color: var(--dui-color-blue-500);
+    text-decoration: none;
+    margin: 0 12px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-links a:hover {
+    color: var(--dui-color-blue-700);
+    border-bottom-color: var(--dui-color-blue-500);
+}
+
 header h1 {
     color: var(--dui-color-gray-900);
     font-size: 36px;
@@ -144,6 +164,23 @@ header p {
 .azure-box {
     border-color: #0078d4;
 }
+
+.provider-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+}
+
+.provider-icon.icon-google { background: var(--dui-color-blue-400); }
+.provider-icon.icon-chatgpt { background: var(--dui-color-green-400); }
+.provider-icon.icon-azure { background: #0078d4; }
 
 .output-box h2 {
     color: var(--dui-color-gray-900);

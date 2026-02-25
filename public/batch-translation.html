@@ -236,28 +236,20 @@
 
 <div class="container">
   <header>
-    <h1>📊 API Benchmark Testing</h1>
+    <h1>API Benchmark Testing</h1>
     <p>Benchmark translations at scale with statistical analysis</p>
     <div style="background: #e6f7ff; border-left: 4px solid #0070c9; padding: 16px; margin: 20px 0; border-radius: 8px;">
-      <strong style="color: #0070c9;">📈 What gets tested:</strong>
+      <strong style="color: #0070c9;">What gets tested:</strong>
       <ul style="margin: 8px 0 0 20px; color: #333;">
         <li><strong>Latency Metrics:</strong> P50/P95/P99 percentiles, throughput, success rates</li>
         <li><strong>Formatting Integrity:</strong> Placeholder preservation, HTML/XML tag accuracy, whitespace & JSON validity</li>
       </ul>
     </div>
-    <p style="margin-top: 10px;">
-      <a href="home.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-        🏠 Home
-      </a>
-      <a href="index.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-        ⚡ AI Eval
-      </a>
-      <a href="blind-test.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-        🎭 Blind Test Tool
-      </a>
-      <a href="evaluation-criteria.html" style="color: #667eea; text-decoration: underline;">
-        📚 Evaluation Criteria
-      </a>
+    <p class="nav-links">
+      <a href="home.html">Home</a>
+      <a href="index.html">AI Eval</a>
+      <a href="blind-test.html">Blind Test Tool</a>
+      <a href="evaluation-criteria.html">Evaluation Criteria</a>
     </p>
   </header>
 
@@ -282,7 +274,7 @@
           <option value="finance">Finance & Investment</option>
         </select>
         <button id="generate-sample-btn" class="btn-secondary" style="white-space: nowrap; margin: 0; flex: 1; padding: 12px 20px;">
-          🎲 Generate Sample
+          Generate Sample
         </button>
       </div>
     </div>
@@ -478,8 +470,8 @@
     </table>
 
     <div class="actions">
-      <button id="export-csv-btn" class="btn-secondary">📥 Export CSV</button>
-      <button id="new-batch-btn" class="btn-primary">🔄 Start New Batch</button>
+      <button id="export-csv-btn" class="btn-secondary">Export CSV</button>
+      <button id="new-batch-btn" class="btn-primary">Start New Batch</button>
     </div>
   </div>
 </div>
@@ -508,7 +500,7 @@
 
     // Disable button and show loading state
     button.disabled = true;
-    button.textContent = '⏳ Generating...';
+    button.textContent = 'Generating...';
 
     try {
       const url = `/api/sample-text/${textType}?large=true&tagHandling=${tagHandling}`;
@@ -520,7 +512,7 @@
         const formatNote = data.tagHandling && data.tagHandling !== 'none'
           ? ` with ${data.tagHandling.toUpperCase()} tags and placeholders`
           : '';
-        alert(`✅ Generated ${data.estimatedSegments || '50+'} sentences of ${textType} text${formatNote} for batch testing`);
+        alert(`Generated ${data.estimatedSegments || '50+'} sentences of ${textType} text${formatNote} for batch testing`);
       } else {
         alert(`Error: ${data.error}`);
       }
@@ -529,7 +521,7 @@
     } finally {
       // Re-enable button
       button.disabled = false;
-      button.textContent = '🎲 Generate Sample';
+      button.textContent = 'Generate Sample';
     }
   });
 

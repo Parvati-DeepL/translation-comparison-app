@@ -194,27 +194,19 @@
 <body>
     <div class="container">
         <header>
-            <h1>📋 Translation Quality Dashboard</h1>
-            <button onclick="window.location.href='index.html'" class="back-btn">← Back to Translator</button>
+            <h1>Translation Quality Dashboard</h1>
+            <button onclick="window.location.href='index.html'" class="back-btn">Back to Translator</button>
             <p>Professional Translation Quality Assessment Framework (v1.0)</p>
-            <p style="margin-top: 10px;">
-                <a href="home.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-                    🏠 Home
-                </a>
-                <a href="index.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-                    ⚡ AI Eval
-                </a>
-                <a href="blind-test.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-                    🎭 Blind Test Tool
-                </a>
-                <a href="batch-translation.html" style="color: #667eea; text-decoration: underline;">
-                    📊 API Benchmark Testing
-                </a>
+            <p class="nav-links">
+                <a href="home.html">Home</a>
+                <a href="index.html">AI Eval</a>
+                <a href="blind-test.html">Blind Test Tool</a>
+                <a href="batch-translation.html">API Benchmark Testing</a>
             </p>
         </header>
 
         <div class="criteria-section">
-            <h2>🎯 Five Quality Dimensions</h2>
+            <h2>Five Quality Dimensions</h2>
             <p style="margin-bottom: 20px;">Each translation is evaluated independently on five dimensions using a 1-5 scale. This framework is based on the DeepL Translation Quality Assessment Guide (February 2026).</p>
 
             <!-- Dimension 1: Accuracy -->
@@ -468,7 +460,7 @@
 
         <!-- Universal Scoring Scale -->
         <div class="universal-scale">
-            <h2>📊 Universal Scoring Scale (1-5)</h2>
+            <h2>Universal Scoring Scale (1-5)</h2>
             <table class="scoring-table">
                 <thead>
                     <tr>
@@ -515,7 +507,7 @@
 
         <!-- Latency Metrics -->
         <div class="latency-section">
-            <h2>⚡ Latency Metrics</h2>
+            <h2>Latency Metrics</h2>
             <p style="margin-bottom: 20px;">Response time is a critical factor for production translation systems. Our tool measures end-to-end latency for each translation service using precise timing instrumentation.</p>
 
             <h3>Measurement Methodology:</h3>
@@ -577,9 +569,9 @@ return { translation: data.translations[0].text, latency };
                 <p style="margin-bottom: 10px;"><strong>Our Implementation: Parallel Execution</strong></p>
                 <p style="margin-bottom: 10px;">All three translation services are called simultaneously using <code>Promise.all()</code>:</p>
                 <ul style="margin-left: 25px; line-height: 1.8;">
-                    <li>✅ <strong>Advantage:</strong> Total wait time = slowest service (not sum of all)</li>
-                    <li>✅ <strong>Real-world scenario:</strong> Mimics production systems that call APIs concurrently</li>
-                    <li>✅ <strong>User experience:</strong> Faster results for comparison</li>
+                    <li><strong>Advantage:</strong> Total wait time = slowest service (not sum of all)</li>
+                    <li><strong>Real-world scenario:</strong> Mimics production systems that call APIs concurrently</li>
+                    <li><strong>User experience:</strong> Faster results for comparison</li>
                 </ul>
                 <p style="margin-top: 10px;"><em>Example: If DeepL takes 800ms, Google takes 300ms, and ChatGPT takes 1400ms, the total wait is only 1400ms (not 2500ms).</em></p>
             </div>
@@ -729,10 +721,10 @@ return { translation: data.translations[0].text, latency };
 
         <!-- Best Practices -->
         <div class="criteria-section">
-            <h2>✅ Critical Best Practices</h2>
+            <h2>Critical Best Practices</h2>
             <div class="best-practices">
                 <div class="do-list">
-                    <h4>✅ Do:</h4>
+                    <h4>Do:</h4>
                     <ul>
                         <li>Use your own content</li>
                         <li>Keep evaluation blind (hide engine names)</li>
@@ -747,7 +739,7 @@ return { translation: data.translations[0].text, latency };
                 </div>
 
                 <div class="dont-list">
-                    <h4>❌ Don't:</h4>
+                    <h4>Don't:</h4>
                     <ul>
                         <li>Use fewer than 10 segments</li>
                         <li>Let evaluators see engine names</li>
@@ -764,7 +756,7 @@ return { translation: data.translations[0].text, latency };
 
         <!-- Statistical Significance -->
         <div class="criteria-section">
-            <h2>📈 Statistical Significance Thresholds</h2>
+            <h2>Statistical Significance Thresholds</h2>
             <ul style="margin: 15px 0 0 25px; line-height: 2;">
                 <li><strong>Difference ≥ 0.5 points with 15+ segments:</strong> Likely significant for enterprise decision-making</li>
                 <li><strong>Difference ≥ 0.3 points with 30+ segments:</strong> Statistically significant at standard confidence</li>
@@ -780,7 +772,7 @@ return { translation: data.translations[0].text, latency };
 
         <div style="text-align: center; margin-top: 30px;">
             <button onclick="window.location.href='index.html'" style="max-width: 400px;">
-                🌐 Start Comparing Translations
+                Start Comparing Translations
             </button>
         </div>
     </div>

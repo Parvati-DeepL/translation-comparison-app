@@ -10,24 +10,14 @@
 <body>
     <div class="container">
         <header>
-            <h1>📊 Translation Quality Dashboard</h1>
-            <button onclick="window.location.href='index.html'" class="back-btn">← New Translation</button>
-            <p style="margin-top: 10px;">
-                <a href="home.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-                    🏠 Home
-                </a>
-                <a href="index.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-                    ⚡ AI Eval
-                </a>
-                <a href="blind-test.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-                    🎭 Blind Test Tool
-                </a>
-                <a href="batch-translation.html" style="color: #667eea; text-decoration: underline; margin-right: 16px;">
-                    📊 API Benchmark Testing
-                </a>
-                <a href="evaluation-criteria.html" style="color: #667eea; text-decoration: underline;">
-                    📚 Evaluation Criteria
-                </a>
+            <h1>Translation Quality Dashboard</h1>
+            <button onclick="window.location.href='index.html'" class="back-btn">New Translation</button>
+            <p class="nav-links">
+                <a href="home.html">Home</a>
+                <a href="index.html">AI Eval</a>
+                <a href="blind-test.html">Blind Test Tool</a>
+                <a href="batch-translation.html">API Benchmark Testing</a>
+                <a href="evaluation-criteria.html">Evaluation Criteria</a>
             </p>
         </header>
 
@@ -56,8 +46,8 @@
                     <tbody id="metricsBody">
                         <tr id="analysisPrompt">
                             <td colspan="5" style="text-align: center; padding: 40px;">
-                                <button onclick="startAnalysis()" id="analyzeBtn" style="padding: 12px 32px; font-size: 16px; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);">
-                                    🤖 Analyze Quality with Claude
+                                <button onclick="startAnalysis()" id="analyzeBtn" style="padding: 12px 32px; font-size: 16px; background: var(--dui-color-blue-500); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 12px rgba(0, 112, 201, 0.3);">
+                                    Analyze Quality with Claude
                                 </button>
                                 <p style="margin-top: 12px; color: var(--dui-color-gray-500); font-size: 14px;">Optional: Get detailed AI-powered quality assessment using GEMBA-Stars framework</p>
                                 <p style="margin-top: 4px; color: var(--dui-color-gray-400); font-size: 12px;">Takes ~5 seconds</p>
@@ -68,7 +58,7 @@
 
                 <div id="analysisDetails" class="analysis-content" style="display: none; margin-top: 30px;">
                     <h3 style="cursor: pointer; user-select: none; margin-bottom: 20px;" onclick="toggleAnalysisDetails()">
-                        📋 Detailed Quality Analysis <span id="toggleIcon">▼</span>
+                        Detailed Quality Analysis <span id="toggleIcon">▶</span>
                     </h3>
                     <div id="detailedAnalysisContent" style="display: none;">
                         <table id="detailedAnalysisTable" style="margin-bottom: 20px;">
@@ -91,7 +81,7 @@
 
             <div class="export-section">
                 <h2>Export Results</h2>
-                <button onclick="exportToCSV()" class="export-btn">📥 Download CSV Report</button>
+                <button onclick="exportToCSV()" class="export-btn">Download CSV Report</button>
             </div>
         </div>
     </div>
@@ -126,10 +116,10 @@
             // Replace button with progress bar
             const promptRow = document.getElementById('analysisPrompt');
             promptRow.innerHTML = `
-                <td colspan="4" style="text-align: center; padding: 40px;">
-                    <p style="margin-bottom: 15px; color: var(--dui-color-gray-600); font-weight: 600;">🤖 Claude is analyzing translations...</p>
+                <td colspan="5" style="text-align: center; padding: 40px;">
+                    <p style="margin-bottom: 15px; color: var(--dui-color-gray-600); font-weight: 600;">Claude is analyzing translations...</p>
                     <div style="width: 100%; max-width: 400px; height: 8px; background: rgba(0,0,0,0.1); border-radius: 4px; margin: 0 auto; overflow: hidden;">
-                        <div id="analysisProgress" style="width: 0%; height: 100%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); transition: width 0.3s ease;"></div>
+                        <div id="analysisProgress" style="width: 0%; height: 100%; background: var(--dui-color-blue-500); transition: width 0.3s ease;"></div>
                     </div>
                     <p style="margin-top: 10px; color: var(--dui-color-gray-500); font-size: 14px;" id="progressText">Starting analysis...</p>
                 </td>
@@ -165,10 +155,10 @@
             const icon = document.getElementById('toggleIcon');
             if (content.style.display === 'none') {
                 content.style.display = 'block';
-                icon.textContent = '▲';
+                icon.textContent = '▼';
             } else {
                 content.style.display = 'none';
-                icon.textContent = '▼';
+                icon.textContent = '▶';
             }
         }
 
@@ -244,7 +234,7 @@
                     { name: 'ChatGPT', time: data.latencies.chatgpt }
                 ].sort((a, b) => a.time - b.time);
 
-                observations.push(`⚡ Fastest: ${latencies[0].name} (${latencies[0].time}ms), Slowest: ${latencies[2].name} (${latencies[2].time}ms)`);
+                observations.push(`Fastest: ${latencies[0].name} (${latencies[0].time}ms), Slowest: ${latencies[2].name} (${latencies[2].time}ms)`);
 
                 // Categorize latency
                 const avgLatency = (latencies[0].time + latencies[1].time + latencies[2].time) / 3;
@@ -339,10 +329,12 @@
                     // Add quality dimension rows in clean table format
                     addQualityDimensionTable(parsed.scores, data.latencies);
 
-                    // Show detailed analysis in table format
+                    // Show detailed analysis in table format, expanded by default
                     const detailsDiv = document.getElementById('analysisDetails');
                     const detailedContent = document.getElementById('detailedAnalysisContent');
                     detailsDiv.style.display = 'block';
+                    detailedContent.style.display = 'block';
+                    document.getElementById('toggleIcon').textContent = '▼';
 
                     // Populate detailed analysis table
                     populateDetailedAnalysisTable(parsed);
@@ -478,7 +470,7 @@
                 const formatted = parsed.summary
                     .replace(/\*\*(.*?):\*\*/g, '<strong style="color: var(--dui-color-gray-900);">$1:</strong>')
                     .replace(/\n/g, '<br>');
-                summaryDiv.innerHTML = `<h4 style="margin-bottom: 15px; color: var(--dui-color-gray-900);">📊 Comparative Summary</h4>${formatted}`;
+                summaryDiv.innerHTML = `<h4 style="margin-bottom: 15px; color: var(--dui-color-gray-900);">Comparative Summary</h4>${formatted}`;
             }
         }
 
@@ -584,7 +576,7 @@
             // Add latency row
             const latencyRow = `
                 <tr style="border-top: 2px solid var(--dui-color-gray-300);">
-                    <td><strong style="color: var(--dui-color-gray-900);">⚡ Latency</strong><br>
+                    <td><strong style="color: var(--dui-color-gray-900);">Latency</strong><br>
                         <small style="color: var(--dui-color-gray-600);">API response time</small>
                     </td>
                     <td style="text-align: center; color: var(--dui-color-gray-700);">${latencies?.deepl || 'N/A'}ms</td>
