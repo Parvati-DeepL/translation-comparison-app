@@ -414,12 +414,22 @@
         }
 
         function getApiKeys() {
-            return {
+            // Read from DOM inputs, but fall back to localStorage if inputs are empty
+            const fromInputs = {
                 deepl: document.getElementById('deepl-api-key').value.trim(),
                 google: document.getElementById('google-api-key').value.trim(),
                 openai: document.getElementById('openai-api-key').value.trim(),
                 anthropic: document.getElementById('anthropic-api-key').value.trim(),
                 azure: document.getElementById('azure-api-key').value.trim()
+            };
+            const saved = localStorage.getItem('apiKeys');
+            const fromStorage = saved ? JSON.parse(saved) : {};
+            return {
+                deepl: fromInputs.deepl || fromStorage.deepl || '',
+                google: fromInputs.google || fromStorage.google || '',
+                openai: fromInputs.openai || fromStorage.openai || '',
+                anthropic: fromInputs.anthropic || fromStorage.anthropic || '',
+                azure: fromInputs.azure || fromStorage.azure || ''
             };
         }
 
@@ -427,6 +437,22 @@
         document.addEventListener('DOMContentLoaded', () => {
             // Load saved API keys on page load
             loadApiKeys();
+
+            // Auto-save API keys on input change
+            ['deepl-api-key', 'google-api-key', 'openai-api-key', 'anthropic-api-key', 'azure-api-key'].forEach(id => {
+                document.getElementById(id)?.addEventListener('input', () => {
+                    const saved = localStorage.getItem('apiKeys');
+                    const existing = saved ? JSON.parse(saved) : {};
+                    const updated = {
+                        deepl: document.getElementById('deepl-api-key').value.trim() || existing.deepl || '',
+                        google: document.getElementById('google-api-key').value.trim() || existing.google || '',
+                        openai: document.getElementById('openai-api-key').value.trim() || existing.openai || '',
+                        anthropic: document.getElementById('anthropic-api-key').value.trim() || existing.anthropic || '',
+                        azure: document.getElementById('azure-api-key').value.trim() || existing.azure || ''
+                    };
+                    localStorage.setItem('apiKeys', JSON.stringify(updated));
+                });
+            });
 
             // Restore saved target language selection
             const savedTargetLang = localStorage.getItem('targetLang');
