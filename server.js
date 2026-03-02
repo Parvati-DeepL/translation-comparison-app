@@ -202,7 +202,7 @@ app.post('/api/translate/chatgpt', async (req, res) => {
         const data = await response.json();
         const latency = Number((process.hrtime.bigint() - start) / 1000000n); // Convert nanoseconds to milliseconds
 
-        console.log('OpenAI response status:', response.status, 'latency:', latency + 'ms', 'has choices:', !!data.choices);
+        console.log('OpenAI response status:', response.status, 'latency:', latency + 'ms', 'has choices:', !!data.choices, 'content:', data.choices?.[0]?.message?.content?.slice(0, 100));
 
         if (response.ok && data.choices) {
             res.json({
