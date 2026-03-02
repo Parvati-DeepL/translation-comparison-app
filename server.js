@@ -886,8 +886,8 @@ Score each candidate on these six dimensions (1–5) and provide an Overall Scor
 - Understandability (quote clarity issues)
 - Overall Score
 
-Return ONLY a JSON array, one object per candidate:
-[{"index": 1, "accuracy": 5, "fluency": 4, "terminology": 5, "style": 4, "consistency": 5, "understandability": 5, "overall": 5}, ...]`;
+Return ONLY a JSON array with exactly ${translations.length} objects, in the same order as the candidates above (first object = candidate 1, second = candidate 2, etc.):
+[{"accuracy": 5, "fluency": 4, "terminology": 5, "style": 4, "consistency": 5, "understandability": 5, "overall": 5}, ...]`;
 
         const message = await userAnthropic.messages.create({
             model: 'claude-sonnet-4-5-20250929',

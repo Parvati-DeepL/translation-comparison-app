@@ -546,11 +546,11 @@
                 { key: 'understandability', label: 'Understandability', desc: 'Reader comprehension' },
             ];
 
-            // Build engine name → score lookup using allEngines order (allEngines[i] = server candidate i+1)
+            // scores[i] corresponds to allEngines[i] — no index matching needed,
+            // Claude returns them in candidate order (same order as translations were sent)
             const engineScores = {};
             allEngines.forEach((e, i) => {
-                const s = scores.find(s => s.index === i + 1);
-                if (s) engineScores[e.engine] = s;
+                if (scores[i]) engineScores[e.engine] = scores[i];
             });
 
             // labels = ['A','B',...] in order; mapping[lbl] = engine name
