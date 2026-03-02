@@ -546,10 +546,14 @@
                 { key: 'understandability', label: 'Understandability', desc: 'Reader comprehension' },
             ];
 
-            // Build index → score object lookup
-            const scoreByIndex = {};
-            scores.forEach(s => { scoreByIndex[s.index] = s; });
+            // Build engine name → score lookup using allEngines order (allEngines[i] = server candidate i+1)
+            const engineScores = {};
+            allEngines.forEach((e, i) => {
+                const s = scores.find(s => s.index === i + 1);
+                if (s) engineScores[e.engine] = s;
+            });
 
+            // labels = ['A','B',...] in order; mapping[lbl] = engine name
             const labels = Object.keys(mapping);
 
             // Color-coded score badge — highest in each row gets bold border
@@ -572,11 +576,10 @@
                 return `<th style="text-align:center;padding:10px 12px;font-weight:600;color:${c};">${lbl}</th>`;
             }).join('');
 
-            // One row per dimension
+            // One row per dimension — look up score via engine name, not index
             const rows = dims.map(({ key, label, desc }) => {
-                // label index i → scoreByIndex[i+1] (server numbers from 1)
-                const cellScores = labels.map((_, i) => {
-                    const s = scoreByIndex[i + 1];
+                const cellScores = labels.map(lbl => {
+                    const s = engineScores[mapping[lbl]];
                     return s ? (s[key] || 0) : 0;
                 });
                 const maxScore = Math.max(...cellScores);
@@ -593,8 +596,8 @@
             }).join('');
 
             // Overall score row
-            const overallScores = labels.map((_, i) => {
-                const s = scoreByIndex[i + 1];
+            const overallScores = labels.map(lbl => {
+                const s = engineScores[mapping[lbl]];
                 return s ? (s.overall || 0) : 0;
             });
             const overallRow = `
