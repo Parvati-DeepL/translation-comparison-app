@@ -764,6 +764,155 @@ return { translation: data.translations[0].text, latency };
             </ul>
         </div>
 
+        <!-- GEMBA Metrics -->
+        <div class="criteria-section" id="gemba-metrics">
+            <h2>GEMBA Metrics</h2>
+            <p style="margin-bottom: 20px; color: var(--dui-color-gray-600);">
+                Rates each translation independently on five dimensions using a 1–5 scale.
+                Translations are shuffled before being sent so Claude cannot infer engine identity from position.
+            </p>
+            <pre style="background:var(--dui-color-gray-50);border:1px solid var(--dui-color-gray-200);border-radius:8px;padding:20px;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-x:auto;color:var(--dui-color-gray-800);">You are a professional translation quality evaluator using the GEMBA 5-star framework. Rate each translation on five dimensions, each scored 1–5.
+
+Dimensions:
+
+Meaning — Extent to which the translation accurately conveys the intended meaning.
+  5: Perfectly conveys meaning with no gaps or distortions.
+  4: Core meaning preserved with minor gaps.
+  3: Core meaning preserved but with notable gaps.
+  2: Meaning partially conveyed; major omission or distortion.
+  1: Meaning lost, reversed, or dangerously incorrect.
+
+Fluency — Naturalness and readability in the target language.
+  5: Reads perfectly naturally; indistinguishable from native writing.
+  4: Reads well with minor unusual phrasings.
+  3: Generally readable but has multiple awkward constructions.
+  2: Difficult to read; frequent grammar errors or unnatural phrasing.
+  1: Incomprehensible or riddled with errors.
+
+Terminology — Accuracy and consistency of domain-specific terms.
+  5: All domain-specific terms translated correctly.
+  4: Mostly correct with one minor term using an acceptable alternative.
+  3: Some terms correct, but others are generic.
+  2: Multiple key terms wrong; would confuse a domain expert.
+  1: Terminology completely wrong.
+
+Style — Appropriateness of tone, register, and style relative to the source.
+  5: Perfect match to source register and tone.
+  4: Mostly appropriate with minor variations.
+  3: Noticeable style mismatch but still understandable.
+  2: Significant register/tone issues.
+  1: Completely inappropriate style.
+
+Consistency — Uniformity of terminology, style, and conventions throughout.
+  5: Perfectly consistent throughout.
+  4: Minor inconsistencies that don't affect understanding.
+  3: Noticeable inconsistencies.
+  2: Frequent inconsistencies.
+  1: Chaotic, no consistency.
+
+Source language: {source_lang}
+Target language: {target_lang}
+
+Source:
+{source_text}
+
+Candidates:
+1.
+{translation_1}
+
+2.
+{translation_2}
+
+...
+
+Return ONLY a JSON array, one object per candidate:
+[{"index": 1, "meaning": 5, "fluency": 4, "terminology": 5, "style": 4, "consistency": 5}, ...]</pre>
+        </div>
+
+        <!-- Detailed Analysis -->
+        <div class="criteria-section" id="ranking-methodology">
+            <h2>Detailed Analysis</h2>
+            <p style="margin-bottom: 20px; color: var(--dui-color-gray-600);">
+                Assigns each translation a quality score from 1 (perfect) to 10 (unintelligible) using a comprehensive
+                professional rubric with hallucination detection. Translations are shuffled before being sent so
+                Claude cannot infer engine identity from position.
+            </p>
+            <pre style="background:var(--dui-color-gray-50);border:1px solid var(--dui-color-gray-200);border-radius:8px;padding:20px;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-x:auto;color:var(--dui-color-gray-800);">You are a professional translation quality judge.
+
+Goal: Assess the quality of different translations, also referred to as system outputs, of a given text.
+Quality is defined by fluency, accuracy, consistency and fidelity to the original message.
+
+Ranking scale (1 = best, 10 = worst):
+
+  Rank 1   — Perfect translation. This should only be used if even a human translator could not come up with anything better.
+  Rank 2   — You could think of better translations, but this one sounds human and conveys the meaning quite well.
+  Ranks 3–4 — Translations may contain minor errors, including but not limited to punctuation or capitalisation
+               mistakes, as long as the meaning of the original text is fully preserved. Additionally, translations
+               with minor omissions that do not affect the meaning, e.g. an omitted filler word, can still be placed
+               in these ranks.
+  Ranks 5–6 — You can understand the full meaning of the sentence or paragraph, but the translation is clearly
+               machine-translated. Several minor errors or minor omissions with only minor effect on meaning.
+  Rank 7   — Most of the translation makes sense, but a part contains a severe translation error that alters the
+               meaning in a significant way. Clear mismatch in a specific section, though the majority still matches.
+  Ranks 8–9 — While parts are accurate, the majority of the text is so inaccurate that the meaning is unclear.
+               Critical omissions, multiple severe errors, or obvious mistranslations. Rank 8 for minor hallucinations.
+  Rank 10  — Completely unintelligible; no text; still in source language; or severe hallucination.
+
+Multiple translations may share the same rank. Some ranks may remain empty.
+
+Judging criteria:
+• The meaning of the input text is fully preserved.
+• Any meaning that has been added to, or omitted from, the translation is a mistake.
+• Correct grammar, spelling, and typography for the target language.
+• Consistent and appropriate style throughout.
+• Appropriateness: maintains the implied formality, idiom, and style of the source.
+• Uses idiomatic target-language expressions — should not read like a translation.
+• Matches source formatting (bullet points, bold, etc.).
+• If the translation has any new content (hallucination), this is a severe mistake.
+  Minor hallucination → rank 8. Severe hallucination → rank 10.
+
+Source language: {source_lang}
+Target language: {target_lang}
+Assign each candidate translation a quality score from 1 (best) to 10 (worst).
+Return ONLY JSON: [{"index": 1, "score": 3}, ...] where index refers to the numbered candidate below.
+Alternatively, a JSON object mapping indices to scores is allowed, e.g. {"1": 3, "2": 5}. No extra commentary.
+
+Source:
+{source_text}
+
+Candidates:
+1.
+{translation_1}
+
+2.
+{translation_2}
+
+...</pre>
+        </div>
+
+        <!-- Quick Pairwise Comparison -->
+        <div class="criteria-section" id="pairwise-methodology">
+            <h2>Quick Pairwise Comparison</h2>
+            <p style="margin-bottom: 20px; color: var(--dui-color-gray-600);">
+                Runs 6 blind head-to-head comparisons (one per pair from 4 engines). Each pair is independently
+                randomised with a 50/50 swap to eliminate position bias, mirroring the
+                <code>BasicTranslateTeamEvaluator</code> methodology. The win tally determines the overall ranking.
+            </p>
+            <pre style="background:var(--dui-color-gray-50);border:1px solid var(--dui-color-gray-200);border-radius:8px;padding:20px;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-x:auto;color:var(--dui-color-gray-800);">Given a source text that is supposed to be in {source_lang} and two translations that are supposed to be in {target_lang}, determine which translation is superior.
+
+Source: {source_text}
+
+translation_a: {translation_a}
+
+translation_b: {translation_b}
+
+Only output "translation_a", "translation_b", or "tie" in case of a tie. Do not provide explanations.</pre>
+            <p style="margin-top: 16px; font-size: 13px; color: var(--dui-color-gray-600);">
+                <strong>Swap correction:</strong> Before sending, the server independently flips the a/b positions with 50% probability.
+                The returned winner is corrected back to the original identity, so position has no effect on the outcome.
+            </p>
+        </div>
+
         <!-- Source Citation -->
         <div style="background: #f7fafc; padding: 20px; border-radius: 8px; margin-top: 30px; text-align: center; color: #718096;">
             <p><strong>Source:</strong> DeepL Translation Quality Assessment Guide — v1.0, February 2026</p>

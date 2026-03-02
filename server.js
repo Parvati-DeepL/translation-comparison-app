@@ -280,7 +280,7 @@ app.post('/api/translate/azure', async (req, res) => {
     }
 });
 
-// Claude Analysis endpoint (optimized with prompt caching)
+// Claude Analysis endpoint — blind pairwise comparison
 app.post('/api/analyze', async (req, res) => {
     try {
         const { source_text, target_lang, translations, latencies } = req.body;
@@ -290,63 +290,62 @@ app.post('/api/analyze', async (req, res) => {
             return res.status(400).json({ error: 'Anthropic API key required in X-Anthropic-API-Key header for Claude analysis' });
         }
 
-        // Create Anthropic client with user-provided key
-        const userAnthropic = new Anthropic({
-            apiKey: anthropicKey
-        });
+        // Shuffle translations so Claude has no positional bias
+        const engines = [
+            { engine: 'DeepL', text: translations.deepl, latency: latencies?.deepl },
+            { engine: 'Google Translate', text: translations.google, latency: latencies?.google },
+            { engine: 'ChatGPT', text: translations.chatgpt, latency: latencies?.chatgpt },
+            { engine: 'Azure Translator', text: translations.azure, latency: latencies?.azure },
+        ];
+        for (let i = engines.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [engines[i], engines[j]] = [engines[j], engines[i]];
+        }
+
+        const labels = ['A', 'B', 'C', 'D'];
+        const mapping = {}; // A -> 'DeepL', etc.
+        engines.forEach((e, i) => { mapping[labels[i]] = e.engine; });
+
+        const userAnthropic = new Anthropic({ apiKey: anthropicKey });
 
         const message = await userAnthropic.messages.create({
             model: 'claude-sonnet-4-5-20250929',
-            max_tokens: 2400,
-            system: [
-                {
-                    type: "text",
-                    text: "Professional translation evaluator. Do not apply any prior bias or preference toward any translation engine based on its reputation or your training data — evaluate only based on the translated text provided. Follow the given criteria and output format exactly. Analyze each translation comparing specific quoted words/phrases. Never use N/A or leave blanks.",
-                    cache_control: { type: "ephemeral" }
-                },
-                {
-                    type: "text",
-                    text: `Format (concise, 1-2 sentences per dimension):
-## DeepL Translation
-**Accuracy:** X/5 - [Quote specific words, what's correct/wrong]
-**Fluency:** X/5 - [Quote phrases, natural/awkward]
-**Terminology:** X/5 - [Quote word choices]
-**Style:** X/5 - [Quote tone differences]
-**Consistency:** X/5 - [Quote any inconsistencies]
-**Understandability:** X/5 - [Quote clarity issues]
-**Overall Score:** X/5
-
-## Google Translate
-[Same 6 dimensions + Overall Score]
-
-## ChatGPT Translation
-[Same 6 dimensions + Overall Score]
-
-## Azure Translation
-[Same 6 dimensions + Overall Score]
-
-## Summary
-**Best:** [Engine] - [Why in 1 sentence]
-**Fastest:** [Engine] (Xms)`,
-                    cache_control: { type: "ephemeral" }
-                }
-            ],
+            max_tokens: 4000,
             messages: [{
                 role: 'user',
-                content: `Analyze these translations:
+                content: `You are a neutral translation quality evaluator. You do not know which translation engine produced each translation — evaluate based solely on the text content provided. Do not apply any prior bias or preference toward any engine based on reputation or training data. Follow the given criteria and output format exactly. Never use N/A or leave any field blank.
+
+Analyze these four translations using pairwise comparison. You are evaluating blind — the engine identities are hidden.
 
 Source: "${source_text}" → ${target_lang}
 
-DeepL: "${translations.deepl}" (${latencies?.deepl}ms)
-Google: "${translations.google}" (${latencies?.google}ms)
-ChatGPT: "${translations.chatgpt}" (${latencies?.chatgpt}ms)
-Azure: "${translations.azure}" (${latencies?.azure}ms)`
+Translation A: "${engines[0].text}" (${engines[0].latency}ms)
+Translation B: "${engines[1].text}" (${engines[1].latency}ms)
+Translation C: "${engines[2].text}" (${engines[2].latency}ms)
+Translation D: "${engines[3].text}" (${engines[3].latency}ms)
+
+RULES:
+1. Quote specific words/phrases from the actual translations when comparing
+2. Compare translations by citing exact text differences
+3. Be critical and objective — if translations are similar, explain subtle differences in word choice, tone, or naturalness
+
+## Pairwise Comparisons
+For each pair below, pick the winner and explain why, quoting specific text.
+
+**A vs B:** Winner: [A or B] — [Why, citing specific quoted differences]
+**A vs C:** Winner: [A or C] — [Why, citing specific quoted differences]
+**A vs D:** Winner: [A or D] — [Why, citing specific quoted differences]
+**B vs C:** Winner: [B or C] — [Why, citing specific quoted differences]
+**B vs D:** Winner: [B or D] — [Why, citing specific quoted differences]
+**C vs D:** Winner: [C or D] — [Why, citing specific quoted differences]
+
+## Summary
+**Best Overall:** Translation [letter] — [Reasoning based on pairwise results]
+**Recommendation:** [Specific use case recommendations]`
             }]
         });
 
-        res.json({
-            analysis: message.content[0].text
-        });
+        res.json({ analysis: message.content[0].text, mapping });
     } catch (error) {
         console.error('Claude analysis error:', error);
         res.status(500).json({ error: error.message });
@@ -387,233 +386,6 @@ Azure: "${azure}"
         const jsonMatch = text.match(/\{[\s\S]*\}/);
         if (!jsonMatch) throw new Error('Invalid score response from Claude');
         res.json(JSON.parse(jsonMatch[0]));
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
-// Combined translate + analyze endpoint (optimized for speed)
-app.post('/api/translate-and-analyze', async (req, res) => {
-    try {
-        const { text, target_lang, source_lang } = req.body;
-
-        // Map DeepL codes for Google
-        const googleLangMap = {
-            'EN-GB': 'en', 'EN-US': 'en', 'PT-BR': 'pt', 'PT-PT': 'pt',
-            'ZH-HANS': 'zh-CN', 'ZH-HANT': 'zh-TW', 'ES-419': 'es',
-            'NB': 'no', 'HE': 'iw'
-        };
-        const googleTargetLang = googleLangMap[target_lang] || target_lang.toLowerCase();
-        const googleSourceLang = source_lang ? (googleLangMap[source_lang] || source_lang.toLowerCase()) : undefined;
-
-        // Map DeepL codes for ChatGPT
-        const langNameMap = {
-            'AR': 'Arabic', 'BG': 'Bulgarian', 'CS': 'Czech', 'DA': 'Danish',
-            'DE': 'German', 'EL': 'Greek', 'EN-GB': 'British English',
-            'EN-US': 'American English', 'EN': 'English', 'ES': 'Spanish',
-            'ES-419': 'Latin American Spanish', 'ET': 'Estonian', 'FI': 'Finnish',
-            'FR': 'French', 'HE': 'Hebrew', 'HU': 'Hungarian', 'ID': 'Indonesian',
-            'IT': 'Italian', 'JA': 'Japanese', 'KO': 'Korean', 'LT': 'Lithuanian',
-            'LV': 'Latvian', 'NB': 'Norwegian Bokmål', 'NL': 'Dutch', 'PL': 'Polish',
-            'PT-BR': 'Brazilian Portuguese', 'PT-PT': 'European Portuguese',
-            'PT': 'Portuguese', 'RO': 'Romanian', 'RU': 'Russian', 'SK': 'Slovak',
-            'SL': 'Slovenian', 'SV': 'Swedish', 'TH': 'Thai', 'TR': 'Turkish',
-            'UK': 'Ukrainian', 'VI': 'Vietnamese', 'ZH': 'Chinese',
-            'ZH-HANS': 'Simplified Chinese', 'ZH-HANT': 'Traditional Chinese'
-        };
-        const chatgptTargetLang = langNameMap[target_lang] || target_lang;
-
-        // Map DeepL codes for Azure
-        const azureTargetLang = mapToAzureLangCode(target_lang);
-        const azureSourceLang = source_lang ? mapToAzureLangCode(source_lang) : undefined;
-
-        // Call all four translation services in parallel
-        const [deepl, google, chatgpt, azure] = await Promise.allSettled([
-            // DeepL
-            (async () => {
-                const start = process.hrtime.bigint();
-                const r = await fetch('https://api.deepl.com/v2/translate', {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `DeepL-Auth-Key ${DEEPL_API_KEY}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        text: [text],
-                        target_lang: target_lang,
-                        source_lang: normalizeDeepLSourceLang(source_lang)
-                    })
-                });
-                const data = await r.json();
-                return { ...data, latency: Number((process.hrtime.bigint() - start) / 1000000n) };
-            })(),
-
-            // Google
-            (async () => {
-                const start = process.hrtime.bigint();
-                const r = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${process.env.GOOGLE_API_KEY}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        q: text,
-                        target: googleTargetLang,
-                        source: googleSourceLang
-                    })
-                });
-                const data = await r.json();
-                return { ...data, latency: Number((process.hrtime.bigint() - start) / 1000000n) };
-            })(),
-
-            // ChatGPT
-            (async () => {
-                const start = process.hrtime.bigint();
-                const r = await fetch('https://api.openai.com/v1/chat/completions', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${OPENAI_API_KEY}`
-                    },
-                    body: JSON.stringify({
-                        model: 'gpt-5',
-                        max_completion_tokens: 2000,
-                        messages: [{
-                            role: 'user',
-                            content: `Translate the following text to ${chatgptTargetLang}. Provide ONLY the translation, no explanation or additional text:\n\n${text}`
-                        }]
-                    })
-                });
-                const data = await r.json();
-                return { ...data, latency: Number((process.hrtime.bigint() - start) / 1000000n) };
-            })(),
-
-            // Azure
-            (async () => {
-                const start = process.hrtime.bigint();
-                let url = `https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${azureTargetLang}`;
-                if (azureSourceLang) url += `&from=${azureSourceLang}`;
-                const r = await fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Ocp-Apim-Subscription-Key': AZURE_API_KEY,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify([{ text }])
-                });
-                const data = await r.json();
-                return { data, latency: Number((process.hrtime.bigint() - start) / 1000000n) };
-            })()
-        ]);
-
-        // Parse results
-        let deeplResult = { error: 'Translation failed' };
-        if (deepl.status === 'fulfilled' && deepl.value.translations?.[0]) {
-            deeplResult = {
-                translation: deepl.value.translations[0].text,
-                detected_source: deepl.value.translations[0].detected_source_language,
-                latency: deepl.value.latency
-            };
-        }
-
-        let googleResult = { error: 'Translation failed' };
-        if (google.status === 'fulfilled' && google.value.data?.translations?.[0]) {
-            googleResult = {
-                translation: google.value.data.translations[0].translatedText,
-                detected_source: google.value.data.translations[0].detectedSourceLanguage || source_lang,
-                latency: google.value.latency
-            };
-        }
-
-        let chatgptResult = { error: 'Translation failed' };
-        if (chatgpt.status === 'fulfilled' && chatgpt.value.choices?.[0]) {
-            chatgptResult = {
-                translation: chatgpt.value.choices[0].message.content.trim(),
-                detected_source: source_lang || 'auto',
-                latency: chatgpt.value.latency
-            };
-        }
-
-        let azureResult = { error: 'Translation failed' };
-        if (azure.status === 'fulfilled' && Array.isArray(azure.value.data) && azure.value.data[0]?.translations?.[0]) {
-            azureResult = {
-                translation: azure.value.data[0].translations[0].text,
-                detected_source: azure.value.data[0].detectedLanguage?.language || source_lang || 'auto',
-                latency: azure.value.latency
-            };
-        }
-
-        // Now immediately start Claude analysis (don't wait to send translations first)
-        const analysisPrompt = `You are a professional translation quality evaluator. Analyze these four translations in detail.
-
-Original text: "${text}" → ${target_lang}
-
-**DeepL:** "${deeplResult.translation}" (${deeplResult.latency}ms)
-**Google:** "${googleResult.translation}" (${googleResult.latency}ms)
-**ChatGPT:** "${chatgptResult.translation}" (${chatgptResult.latency}ms)
-**Azure:** "${azureResult.translation}" (${azureResult.latency}ms)
-
-CRITICAL RULES - MUST FOLLOW:
-1. ABSOLUTELY FORBIDDEN: Never write "N/A", "n/a", "not applicable", "none", "-", or leave ANY field blank
-2. REQUIRED: Every score MUST include specific words/phrases quoted from the actual translations
-3. REQUIRED: Compare the translations by citing exact text differences between them
-4. Be critical and objective - avoid giving 5/5 unless genuinely perfect
-5. If translations are similar, explain subtle differences in word choice, tone, or naturalness
-
-EXAMPLE OF GOOD ANALYSIS:
-**Accuracy:** 4/5 - The translation correctly renders "revenue" as "ingresos" and preserves the meaning of "exceeded expectations." However, "superó las expectativas" could be more naturally expressed as "rebasó las expectativas" in formal business contexts.
-
-EXAMPLE OF BAD ANALYSIS (DO NOT DO THIS):
-**Accuracy:** 4/5 - Good translation. N/A for specific issues.
-
-Format:
-## DeepL Translation
-**Accuracy:** [score]/5 - [Detailed explanation citing specific words/phrases from the translation]
-**Fluency:** [score]/5 - [Detailed explanation citing specific examples of naturalness or awkwardness]
-**Terminology:** [score]/5 - [Detailed explanation of word choices with examples]
-**Style:** [score]/5 - [Detailed explanation of tone and register with examples]
-**Consistency:** [score]/5 - [Detailed explanation of internal consistency with examples]
-**Understandability:** [score]/5 - [Detailed explanation of clarity with examples]
-**Overall Score:** [average]/5
-
-## Google Translate
-[same detailed format with specific examples]
-
-## ChatGPT Translation
-[same detailed format with specific examples]
-
-## Azure Translation
-[same detailed format with specific examples]
-
-## Comparative Analysis
-**Accuracy Comparison:** Compare all four engines on meaning preservation. Which handled the source meaning best? Cite specific differences.
-**Fluency Comparison:** Compare naturalness and readability. Which sounds most natural? Give examples.
-**Terminology Comparison:** Compare word choices. Which used the best terminology? Give examples.
-**Style Comparison:** Compare tone and register. Which matched the source style best? Give examples.
-**Consistency Comparison:** Compare internal consistency. Which was most coherent? Give examples.
-**Understandability Comparison:** Compare clarity. Which is easiest to understand? Give examples.
-
-## Summary
-**Best Overall:** [Engine] - [detailed reasoning with specific strengths]
-**Fastest:** [Engine] (${deeplResult.latency}ms vs ${googleResult.latency}ms vs ${chatgptResult.latency}ms vs ${azureResult.latency}ms)
-**Recommendation:** [Engine] - [specific use case recommendations explaining when to use each engine]`;
-
-        const message = await anthropic.messages.create({
-            model: 'claude-sonnet-4-5-20250929',
-            max_tokens: 4000,
-            messages: [{
-                role: 'user',
-                content: analysisPrompt
-            }]
-        });
-
-        res.json({
-            translations: {
-                deepl: deeplResult,
-                google: googleResult,
-                chatgpt: chatgptResult,
-                azure: azureResult
-            },
-            analysis: message.content[0].text
-        });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -1077,6 +849,251 @@ app.get('/api/batch/export/:jobId', (req, res) => {
         res.send(csv);
     } catch (error) {
         console.error('Error exporting CSV:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Claude GEMBA endpoint — rates each translation 1–5 on five dimensions
+app.post('/api/analyze-gemba', async (req, res) => {
+    try {
+        const { source_text, target_lang, source_lang, translations } = req.body;
+        const anthropicKey = req.headers['x-anthropic-api-key'];
+
+        if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
+        if (!translations || translations.length < 2) return res.status(400).json({ error: 'At least 2 translations required' });
+
+        const userAnthropic = new Anthropic({ apiKey: anthropicKey });
+
+        const candidateLines = translations.map((t, i) => `${i + 1}.\n${t}`).join('\n\n');
+
+        const prompt = `You are a professional translation quality evaluator using the GEMBA 5-star framework. Rate each translation on five dimensions, each scored 1–5.
+
+**Dimensions:**
+
+Meaning — Extent to which the translation accurately conveys the intended meaning.
+  5: Perfectly conveys meaning with no gaps or distortions.
+  4: Core meaning preserved with minor gaps.
+  3: Core meaning preserved but with notable gaps.
+  2: Meaning partially conveyed; major omission or distortion.
+  1: Meaning lost, reversed, or dangerously incorrect.
+
+Fluency — Naturalness and readability in the target language.
+  5: Reads perfectly naturally; indistinguishable from native writing.
+  4: Reads well with minor unusual phrasings.
+  3: Generally readable but has multiple awkward constructions.
+  2: Difficult to read; frequent grammar errors or unnatural phrasing.
+  1: Incomprehensible or riddled with errors.
+
+Terminology — Accuracy and consistency of domain-specific terms.
+  5: All domain-specific terms translated correctly.
+  4: Mostly correct with one minor term using an acceptable alternative.
+  3: Some terms correct, but others are generic.
+  2: Multiple key terms wrong; would confuse a domain expert.
+  1: Terminology completely wrong.
+
+Style — Appropriateness of tone, register, and style relative to the source.
+  5: Perfect match to source register and tone.
+  4: Mostly appropriate with minor variations.
+  3: Noticeable style mismatch but still understandable.
+  2: Significant register/tone issues.
+  1: Completely inappropriate style.
+
+Consistency — Uniformity of terminology, style, and conventions throughout.
+  5: Perfectly consistent throughout.
+  4: Minor inconsistencies that don't affect understanding.
+  3: Noticeable inconsistencies.
+  2: Frequent inconsistencies.
+  1: Chaotic, no consistency.
+
+Source language: ${source_lang || 'unknown'}
+Target language: ${target_lang}
+
+Source:
+${source_text}
+
+Candidates:
+${candidateLines}
+
+Return ONLY a JSON array, one object per candidate:
+[{"index": 1, "meaning": 5, "fluency": 4, "terminology": 5, "style": 4, "consistency": 5}, ...]`;
+
+        const message = await userAnthropic.messages.create({
+            model: 'claude-sonnet-4-5-20250929',
+            max_tokens: 400,
+            messages: [{ role: 'user', content: prompt }]
+        });
+
+        const text = message.content[0].text.trim();
+        const jsonMatch = text.match(/\[[\s\S]*\]/);
+        if (!jsonMatch) throw new Error('Invalid GEMBA response from Claude');
+
+        res.json({ scores: JSON.parse(jsonMatch[0]) });
+    } catch (error) {
+        console.error('GEMBA analysis error:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Claude Pairwise Analysis endpoint — one pair at a time, independent swap per call
+app.post('/api/analyze-pair', async (req, res) => {
+    try {
+        const { source_text, target_lang, source_lang, text_a, text_b } = req.body;
+        const anthropicKey = req.headers['x-anthropic-api-key'];
+
+        if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
+        if (!text_a || !text_b) return res.status(400).json({ error: 'Both translations required' });
+
+        const userAnthropic = new Anthropic({ apiKey: anthropicKey });
+
+        // Independent 50/50 swap — eliminates position bias per pair (mirrors BasicTranslateTeamEvaluator)
+        const swap = Math.random() < 0.5;
+        const first = swap ? text_b : text_a;
+        const second = swap ? text_a : text_b;
+
+        const srcSpec = source_lang ? ` that is supposed to be in ${source_lang}` : '';
+        const trgSpec = target_lang ? ` that are supposed to be in ${target_lang},` : '';
+
+        const message = await userAnthropic.messages.create({
+            model: 'claude-sonnet-4-5-20250929',
+            max_tokens: 20,
+            messages: [{
+                role: 'user',
+                content: [
+                    `Given a source text${srcSpec} and two translations${trgSpec} determine which translation is superior.`,
+                    `Source: ${source_text}`,
+                    `translation_a: ${first}`,
+                    `translation_b: ${second}`,
+                    `Only output "translation_a", "translation_b", or "tie" in case of a tie. Do not provide explanations.`
+                ].join('\n\n')
+            }]
+        });
+
+        const response = message.content[0].text.trim().toLowerCase();
+
+        // Correct for swap — map positional result back to a/b identity
+        let winner;
+        if (response.includes('translation_a'))      winner = swap ? 'b' : 'a';
+        else if (response.includes('translation_b')) winner = swap ? 'a' : 'b';
+        else                                         winner = 'tie';
+
+        res.json({ winner });
+    } catch (error) {
+        console.error('Pair analysis error:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Claude Ranking endpoint — scores all translations 1–10 using the full ranking prompt
+app.post('/api/analyze-rank', async (req, res) => {
+    try {
+        const { source_text, target_lang, source_lang, translations } = req.body;
+        // translations: array of strings in already-shuffled order
+        const anthropicKey = req.headers['x-anthropic-api-key'];
+
+        if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
+        if (!translations || translations.length < 2) return res.status(400).json({ error: 'At least 2 translations required' });
+
+        const userAnthropic = new Anthropic({ apiKey: anthropicKey });
+
+        const srcNat = source_lang || 'the source language';
+        const trgNat = target_lang;
+
+        const candidateLines = translations.map((t, i) => `${i + 1}.\n${t}`).join('\n\n');
+
+        const prompt = `You are a professional translation quality judge.
+
+**Goal**
+
+The goal of this project is to assess the quality of different translations, also referred to as system outputs, of a given text. The quality of a translation is defined by its fluency, accuracy, consistency and fidelity to the original message. There can be several complex aspects to consider when judging the quality of a translation, but we would like you to summarise your judgements by ranking the translations according to the scale provided.
+
+
+**Your task**
+
+You will be given an input text and some translations of it. Your task is to assign each translation to a rank based on its quality.
+
+
+**Ranking scale**
+
+Think of the ranks as a grading scale, with rank 1 reserved for perfect translations and rank 10 for outputs that are completely unintelligible.
+
+Rank 1: Perfect translation. This should only be used if even a human translator could not come up with anything better.
+
+Rank 2: You could think of better translations, but this one sounds human and conveys the meaning quite well.
+
+Ranks 3–4: Translations may contain minor errors, including but not limited to punctuation or capitalisation mistakes, as long as the meaning of the original text is fully preserved. Additionally, translations with minor omissions that do not affect the meaning, e.g. an omitted filler word, can still be placed in these ranks.
+
+Ranks 5–6: You can understand the full meaning of the sentence or paragraph, but the translation is clearly machine-translated. Outputs containing several minor errors could also be placed in these ranks. Translations with minor omissions that only have a minor effect on the meaning can also be placed in these ranks.
+
+Rank 7: Most of the translation makes sense, but a part contains a severe translation error that alters the meaning in a significant way. There is a clear mismatch between the source and the target in a specific section of the text, though the majority of it still matches the source.
+
+Ranks 8–9: While parts of the translation are accurate, the majority of the text is so inaccurate that the meaning is unclear. Translations should also be placed in these ranks if critical parts of the source text have been omitted. Translations in these ranks should contain multiple severe errors or obvious mistranslations, meaning they no longer match the source text. Rank 8 should be used for minor hallucinations too.
+
+Rank 10: You cannot understand the meaning of the translation at all; there is no text or the text is still in the source language. Severe hallucinations fall under this rank too.
+
+It is okay if some ranks have no assigned translation and remain empty.
+
+It is also okay if several translations have the same rank, if they are of comparable quality.
+
+
+**Judging the translation quality**
+
+* The focus of this assignment is on well-written translations of the source text, in the specified output language. The translations should convey the meaning of the input text. When ranking the translations please pay particular attention to the following aspects:
+
+* The meaning of the input text is fully preserved.
+
+* Any meaning that has been added to, or omitted from, the translation should be considered a mistake.
+
+* The output text follows correct grammar, spelling, and typography rules for the intended output language.
+
+* The output text has a consistent and appropriate style throughout.
+
+* In this case, appropriateness means maintaining the implied style and audience of the input text. Examples of this may be the degree of formality, usage of idiomatic expressions, or linguistic styles, etc.
+
+* The output text should use idiomatic expressions to reflect target language conventions, i.e. avoids non-fluent language.
+
+* The output text should not read like a translation.
+
+* The output text should match the formatting of the input text, i.e. bullet points, bold etc.
+
+* Often, the target audience or purpose of the input text will not be completely clear. Nevertheless, you should use your best judgement when ranking. For example, if a text can have multiple meanings, consider all realistic interpretations as correct translations.
+
+* If the translation has any new content (aka hallucination), i.e. text in the translation that does not correspond to the source text, this is considered a severe mistake and should be ranked worse.
+
+* Important: If you spot any hallucinations such as strange, made-up content or the repetition of words/phrases, this should be reflected in the ranking. If the hallucination is minor, the translation should be sent to rank 8. If it's more severe, place it in rank 10.
+
+Source language: ${srcNat}
+Target language: ${trgNat}
+Assign each candidate translation a quality score from 1 (best) to 10 (worst).
+Return ONLY JSON. Prefer a compact array of objects [{"index": <int 1..N>, "score": <int 1-10>}, ...] where index refers to the numbered candidate below.
+Alternatively, a JSON object mapping indices to scores is allowed, e.g. {"1": 3, "2": 5}. No extra commentary.
+
+Source:
+${source_text}
+
+Candidates:
+${candidateLines}`;
+
+        const message = await userAnthropic.messages.create({
+            model: 'claude-sonnet-4-5-20250929',
+            max_tokens: 300,
+            messages: [{ role: 'user', content: prompt }]
+        });
+
+        const text = message.content[0].text.trim();
+        const jsonMatch = text.match(/[\[{][\s\S]*[\]}]/);
+        if (!jsonMatch) throw new Error('Invalid ranking response from Claude');
+
+        const parsed = JSON.parse(jsonMatch[0]);
+        let scores;
+        if (Array.isArray(parsed)) {
+            scores = parsed.map(item => ({ index: item.index, score: item.score }));
+        } else {
+            scores = Object.entries(parsed).map(([k, v]) => ({ index: parseInt(k), score: v }));
+        }
+
+        res.json({ scores });
+    } catch (error) {
+        console.error('Rank analysis error:', error);
         res.status(500).json({ error: error.message });
     }
 });
