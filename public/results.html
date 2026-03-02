@@ -537,41 +537,95 @@
         // ─── GEMBA rendering ─────────────────────────────────────────────────────
 
         function renderGemba(scores, allEngines, mapping, labelColors) {
-            const dims = ['accuracy', 'fluency', 'terminology', 'style', 'consistency', 'understandability', 'overall'];
-            const dimLabels = { accuracy: 'Accuracy', fluency: 'Fluency', terminology: 'Terminology', style: 'Style', consistency: 'Consistency', understandability: 'Understandability', overall: 'Overall' };
-            const engineToLabel = Object.fromEntries(Object.entries(mapping).map(([l, e]) => [e, l]));
+            const dims = [
+                { key: 'accuracy',          label: 'Accuracy',          desc: 'Meaning preservation' },
+                { key: 'fluency',           label: 'Fluency',           desc: 'Natural reading & grammar' },
+                { key: 'terminology',       label: 'Terminology',       desc: 'Domain-specific correctness' },
+                { key: 'style',             label: 'Style',             desc: 'Register & tone matching' },
+                { key: 'consistency',       label: 'Consistency',       desc: 'Uniform application' },
+                { key: 'understandability', label: 'Understandability', desc: 'Reader comprehension' },
+            ];
 
-            const scoreColor = s => s >= 4 ? '#2e7d32' : s === 3 ? '#f57f17' : '#b71c1c';
+            // Build index → score object lookup
+            const scoreByIndex = {};
+            scores.forEach(s => { scoreByIndex[s.index] = s; });
 
-            const headerCols = dims.map(d => `<th style="padding:8px 12px;font-weight:600;color:var(--dui-color-gray-700);">${dimLabels[d]}</th>`).join('');
-            const rows = scores.map(({ index, ...dimScores }) => {
-                const engine = allEngines[index - 1];
-                if (!engine) return '';
-                const lbl   = engineToLabel[engine.engine] || '';
-                const color = labelColors[lbl] || '#888';
-                const avg   = (dims.reduce((s, d) => s + (dimScores[d] || 0), 0) / dims.length).toFixed(1);
-                const cells = dims.map(d => {
-                    const s = dimScores[d] || 0;
-                    return `<td style="padding:8px 12px;text-align:center;font-weight:700;color:${scoreColor(s)};">${s}</td>`;
-                }).join('');
+            const labels = Object.keys(mapping);
+
+            // Color-coded score badge — highest in each row gets bold border
+            const formatScore = (score, isMax) => {
+                const num = parseFloat(score);
+                if (isNaN(num)) return '<span style="color:var(--dui-color-gray-400);">N/A</span>';
+                let color, bgColor;
+                if (num >= 5)      { color = 'var(--dui-color-green-600)'; bgColor = 'var(--dui-color-green-50)'; }
+                else if (num >= 4) { color = 'var(--dui-color-green-500)'; bgColor = 'var(--dui-color-green-50)'; }
+                else if (num >= 3) { color = 'var(--dui-color-yellow-600)'; bgColor = 'var(--dui-color-yellow-50)'; }
+                else if (num >= 2) { color = 'var(--dui-color-red-400)';   bgColor = 'var(--dui-color-red-50)'; }
+                else               { color = 'var(--dui-color-red-600)';   bgColor = 'var(--dui-color-red-50)'; }
+                const border = isMax ? `border:2px solid ${color};` : '';
+                return `<span style="display:inline-block;padding:6px 12px;border-radius:6px;background:${bgColor};color:${color};font-weight:${isMax ? 'bold' : '600'};${border}">${num}/5</span>`;
+            };
+
+            // Header: Quality Dimension | A | B | C | D
+            const headerCols = labels.map(lbl => {
+                const c = labelColors[lbl];
+                return `<th style="text-align:center;padding:10px 12px;font-weight:600;color:${c};">${lbl}</th>`;
+            }).join('');
+
+            // One row per dimension
+            const rows = dims.map(({ key, label, desc }) => {
+                // label index i → scoreByIndex[i+1] (server numbers from 1)
+                const cellScores = labels.map((_, i) => {
+                    const s = scoreByIndex[i + 1];
+                    return s ? (s[key] || 0) : 0;
+                });
+                const maxScore = Math.max(...cellScores);
+                const cells = cellScores.map(s =>
+                    `<td style="text-align:center;padding:10px 12px;">${formatScore(s, s === maxScore)}</td>`
+                ).join('');
                 return `<tr style="border-top:1px solid var(--dui-color-gray-100);">
-                    <td style="padding:8px 12px;">
-                        <span style="background:${color}20;border:1px solid ${color};color:${color};padding:2px 8px;border-radius:12px;font-size:12px;font-weight:600;margin-right:6px;">${lbl}</span>
-                        ${escapeHtml(engine.engine)}
+                    <td style="padding:10px 12px;">
+                        <strong style="color:var(--dui-color-gray-900);">${label}</strong><br>
+                        <small style="color:var(--dui-color-gray-600);">${desc}</small>
                     </td>
                     ${cells}
-                    <td style="padding:8px 12px;text-align:center;font-weight:700;color:var(--dui-color-blue-700);">${avg}</td>
                 </tr>`;
             }).join('');
+
+            // Overall score row
+            const overallScores = labels.map((_, i) => {
+                const s = scoreByIndex[i + 1];
+                return s ? (s.overall || 0) : 0;
+            });
+            const overallRow = `
+                <tr style="background:var(--dui-color-gray-50);border-top:2px solid var(--dui-color-gray-300);">
+                    <td style="padding:10px 12px;">
+                        <strong style="color:var(--dui-color-gray-900);">Overall Score</strong><br>
+                        <small style="color:var(--dui-color-gray-600);">Average across all dimensions</small>
+                    </td>
+                    ${overallScores.map(s => `<td style="text-align:center;padding:10px 12px;">${formatScore(s, false)}</td>`).join('')}
+                </tr>`;
+
+            // Label reveal row at the bottom
+            const revealRow = `
+                <tr style="background:var(--dui-color-blue-50);border-top:2px solid var(--dui-color-blue-200);">
+                    <td style="padding:10px 12px;font-weight:600;color:var(--dui-color-blue-700);">Engine</td>
+                    ${labels.map(lbl => {
+                        const c = labelColors[lbl];
+                        return `<td style="text-align:center;padding:10px 12px;">
+                            <span style="background:${c}20;border:1px solid ${c};color:${c};padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;">${lbl}</span><br>
+                            <small style="color:var(--dui-color-gray-700);margin-top:4px;display:block;">${escapeHtml(mapping[lbl])}</small>
+                        </td>`;
+                    }).join('')}
+                </tr>`;
 
             document.getElementById('gembaBody').innerHTML = `
                 <table style="width:100%;border-collapse:collapse;font-size:13px;">
                     <thead><tr style="background:var(--dui-color-gray-50);">
-                        <th style="text-align:left;padding:8px 12px;font-weight:600;color:var(--dui-color-gray-700);">Engine</th>
+                        <th style="text-align:left;padding:10px 12px;font-weight:600;color:var(--dui-color-gray-700);width:200px;">Quality Dimension</th>
                         ${headerCols}
-                        <th style="padding:8px 12px;font-weight:600;color:var(--dui-color-gray-700);">Avg</th>
                     </tr></thead>
-                    <tbody>${rows}</tbody>
+                    <tbody>${rows}${overallRow}${revealRow}</tbody>
                 </table>`;
         }
 
