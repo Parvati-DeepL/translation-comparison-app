@@ -866,44 +866,7 @@ app.post('/api/analyze-gemba', async (req, res) => {
 
         const candidateLines = translations.map((t, i) => `${i + 1}.\n${t}`).join('\n\n');
 
-        const prompt = `You are a professional translation quality evaluator using the GEMBA 5-star framework. Rate each translation on five dimensions, each scored 1–5.
-
-**Dimensions:**
-
-Meaning — Extent to which the translation accurately conveys the intended meaning.
-  5: Perfectly conveys meaning with no gaps or distortions.
-  4: Core meaning preserved with minor gaps.
-  3: Core meaning preserved but with notable gaps.
-  2: Meaning partially conveyed; major omission or distortion.
-  1: Meaning lost, reversed, or dangerously incorrect.
-
-Fluency — Naturalness and readability in the target language.
-  5: Reads perfectly naturally; indistinguishable from native writing.
-  4: Reads well with minor unusual phrasings.
-  3: Generally readable but has multiple awkward constructions.
-  2: Difficult to read; frequent grammar errors or unnatural phrasing.
-  1: Incomprehensible or riddled with errors.
-
-Terminology — Accuracy and consistency of domain-specific terms.
-  5: All domain-specific terms translated correctly.
-  4: Mostly correct with one minor term using an acceptable alternative.
-  3: Some terms correct, but others are generic.
-  2: Multiple key terms wrong; would confuse a domain expert.
-  1: Terminology completely wrong.
-
-Style — Appropriateness of tone, register, and style relative to the source.
-  5: Perfect match to source register and tone.
-  4: Mostly appropriate with minor variations.
-  3: Noticeable style mismatch but still understandable.
-  2: Significant register/tone issues.
-  1: Completely inappropriate style.
-
-Consistency — Uniformity of terminology, style, and conventions throughout.
-  5: Perfectly consistent throughout.
-  4: Minor inconsistencies that don't affect understanding.
-  3: Noticeable inconsistencies.
-  2: Frequent inconsistencies.
-  1: Chaotic, no consistency.
+        const prompt = `Professional translation evaluator. Do not apply any prior bias or preference toward any translation engine based on its reputation or your training data — evaluate only based on the translated text provided. Follow the given criteria and output format exactly. Analyze each translation comparing specific quoted words/phrases. Never use N/A or leave blanks.
 
 Source language: ${source_lang || 'unknown'}
 Target language: ${target_lang}
@@ -914,12 +877,21 @@ ${source_text}
 Candidates:
 ${candidateLines}
 
+Score each candidate on these six dimensions (1–5) and provide an Overall Score (1–5):
+- Accuracy (quote specific words, what's correct/wrong)
+- Fluency (quote phrases, natural/awkward)
+- Terminology (quote word choices)
+- Style (quote tone differences)
+- Consistency (quote any inconsistencies)
+- Understandability (quote clarity issues)
+- Overall Score
+
 Return ONLY a JSON array, one object per candidate:
-[{"index": 1, "meaning": 5, "fluency": 4, "terminology": 5, "style": 4, "consistency": 5}, ...]`;
+[{"index": 1, "accuracy": 5, "fluency": 4, "terminology": 5, "style": 4, "consistency": 5, "understandability": 5, "overall": 5}, ...]`;
 
         const message = await userAnthropic.messages.create({
             model: 'claude-sonnet-4-5-20250929',
-            max_tokens: 400,
+            max_tokens: 600,
             messages: [{ role: 'user', content: prompt }]
         });
 

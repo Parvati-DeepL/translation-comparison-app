@@ -537,8 +537,8 @@
         // ─── GEMBA rendering ─────────────────────────────────────────────────────
 
         function renderGemba(scores, allEngines, mapping, labelColors) {
-            const dims = ['meaning', 'fluency', 'terminology', 'style', 'consistency'];
-            const dimLabels = { meaning: 'Meaning', fluency: 'Fluency', terminology: 'Terminology', style: 'Style', consistency: 'Consistency' };
+            const dims = ['accuracy', 'fluency', 'terminology', 'style', 'consistency', 'understandability', 'overall'];
+            const dimLabels = { accuracy: 'Accuracy', fluency: 'Fluency', terminology: 'Terminology', style: 'Style', consistency: 'Consistency', understandability: 'Understandability', overall: 'Overall' };
             const engineToLabel = Object.fromEntries(Object.entries(mapping).map(([l, e]) => [e, l]));
 
             const scoreColor = s => s >= 4 ? '#2e7d32' : s === 3 ? '#f57f17' : '#b71c1c';
