@@ -475,7 +475,7 @@ app.post('/api/translate-and-analyze', async (req, res) => {
                     },
                     body: JSON.stringify({
                         model: 'gpt-5',
-                        max_completion_tokens: 500,
+                        max_completion_tokens: 2000,
                         messages: [{
                             role: 'user',
                             content: `Translate the following text to ${chatgptTargetLang}. Provide ONLY the translation, no explanation or additional text:\n\n${text}`
@@ -791,7 +791,7 @@ async function callProviderAPI(provider, text, sourceLang, targetLang, options =
                 },
                 body: JSON.stringify({
                     model: 'gpt-5',
-                    max_completion_tokens: 500,
+                    max_completion_tokens: 2000,
                     messages: [{
                         role: 'user',
                         content: `Translate the following text to ${targetLangName}. Provide ONLY the translation, no explanation or additional text:\n\n${text}`
