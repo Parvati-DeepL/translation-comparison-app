@@ -209,9 +209,11 @@ app.post('/api/translate/chatgpt', async (req, res) => {
                 latency: latency
             });
         } else {
+            console.error('OpenAI API error:', JSON.stringify(data));
             res.status(response.status).json({ error: data.error?.message || 'ChatGPT translation failed' });
         }
     } catch (error) {
+        console.error('ChatGPT endpoint error:', error.message);
         res.status(500).json({ error: error.message });
     }
 });
