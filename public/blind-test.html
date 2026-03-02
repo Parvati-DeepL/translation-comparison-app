@@ -503,33 +503,70 @@ async function generateTranslations() {
   generateBtn.disabled = true;
   generateBtn.textContent = 'Translating...';
 
-  document.getElementById('eval-content').innerHTML = '<div class="loading">Generating translations from DeepL, Google Translate, ChatGPT, and Azure Translator...</div>';
+  const loadingEl = document.createElement('div');
+  loadingEl.className = 'loading';
+  loadingEl.innerHTML = `
+    <p id="loading-status">Contacting translation engines...</p>
+    <div style="margin-top:12px;background:#e5e7eb;border-radius:8px;height:8px;width:100%;max-width:400px;margin-left:auto;margin-right:auto">
+      <div id="loading-bar" style="height:8px;border-radius:8px;background:var(--dui-color-blue-500);width:0%;transition:width 0.4s ease"></div>
+    </div>
+    <p id="loading-detail" style="font-size:13px;color:#6b7280;margin-top:8px"></p>
+  `;
+  document.getElementById('eval-content').innerHTML = '';
+  document.getElementById('eval-content').appendChild(loadingEl);
   switchPanel('evaluate');
 
   const apiKeys = getApiKeys();
 
+  function updateProgress(done, total, message, detail) {
+    const pct = Math.round((done / total) * 100);
+    document.getElementById('loading-bar').style.width = pct + '%';
+    if (message) document.getElementById('loading-status').textContent = message;
+    if (detail !== undefined) document.getElementById('loading-detail').textContent = detail;
+  }
+
+  let completed = 0;
+  const total = 4;
+
+  function trackEngine(promise, name) {
+    return promise.then(r => {
+      completed++;
+      updateProgress(completed, total, `${completed} of ${total} engines done...`, `✓ ${name} complete`);
+      return r;
+    }).catch(err => {
+      completed++;
+      updateProgress(completed, total, `${completed} of ${total} engines done...`, `✗ ${name} failed`);
+      return { error: err.message };
+    });
+  }
+
   try {
+    updateProgress(0, total, 'Contacting translation engines...', 'Waiting for DeepL, Google, ChatGPT, Azure...');
+
     const [deeplResult, googleResult, chatgptResult, azureResult] = await Promise.all([
-      fetch(`${API_BASE}/translate/deepl`, {
+      trackEngine(fetch(`${API_BASE}/translate/deepl`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-DeepL-API-Key': apiKeys.deepl },
         body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
-      }).then(r => r.json()),
-      fetch(`${API_BASE}/translate/google`, {
+      }).then(r => r.json()), 'DeepL'),
+      trackEngine(fetch(`${API_BASE}/translate/google`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Google-API-Key': apiKeys.google },
         body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
-      }).then(r => r.json()),
-      fetch(`${API_BASE}/translate/chatgpt`, {
+      }).then(r => r.json()), 'Google Translate'),
+      trackEngine(Promise.race([
+        fetch(`${API_BASE}/translate/chatgpt`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-OpenAI-API-Key': apiKeys.openai },
+          body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
+        }).then(r => r.json()),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('ChatGPT timed out after 60s')), 60000))
+      ]), 'ChatGPT'),
+      trackEngine(fetch(`${API_BASE}/translate/azure`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-OpenAI-API-Key': apiKeys.openai },
+        headers: { 'Content-Type': 'application/json', 'X-Azure-API-Key': apiKeys.azure },
         body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
-      }).then(r => r.json()),
-      fetch(`${API_BASE}/translate/azure`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
-      }).then(r => r.json())
+      }).then(r => r.json()), 'Azure Translator'),
     ]);
 
     state.translations['DeepL'] = deeplResult.translation || 'Translation failed';
