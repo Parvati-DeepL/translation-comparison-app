@@ -3,12 +3,14 @@ const express = require('express');
 const cors = require('cors');
 const fetch = require('node-fetch');
 const Anthropic = require('@anthropic-ai/sdk');
+const { getSampleText, generateLargeText } = require('./utils/sample-text-generator');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
 
 app.use(cors());
 app.use(express.json());
+app.get('/', (req, res) => res.redirect('/home.html'));
 app.use(express.static('public'));
 
 const DEEPL_API_KEY = process.env.DEEPL_API_KEY;
@@ -17,6 +19,25 @@ const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 
 const anthropic = new Anthropic({
     apiKey: ANTHROPIC_API_KEY
+});
+
+// Sample text endpoint
+app.get('/api/sample-text/:type', async (req, res) => {
+    try {
+        const { type } = req.params;
+        const { large, tagHandling } = req.query;
+
+        let text;
+        if (large === 'true') {
+            text = await generateLargeText(type, tagHandling || null);
+        } else {
+            text = getSampleText(type);
+        }
+
+        res.json({ text, type });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
 });
 
 // DeepL Translation
