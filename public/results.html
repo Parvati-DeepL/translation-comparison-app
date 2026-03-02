@@ -316,6 +316,15 @@
             .then(r => r.json())
             .then(result => {
                 if (result.error) throw new Error(result.error);
+
+                // DEBUG: show raw mapping and scores so we can verify correctness
+                const debugLines = allEngines.map((e, i) =>
+                    `Position ${i+1}: ${e.engine} → score: ${JSON.stringify(result.scores[i])}`
+                ).join('\n');
+                document.getElementById('gembaBody').insertAdjacentHTML('beforeend',
+                    `<pre style="background:#f0f0f0;padding:12px;font-size:11px;border-radius:6px;margin-top:12px;white-space:pre-wrap;">[DEBUG] allEngines order + raw scores:\n${debugLines}</pre>`
+                );
+
                 renderGemba(result.scores, allEngines, mapping, labelColors);
             })
             .catch(err => {
