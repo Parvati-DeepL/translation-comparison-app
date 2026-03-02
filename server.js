@@ -191,7 +191,7 @@ app.post('/api/translate/chatgpt', async (req, res) => {
             },
             body: JSON.stringify({
                 model: 'gpt-5',
-                max_completion_tokens: 500,
+                max_completion_tokens: 2000,
                 messages: [{
                     role: 'user',
                     content: `Translate the following text to ${targetLangName}. Provide ONLY the translation, no explanation or additional text:\n\n${text}`
@@ -202,11 +202,13 @@ app.post('/api/translate/chatgpt', async (req, res) => {
         const data = await response.json();
         const latency = Number((process.hrtime.bigint() - start) / 1000000n); // Convert nanoseconds to milliseconds
 
-        console.log('OpenAI response status:', response.status, 'latency:', latency + 'ms', 'has choices:', !!data.choices, 'content:', data.choices?.[0]?.message?.content?.slice(0, 100));
+        const choice = data.choices?.[0];
+        console.log('OpenAI response status:', response.status, 'latency:', latency + 'ms', 'finish_reason:', choice?.finish_reason, 'content:', choice?.message?.content?.slice(0, 100), 'refusal:', choice?.message?.refusal);
 
         if (response.ok && data.choices) {
+            const content = choice?.message?.content || choice?.message?.refusal || '';
             res.json({
-                translation: data.choices[0].message.content.trim(),
+                translation: content.trim(),
                 detected_source: source_lang || 'auto',
                 model: data.model,
                 tokens: data.usage?.total_tokens,
