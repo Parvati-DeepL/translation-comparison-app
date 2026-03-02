@@ -302,6 +302,8 @@
             const { data, anthropicKey, allEngines, mapping, labelColors } = setup;
 
             document.getElementById('gembaSection').style.display = 'block';
+            document.getElementById('gembaBody').innerHTML =
+                `<div style="display:flex;align-items:center;gap:8px;color:var(--dui-color-gray-500);font-size:13px;padding:20px 0;"><span class="spinner"></span> Rating translations…</div>`;
 
             fetch(`${API_BASE}/analyze-gemba`, {
                 method: 'POST',
@@ -318,14 +320,6 @@
                 if (result.error) throw new Error(result.error);
 
                 renderGemba(result.scores, allEngines, mapping, labelColors);
-
-                // DEBUG: insert AFTER renderGemba (which uses innerHTML=)
-                const debugLines = allEngines.map((e, i) =>
-                    `Position ${i+1}: ${e.engine} → score: ${JSON.stringify(result.scores[i])}`
-                ).join('\n');
-                document.getElementById('gembaBody').insertAdjacentHTML('beforeend',
-                    `<pre style="background:#f0f0f0;padding:12px;font-size:11px;border-radius:6px;margin-top:12px;white-space:pre-wrap;">[DEBUG] allEngines order + raw scores:\n${debugLines}</pre>`
-                );
             })
             .catch(err => {
                 document.getElementById('gembaBody').innerHTML =
@@ -342,7 +336,17 @@
 
             document.getElementById('pairwiseSection').style.display = 'block';
 
+            // Clear previous run — pair card IDs are label-based (pair-AB etc) so
+            // leaving old cards causes the next run's results to overwrite them
+            document.getElementById('pairGrid').innerHTML = '';
+            document.getElementById('pairwiseSummarySection').style.display = 'none';
+            document.getElementById('pairwiseSummaryBody').innerHTML = '';
+            document.getElementById('overallProgressBar').style.width = '0%';
+            document.getElementById('progressLabel').textContent = '';
+            document.getElementById('progressPct').textContent = '';
+
             const mappingList = document.getElementById('mappingList');
+            mappingList.innerHTML = '';
             labels.forEach(label => {
                 const c = labelColors[label];
                 mappingList.innerHTML += `<span style="background:${c}20;border:1px solid ${c};color:${c};padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600;">${label} = ${mapping[label]}</span>`;
@@ -364,6 +368,8 @@
             const { data, anthropicKey, allEngines, labelColors, mapping } = setup;
 
             document.getElementById('rankingSection').style.display = 'block';
+            document.getElementById('rankingBody').innerHTML =
+                `<div style="display:flex;align-items:center;gap:8px;color:var(--dui-color-gray-500);font-size:13px;"><span class="spinner"></span> Scoring translations…</div>`;
 
             runRankingAnalysis(allEngines, mapping, labelColors, anthropicKey, data);
         }
