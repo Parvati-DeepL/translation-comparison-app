@@ -157,6 +157,8 @@ app.post('/api/translate/chatgpt', async (req, res) => {
         const { text, target_lang, source_lang } = req.body;
         const openaiKey = req.headers['x-openai-api-key'];
 
+        console.log('ChatGPT request received, key present:', !!openaiKey);
+
         if (!openaiKey) {
             return res.status(400).json({ error: 'OpenAI API key required in X-OpenAI-API-Key header' });
         }
@@ -199,6 +201,8 @@ app.post('/api/translate/chatgpt', async (req, res) => {
 
         const data = await response.json();
         const latency = Number((process.hrtime.bigint() - start) / 1000000n); // Convert nanoseconds to milliseconds
+
+        console.log('OpenAI response status:', response.status, 'latency:', latency + 'ms', 'has choices:', !!data.choices);
 
         if (response.ok && data.choices) {
             res.json({
