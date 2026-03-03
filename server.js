@@ -891,7 +891,7 @@ Return ONLY a JSON array with exactly ${translations.length} objects. Each objec
 
         const message = await userAnthropic.messages.create({
             model: 'claude-sonnet-4-5-20250929',
-            max_tokens: 600,
+            max_tokens: 1200,
             messages: [{ role: 'user', content: prompt }]
         });
 
