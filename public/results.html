@@ -248,6 +248,7 @@
                 chatgptTranslation: data.chatgpt,
                 azureTranslation: data.azure
             };
+
         }
 
         // ─── Shuffle (Fisher-Yates) ────────────────────────────────────────────────
@@ -278,6 +279,7 @@
                 return null;
             }
 
+            // Shuffle on every call — each analysis gets its own independent random order
             const allEngines = shuffleEngines(
                 [
                     { engine: 'DeepL',            text: data.deepl   },
@@ -289,6 +291,7 @@
 
             const labels      = ['A', 'B', 'C', 'D'].slice(0, allEngines.length);
             const labelColors = { A: '#42A2FF', B: '#8878FF', C: '#50B432', D: '#0078d4' };
+            // mapping[label] = engine name — built from the shuffled order
             const mapping     = Object.fromEntries(labels.map((l, i) => [l, allEngines[i].engine]));
 
             return { data, anthropicKey, allEngines, labels, labelColors, mapping };
@@ -318,16 +321,8 @@
             .then(r => r.json())
             .then(result => {
                 if (result.error) throw new Error(result.error);
-
-                // Build engineScores using explicit index (mirrors analyze-rank approach)
-                // Robust even if Claude returns objects out of order
-                const engineScores = {};
-                result.scores.forEach(s => {
-                    const engine = allEngines[s.index - 1];
-                    if (engine) engineScores[engine.engine] = s;
-                });
-
-                renderGemba(engineScores, mapping, labelColors);
+                // scores[i] corresponds to allEngines[i] — server sorts by index before returning
+                renderGemba(result.scores, allEngines, mapping, labelColors);
             })
             .catch(err => {
                 document.getElementById('gembaBody').innerHTML =
@@ -559,7 +554,7 @@
 
         // ─── GEMBA rendering ─────────────────────────────────────────────────────
 
-        function renderGemba(engineScores, mapping, labelColors) {
+        function renderGemba(scores, allEngines, mapping, labelColors) {
             const dims = [
                 { key: 'accuracy',          label: 'Accuracy',          desc: 'Meaning preservation' },
                 { key: 'fluency',           label: 'Fluency',           desc: 'Natural reading & grammar' },
@@ -569,8 +564,8 @@
                 { key: 'understandability', label: 'Understandability', desc: 'Reader comprehension' },
             ];
 
-            // engineScores built upstream using explicit index from Claude — same approach as analyze-rank
-            // labels = ['A','B',...] in order; mapping[lbl] = engine name
+            // scores[i] corresponds to allEngines[i] — same shuffled order sent to server
+            // labels[i] maps to allEngines[i], so scores[i] is the score for column labels[i]
             const labels = Object.keys(mapping);
 
             // Color-coded score badge — highest in each row gets bold border
@@ -593,12 +588,8 @@
                 return `<th style="text-align:center;padding:10px 12px;font-weight:600;color:${c};">${lbl}</th>`;
             }).join('');
 
-            // One row per dimension — look up score via engine name, not index
             const rows = dims.map(({ key, label, desc }) => {
-                const cellScores = labels.map(lbl => {
-                    const s = engineScores[mapping[lbl]];
-                    return s ? (s[key] || 0) : 0;
-                });
+                const cellScores = labels.map((lbl, i) => scores[i] ? (scores[i][key] || 0) : 0);
                 const maxScore = Math.max(...cellScores);
                 const cells = cellScores.map(s =>
                     `<td style="text-align:center;padding:10px 12px;">${formatScore(s, s === maxScore)}</td>`
@@ -612,11 +603,7 @@
                 </tr>`;
             }).join('');
 
-            // Overall score row
-            const overallScores = labels.map(lbl => {
-                const s = engineScores[mapping[lbl]];
-                return s ? (s.overall || 0) : 0;
-            });
+            const overallScores = labels.map((lbl, i) => scores[i] ? (scores[i].overall || 0) : 0);
             const overallRow = `
                 <tr style="background:var(--dui-color-gray-50);border-top:2px solid var(--dui-color-gray-300);">
                     <td style="padding:10px 12px;">

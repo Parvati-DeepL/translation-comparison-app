@@ -899,7 +899,9 @@ Return ONLY a JSON array with exactly ${translations.length} objects. Each objec
         const jsonMatch = text.match(/\[[\s\S]*\]/);
         if (!jsonMatch) throw new Error('Invalid GEMBA response from Claude');
 
-        res.json({ scores: JSON.parse(jsonMatch[0]) });
+        // Sort by index so client receives a clean positional array: scores[0] = candidate 1, etc.
+        const scores = JSON.parse(jsonMatch[0]).sort((a, b) => a.index - b.index);
+        res.json({ scores });
     } catch (error) {
         console.error('GEMBA analysis error:', error);
         res.status(500).json({ error: error.message });
@@ -942,11 +944,20 @@ app.post('/api/analyze-pair', async (req, res) => {
 
         const response = message.content[0].text.trim().toLowerCase();
 
-        // Correct for swap — map positional result back to a/b identity
+        // Correct for swap — map positional result back to a/b identity.
+        // Accept common variants like "a", "b", "translation a", "translation_a", "tie".
+        const normalized = response.replace(/[`"']/g, '').replace(/\s+/g, ' ').trim();
+
         let winner;
-        if (response.includes('translation_a'))      winner = swap ? 'b' : 'a';
-        else if (response.includes('translation_b')) winner = swap ? 'a' : 'b';
-        else                                         winner = 'tie';
+        if (/^tie$/.test(normalized)) {
+            winner = 'tie';
+        } else if (/^(translation[_\s-]*a|a)$/.test(normalized)) {
+            winner = swap ? 'b' : 'a';
+        } else if (/^(translation[_\s-]*b|b)$/.test(normalized)) {
+            winner = swap ? 'a' : 'b';
+        } else {
+            winner = 'tie';
+        }
 
         res.json({ winner });
     } catch (error) {
