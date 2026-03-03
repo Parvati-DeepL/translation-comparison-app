@@ -189,7 +189,7 @@ app.post('/api/translate/chatgpt', async (req, res) => {
             },
             body: JSON.stringify({
                 model: 'gpt-5',
-                max_completion_tokens: 2000,
+                max_completion_tokens: 8000,
                 messages: [{
                     role: 'user',
                     content: `Translate the following text to ${targetLangName}. Provide ONLY the translation, no explanation or additional text:\n\n${text}`
