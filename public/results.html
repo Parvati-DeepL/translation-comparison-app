@@ -319,7 +319,15 @@
             .then(result => {
                 if (result.error) throw new Error(result.error);
 
-                renderGemba(result.scores, allEngines, mapping, labelColors);
+                // Build engineScores using explicit index (mirrors analyze-rank approach)
+                // Robust even if Claude returns objects out of order
+                const engineScores = {};
+                result.scores.forEach(s => {
+                    const engine = allEngines[s.index - 1];
+                    if (engine) engineScores[engine.engine] = s;
+                });
+
+                renderGemba(engineScores, mapping, labelColors);
             })
             .catch(err => {
                 document.getElementById('gembaBody').innerHTML =
@@ -551,7 +559,7 @@
 
         // ─── GEMBA rendering ─────────────────────────────────────────────────────
 
-        function renderGemba(scores, allEngines, mapping, labelColors) {
+        function renderGemba(engineScores, mapping, labelColors) {
             const dims = [
                 { key: 'accuracy',          label: 'Accuracy',          desc: 'Meaning preservation' },
                 { key: 'fluency',           label: 'Fluency',           desc: 'Natural reading & grammar' },
@@ -561,13 +569,7 @@
                 { key: 'understandability', label: 'Understandability', desc: 'Reader comprehension' },
             ];
 
-            // scores[i] corresponds to allEngines[i] — no index matching needed,
-            // Claude returns them in candidate order (same order as translations were sent)
-            const engineScores = {};
-            allEngines.forEach((e, i) => {
-                if (scores[i]) engineScores[e.engine] = scores[i];
-            });
-
+            // engineScores built upstream using explicit index from Claude — same approach as analyze-rank
             // labels = ['A','B',...] in order; mapping[lbl] = engine name
             const labels = Object.keys(mapping);
 
