@@ -26,6 +26,7 @@ const AZURE_API_KEY = process.env.AZURE_API_KEY;
 
 const batchJobs = new Map();
 const batchSSEClients = new Map();
+
 //language codes
 function normalizeDeepLSourceLang(lang) {
     if (!lang) return undefined;
@@ -43,7 +44,6 @@ function mapToAzureLangCode(lang) {
     return azureMap[lang] || lang.toLowerCase();
 }
 
-//shuffle/randomize
 function fisherYatesShuffle(arr) {
     const shuffled = [...arr];
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -252,7 +252,9 @@ app.post('/api/export-csv', async (req, res) => {
     }
 });
 
-// Shuffle — returns a randomised order and label mapping for blind analysis
+// Shuffle — returns randomised texts, a label→engine mapping, and orderedLabels
+// orderedLabels[i] tells you which label corresponds to ordered[i], so Claude's
+// 1-based index can be correctly mapped back to the right engine.
 app.post('/api/shuffle', (req, res) => {
     try {
         const { translations } = req.body;
@@ -265,10 +267,14 @@ app.post('/api/shuffle', (req, res) => {
         ].filter(e => e.text && e.text.trim().length > 0));
 
         const labels = ['A', 'B', 'C', 'D'].slice(0, engines.length);
-        const mapping = Object.fromEntries(labels.map((l, i) => [l, engines[i].engine]));
-        const ordered = engines.map(e => e.text);
 
-        res.json({ ordered, mapping });
+        // mapping:       label  → engine name  (for display)
+        // orderedLabels: index  → label         (to decode Claude's 1-based scores)
+        const mapping       = Object.fromEntries(labels.map((l, i) => [l, engines[i].engine]));
+        const orderedLabels = labels;                          // labels[i] matches ordered[i]
+        const ordered       = engines.map(e => e.text);
+
+        res.json({ ordered, mapping, orderedLabels });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -665,7 +671,7 @@ async function callProviderAPI(provider, text, sourceLang, targetLang, options =
 
     throw new Error(`Unknown provider: ${provider}`);
 }
-//batch translation  
+
 function broadcastToJobClients(jobId, eventType, data) {
     const clients = batchSSEClients.get(jobId);
     if (!clients || clients.length === 0) return;
@@ -711,7 +717,7 @@ async function processBatchJob(jobId) {
         broadcastToJobClients(jobId, 'error', { message: error.message });
     }
 }
-//batch translation endpoint
+
 app.post('/api/batch/start', async (req, res) => {
     try {
         const { text, sourceLanguage, targetLanguages, providers, segmentationMethod, concurrency, tagHandling, gates } = req.body;

@@ -28,11 +28,7 @@
     margin-bottom: 30px;
     line-height: 1.6;
   }
-  .info-banner strong {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 16px;
-  }
+  .info-banner strong { display: block; margin-bottom: 8px; font-size: 16px; }
 
   .translation-card {
     background: white;
@@ -41,10 +37,7 @@
     border: 3px solid #e5e7eb;
     margin-bottom: 20px;
   }
-  .translation-card.scored {
-    border-color: #4ade80;
-    background: #dcfce7;
-  }
+  .translation-card.scored { border-color: #4ade80; background: #dcfce7; }
 
   .translation-label {
     font-size: 14px;
@@ -63,11 +56,7 @@
     font-size: 10px;
     font-weight: 700;
   }
-
-  .scored-tag {
-    color: #16a34a;
-    font-size: 12px;
-  }
+  .scored-tag { color: #16a34a; font-size: 12px; }
 
   .translation-text {
     font-size: 16px;
@@ -79,55 +68,24 @@
     min-height: 80px;
   }
 
-  .criteria-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
+  .criteria-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .criterion { display: flex; align-items: center; gap: 10px; }
+  .criterion-name { font-size: 12px; font-weight: 600; min-width: 100px; }
 
-  .criterion {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .criterion-name {
-    font-size: 12px;
-    font-weight: 600;
-    min-width: 100px;
-  }
-
-  .stars {
-    display: flex;
-    gap: 4px;
-  }
-
+  .stars { display: flex; gap: 4px; }
   .star {
-    width: 28px;
-    height: 28px;
+    width: 28px; height: 28px;
     border-radius: 6px;
     border: 2px solid #d1d5db;
     background: white;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
     color: #9ca3af;
     transition: all 0.2s;
   }
-  .star:hover {
-    border-color: #3b82f6;
-    color: #2563eb;
-    background: #dbeafe;
-    transform: scale(1.1);
-  }
-  .star.active {
-    background: #3b82f6;
-    color: white;
-    border-color: #2563eb;
-  }
+  .star:hover { border-color: #3b82f6; color: #2563eb; background: #dbeafe; transform: scale(1.1); }
+  .star.active { background: #3b82f6; color: white; border-color: #2563eb; }
 
   .eval-source {
     background: #f9fafb;
@@ -136,20 +94,12 @@
     margin-bottom: 30px;
     border-left: 4px solid #3b82f6;
   }
-
   .eval-source-label {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #2563eb;
-    margin-bottom: 8px;
+    font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: #2563eb; margin-bottom: 8px;
   }
-
-  .eval-source-text {
-    font-size: 16px;
-    line-height: 1.6;
-  }
+  .eval-source-text { font-size: 16px; line-height: 1.6; }
 
   .results-grid {
     display: grid;
@@ -159,146 +109,50 @@
   }
 
   .result-card {
-    background: white;
-    border-radius: 12px;
-    padding: 24px;
-    border: 3px solid #e5e7eb;
-    text-align: center;
+    background: white; border-radius: 12px;
+    padding: 24px; border: 3px solid #e5e7eb; text-align: center;
   }
-  .result-card.winner {
-    border-color: #4ade80;
-    background: #dcfce7;
-  }
-
+  .result-card.winner { border-color: #4ade80; background: #dcfce7; }
   .result-engine {
-    font-size: 14px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #6b7280;
-    margin-bottom: 12px;
+    font-size: 14px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: #6b7280; margin-bottom: 12px;
   }
-  .result-card.winner .result-engine {
-    color: #16a34a;
-  }
+  .result-card.winner .result-engine { color: #16a34a; }
+  .result-score { font-size: 48px; font-weight: 700; margin-bottom: 8px; }
+  .result-card.winner .result-score::after { content: ' ★'; font-size: 24px; color: #22c55e; }
+  .result-detail { font-size: 13px; color: #6b7280; }
 
-  .result-score {
-    font-size: 48px;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-  .result-card.winner .result-score::after {
-    content: ' ★';
-    font-size: 24px;
-    color: #22c55e;
-  }
+  .result-bar-row { display: flex; align-items: center; margin: 8px 0; }
+  .result-bar-label { font-size: 10px; width: 80px; text-align: right; margin-right: 8px; font-weight: 600; }
+  .result-bar-track { flex: 1; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+  .result-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+  .result-bar-val { font-size: 11px; font-weight: 700; width: 30px; text-align: right; margin-left: 6px; }
 
-  .result-detail {
-    font-size: 13px;
-    color: #6b7280;
-  }
+  .btn-group { display: flex; gap: 15px; justify-content: center; margin-top: 30px; }
+  .btn-secondary { background: #e5e7eb; color: #1f2937; }
+  .btn-secondary:hover { background: #d1d5db; }
 
-  .result-bar-row {
-    display: flex;
-    align-items: center;
-    margin: 8px 0;
-  }
-
-  .result-bar-label {
-    font-size: 10px;
-    width: 80px;
-    text-align: right;
-    margin-right: 8px;
-    font-weight: 600;
-  }
-
-  .result-bar-track {
-    flex: 1;
-    height: 8px;
-    background: #e5e7eb;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  .result-bar-fill {
-    height: 100%;
-    border-radius: 4px;
-    transition: width 0.4s;
-  }
-
-  .result-bar-val {
-    font-size: 11px;
-    font-weight: 700;
-    width: 30px;
-    text-align: right;
-    margin-left: 6px;
-  }
-
-  .btn-group {
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-    margin-top: 30px;
-  }
-
-  .btn-secondary {
-    background: #e5e7eb;
-    color: #1f2937;
-  }
-
-  .btn-secondary:hover {
-    background: #d1d5db;
-  }
-
-  .loading {
-    text-align: center;
-    padding: 40px;
-    color: #6b7280;
-    font-size: 16px;
-  }
+  .loading { text-align: center; padding: 40px; color: #6b7280; font-size: 16px; }
 
   .reveal-section {
-    background: #fef3c7;
-    padding: 25px;
-    border-radius: 12px;
-    margin-top: 30px;
+    background: #fef3c7; padding: 25px;
+    border-radius: 12px; margin-top: 30px;
     border-left: 4px solid #fbbf24;
   }
+  .reveal-section h2 { margin-bottom: 20px; font-size: 24px; }
+  .reveal-item { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 2px solid #e5e7eb; }
+  .reveal-item:last-child { border-bottom: none; }
+  .reveal-label { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .reveal-text { font-size: 14px; background: white; padding: 12px; border-radius: 8px; line-height: 1.6; }
 
-  .reveal-section h2 {
-    margin-bottom: 20px;
-    font-size: 24px;
+  .error-banner {
+    background: #fee2e2; border: 1px solid #fca5a5;
+    border-radius: 8px; padding: 12px 16px;
+    margin-bottom: 12px; font-size: 13px; color: #991b1b;
   }
 
-  .reveal-item {
-    margin-bottom: 16px;
-    padding-bottom: 16px;
-    border-bottom: 2px solid #e5e7eb;
-  }
-
-  .reveal-item:last-child {
-    border-bottom: none;
-  }
-
-  .reveal-label {
-    font-size: 14px;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-
-  .reveal-text {
-    font-size: 14px;
-    background: white;
-    padding: 12px;
-    border-radius: 8px;
-    line-height: 1.6;
-  }
-
-  @media (max-width: 768px) {
-    .criteria-grid {
-      grid-template-columns: 1fr;
-    }
-  }
+  @media (max-width: 768px) { .criteria-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -457,41 +311,69 @@
 <script>
 const API_BASE = '/api';
 
-function getApiKeys() {
-  const saved = localStorage.getItem('apiKeys');
-  return saved ? JSON.parse(saved) : {};
-}
 const CRITERIA = ['accuracy', 'fluency', 'terminology', 'style', 'consistency'];
 const CRITERIA_LABELS = {
-  accuracy: 'Accuracy',
-  fluency: 'Fluency',
-  terminology: 'Terminology',
-  style: 'Style',
-  consistency: 'Consistency',
+  accuracy: 'Accuracy', fluency: 'Fluency', terminology: 'Terminology',
+  style: 'Style', consistency: 'Consistency',
 };
 const BLIND_LABELS = ['Translation A', 'Translation B', 'Translation C', 'Translation D'];
 const COLORS = ['#42A2FF', '#8878FF', '#50B432', '#0078d4'];
 const ENGINES = ['DeepL', 'Google Translate', 'ChatGPT', 'Azure Translator'];
 
 let state = {
-  sourceText: '',
-  sourceLang: '',
-  targetLang: '',
-  translations: {},
-  blindMap: {},
-  scores: {},
-  latencies: {},
+  sourceText: '', sourceLang: '', targetLang: '',
+  translations: {}, blindMap: {}, scores: {}, latencies: {},
 };
+
+function getApiKeys() {
+  try {
+    const saved = localStorage.getItem('apiKeys');
+    return saved ? JSON.parse(saved) : {};
+  } catch { return {}; }
+}
+
+// Always resolves — never throws. Returns parsed JSON or an error object.
+async function safeFetch(url, options) {
+  try {
+    const res = await fetch(url, options);
+    const json = await res.json();
+    return res.ok ? json : { ...json, _failed: true };
+  } catch (err) {
+    return { error: err.message, _failed: true };
+  }
+}
+
+// ── Generate Sample Text ─────────────────────────────────────────────────────
+
+async function generateSampleText() {
+  const btn = document.getElementById('generate-sample-btn');
+  const type = document.getElementById('sample-text-type').value;
+  btn.disabled = true;
+  btn.textContent = 'Generating...';
+  try {
+    const res = await fetch(`${API_BASE}/sample-text/${encodeURIComponent(type)}`);
+    const data = await res.json();
+    if (res.ok && data.text) {
+      document.getElementById('sourceText').value = data.text;
+    } else {
+      alert('Could not generate sample: ' + (data.error || 'Unknown error'));
+    }
+  } catch (err) {
+    alert('Error generating sample: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Generate Sample';
+  }
+}
+
+// ── Generate Translations ────────────────────────────────────────────────────
 
 async function generateTranslations() {
   const sourceText = document.getElementById('sourceText').value.trim();
-  const sourceLang = document.getElementById('sourceLang').value;
+  const sourceLang = document.getElementById('sourceLang').value || null; // null = auto-detect
   const targetLang = document.getElementById('targetLang').value;
 
-  if (!sourceText) {
-    alert('Please enter text to translate');
-    return;
-  }
+  if (!sourceText) { alert('Please enter text to translate'); return; }
 
   state.sourceText = sourceText;
   state.sourceLang = sourceLang;
@@ -503,103 +385,120 @@ async function generateTranslations() {
   generateBtn.disabled = true;
   generateBtn.textContent = 'Translating...';
 
-  const loadingEl = document.createElement('div');
-  loadingEl.className = 'loading';
-  loadingEl.innerHTML = `
-    <p id="loading-status">Contacting translation engines...</p>
-    <div style="margin-top:12px;background:#e5e7eb;border-radius:8px;height:8px;width:100%;max-width:400px;margin-left:auto;margin-right:auto">
-      <div id="loading-bar" style="height:8px;border-radius:8px;background:var(--dui-color-blue-500);width:0%;transition:width 0.4s ease"></div>
-    </div>
-    <p id="loading-detail" style="font-size:13px;color:#6b7280;margin-top:8px"></p>
-  `;
-  document.getElementById('eval-content').innerHTML = '';
-  document.getElementById('eval-content').appendChild(loadingEl);
   switchPanel('evaluate');
+  document.getElementById('eval-content').innerHTML = `
+    <div class="loading">
+      <p id="loading-status">Contacting translation engines…</p>
+      <div style="margin-top:12px;background:#e5e7eb;border-radius:8px;height:8px;width:100%;max-width:400px;margin-left:auto;margin-right:auto;">
+        <div id="loading-bar" style="height:8px;border-radius:8px;background:var(--dui-color-blue-500);width:0%;transition:width 0.4s ease;"></div>
+      </div>
+      <p id="loading-detail" style="font-size:13px;color:#6b7280;margin-top:8px;"></p>
+    </div>
+  `;
 
   const apiKeys = getApiKeys();
+  let done = 0;
 
-  function updateProgress(done, total, message, detail) {
-    const pct = Math.round((done / total) * 100);
-    document.getElementById('loading-bar').style.width = pct + '%';
-    if (message) document.getElementById('loading-status').textContent = message;
-    if (detail !== undefined) document.getElementById('loading-detail').textContent = detail;
+  function tick(engineName, failed) {
+    done++;
+    const pct = Math.round((done / 4) * 100);
+    const bar = document.getElementById('loading-bar');
+    const det = document.getElementById('loading-detail');
+    if (bar) bar.style.width = pct + '%';
+    if (det) det.textContent = (failed ? '✗' : '✓') + ' ' + engineName;
   }
 
-  let completed = 0;
-  const total = 4;
+  const body = (extra = {}) => JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang, ...extra });
+  const json  = 'Content-Type: application/json';
 
-  function trackEngine(promise, name) {
-    return promise.then(r => {
-      completed++;
-      updateProgress(completed, total, `${completed} of ${total} engines done...`, `✓ ${name} complete`);
-      return r;
-    }).catch(err => {
-      completed++;
-      updateProgress(completed, total, `${completed} of ${total} engines done...`, `✗ ${name} failed`);
-      return { error: err.message };
-    });
-  }
+  const [deepl, google, chatgpt, azure] = await Promise.all([
 
-  try {
-    updateProgress(0, total, 'Contacting translation engines...', 'Waiting for DeepL, Google, ChatGPT, Azure...');
+    safeFetch(`${API_BASE}/translate/deepl`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-DeepL-API-Key': apiKeys.deepl || '' },
+      body: body()
+    }).then(r => { tick('DeepL', r._failed); return r; }),
 
-    const [deeplResult, googleResult, chatgptResult, azureResult] = await Promise.all([
-      trackEngine(fetch(`${API_BASE}/translate/deepl`, {
+    safeFetch(`${API_BASE}/translate/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Google-API-Key': apiKeys.google || '' },
+      body: body()
+    }).then(r => { tick('Google Translate', r._failed); return r; }),
+
+    Promise.race([
+      safeFetch(`${API_BASE}/translate/chatgpt`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-DeepL-API-Key': apiKeys.deepl },
-        body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
-      }).then(r => r.json()), 'DeepL'),
-      trackEngine(fetch(`${API_BASE}/translate/google`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Google-API-Key': apiKeys.google },
-        body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
-      }).then(r => r.json()), 'Google Translate'),
-      trackEngine(Promise.race([
-        fetch(`${API_BASE}/translate/chatgpt`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-OpenAI-API-Key': apiKeys.openai },
-          body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
-        }).then(r => r.json()),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('ChatGPT timed out after 60s')), 60000))
-      ]), 'ChatGPT'),
-      trackEngine(fetch(`${API_BASE}/translate/azure`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Azure-API-Key': apiKeys.azure },
-        body: JSON.stringify({ text: sourceText, source_lang: sourceLang, target_lang: targetLang })
-      }).then(r => r.json()), 'Azure Translator'),
-    ]);
+        headers: { 'Content-Type': 'application/json', 'X-OpenAI-API-Key': apiKeys.openai || '' },
+        body: body()
+      }),
+      new Promise(resolve => setTimeout(() => resolve({ error: 'Timed out', _failed: true }), 60000))
+    ]).then(r => { tick('ChatGPT', r._failed); return r; }),
 
-    state.translations['DeepL'] = deeplResult.translation || 'Translation failed';
-    state.translations['Google Translate'] = googleResult.translation || 'Translation failed';
-    state.translations['ChatGPT'] = chatgptResult.translation || 'Translation failed';
-    state.translations['Azure Translator'] = azureResult.translation || 'Translation failed';
-    state.latencies['DeepL'] = deeplResult.latency || 0;
-    state.latencies['Google Translate'] = googleResult.latency || 0;
-    state.latencies['ChatGPT'] = chatgptResult.latency || 0;
-    state.latencies['Azure Translator'] = azureResult.latency || 0;
+    safeFetch(`${API_BASE}/translate/azure`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Azure-API-Key': apiKeys.azure || '' },
+      body: body()
+    }).then(r => { tick('Azure Translator', r._failed); return r; }),
 
-    // Create blind mapping (randomize)
-    const engineNames = [...ENGINES];
-    for (let i = engineNames.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [engineNames[i], engineNames[j]] = [engineNames[j], engineNames[i]];
-    }
-    BLIND_LABELS.forEach((label, i) => {
-      state.blindMap[label] = engineNames[i];
-    });
+  ]);
 
-    renderEvaluation();
+  // Map engine name → result
+  const raw = {
+    'DeepL':            deepl,
+    'Google Translate': google,
+    'ChatGPT':          chatgpt,
+    'Azure Translator': azure,
+  };
 
-  } catch (error) {
-    alert('Error generating translations: ' + error.message);
-    switchPanel('setup');
-  } finally {
+  // Keep only engines that returned real text
+  const working = ENGINES.filter(name => raw[name].translation && raw[name].translation.trim());
+
+  if (working.length === 0) {
+    document.getElementById('eval-content').innerHTML = `
+      <div class="error-banner">
+        <strong>All translations failed.</strong> Please check your API keys and try again.<br><br>
+        <small>
+          DeepL: ${raw['DeepL'].error || 'no error'}<br>
+          Google: ${raw['Google Translate'].error || 'no error'}<br>
+          ChatGPT: ${raw['ChatGPT'].error || 'no error'}<br>
+          Azure: ${raw['Azure Translator'].error || 'no error'}
+        </small>
+      </div>
+      <div class="btn-group">
+        <button class="btn-secondary" onclick="backToSetup()">← Back</button>
+      </div>`;
     generateBtn.disabled = false;
     generateBtn.textContent = 'Generate Blind Translations';
+    return;
   }
+
+  working.forEach(name => {
+    state.translations[name] = raw[name].translation;
+    state.latencies[name]    = raw[name].latency || 0;
+  });
+
+  // Blind shuffle of working engines
+  const shuffled = [...working];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  state.blindMap = {};
+  BLIND_LABELS.slice(0, shuffled.length).forEach((label, i) => {
+    state.blindMap[label] = shuffled[i];
+  });
+
+  generateBtn.disabled = false;
+  generateBtn.textContent = 'Generate Blind Translations';
+  renderEvaluation();
 }
 
+// ── Evaluation ───────────────────────────────────────────────────────────────
+
 function renderEvaluation() {
+  const activeLabels = Object.keys(state.blindMap);
+  const failed = ENGINES.filter(n => !state.translations[n]);
+
   let html = `
     <div class="eval-source">
       <div class="eval-source-label">Source Text</div>
@@ -607,11 +506,17 @@ function renderEvaluation() {
     </div>
   `;
 
-  BLIND_LABELS.forEach((blindLabel, idx) => {
-    const engineName = state.blindMap[blindLabel];
-    const translation = state.translations[engineName];
-    const scores = state.scores[blindLabel] || {};
-    const isScored = Object.keys(scores).length === CRITERIA.length;
+  if (failed.length > 0) {
+    html += `<div class="error-banner">
+      ${failed.join(', ')} could not be reached and ${failed.length === 1 ? 'is' : 'are'} excluded from this evaluation.
+    </div>`;
+  }
+
+  activeLabels.forEach(blindLabel => {
+    const engineName  = state.blindMap[blindLabel];
+    const translation = state.translations[engineName] || '';
+    const scores      = state.scores[blindLabel] || {};
+    const isScored    = CRITERIA.every(c => scores[c]);
 
     html += `
       <div class="translation-card ${isScored ? 'scored' : ''}">
@@ -622,25 +527,18 @@ function renderEvaluation() {
         </div>
         <div class="translation-text">${escapeHtml(translation)}</div>
         <div class="criteria-grid">
-    `;
-
-    CRITERIA.forEach(c => {
-      const currentScore = scores[c] || 0;
-      html += `
-        <div class="criterion">
-          <span class="criterion-name">${CRITERIA_LABELS[c]}</span>
-          <div class="stars">
-            ${[1,2,3,4,5].map(v => `
-              <div class="star ${currentScore >= v ? 'active' : ''}"
-                   onclick="setScore('${blindLabel}', '${c}', ${v})"
-                   title="${v}/5">${v}</div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    });
-
-    html += `
+          ${CRITERIA.map(c => `
+            <div class="criterion">
+              <span class="criterion-name">${CRITERIA_LABELS[c]}</span>
+              <div class="stars">
+                ${[1,2,3,4,5].map(v => `
+                  <div class="star ${(scores[c] || 0) >= v ? 'active' : ''}"
+                       onclick="setScore('${blindLabel}','${c}',${v})"
+                       title="${v}/5">${v}</div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
         </div>
       </div>
     `;
@@ -656,112 +554,86 @@ function setScore(blindLabel, criterion, value) {
 }
 
 function showResults() {
-  let allScored = true;
-  BLIND_LABELS.forEach(label => {
-    const scores = state.scores[label] || {};
-    if (Object.keys(scores).length < CRITERIA.length) {
-      allScored = false;
-    }
-  });
-
-  if (!allScored) {
-    alert('Please score all translations on all criteria before viewing results.');
-    return;
-  }
-
+  const activeLabels = Object.keys(state.blindMap);
+  const allScored = activeLabels.every(label => CRITERIA.every(c => state.scores[label]?.[c]));
+  if (!allScored) { alert('Please score all translations on all criteria before viewing results.'); return; }
   switchPanel('results');
   renderResults();
 }
 
+// ── Results ──────────────────────────────────────────────────────────────────
+
 function renderResults() {
-  const engineScores = {};
-  const engineCriteriaScores = {};
+  const activeLabels  = Object.keys(state.blindMap);
+  const activeEngines = activeLabels.map(l => state.blindMap[l]);
 
-  ENGINES.forEach(name => {
-    engineScores[name] = [];
-    engineCriteriaScores[name] = {};
-    CRITERIA.forEach(c => engineCriteriaScores[name][c] = []);
+  const totals   = {};
+  const byDim    = {};
+  activeEngines.forEach(name => { totals[name] = []; byDim[name] = {}; CRITERIA.forEach(c => byDim[name][c] = []); });
+
+  activeLabels.forEach(label => {
+    const name   = state.blindMap[label];
+    const scores = state.scores[label] || {};
+    const vals   = CRITERIA.map(c => scores[c] || 0);
+    totals[name].push(vals.reduce((a, b) => a + b, 0) / vals.length);
+    CRITERIA.forEach(c => { if (scores[c]) byDim[name][c].push(scores[c]); });
   });
 
-  BLIND_LABELS.forEach(blindLabel => {
-    const engineName = state.blindMap[blindLabel];
-    const scores = state.scores[blindLabel] || {};
-    const vals = Object.values(scores);
-
-    if (vals.length > 0) {
-      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-      engineScores[engineName].push(avg);
-
-      CRITERIA.forEach(c => {
-        if (scores[c]) engineCriteriaScores[engineName][c].push(scores[c]);
-      });
-    }
+  const avgs   = {};
+  let maxAvg   = -1, winner = '';
+  activeEngines.forEach(name => {
+    const v = totals[name];
+    avgs[name] = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+    if (avgs[name] > maxAvg) { maxAvg = avgs[name]; winner = name; }
   });
 
-  const engineAvgs = {};
-  let maxAvg = 0;
-  let winner = '';
+  const sorted = [...activeEngines].sort((a, b) => avgs[b] - avgs[a]);
 
-  ENGINES.forEach(name => {
-    const vals = engineScores[name];
-    const avg = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
-    engineAvgs[name] = avg;
-    if (avg > maxAvg) { maxAvg = avg; winner = name; }
-  });
-
-  let html = '<h2 style="color: var(--dui-color-gray-900); margin-bottom: 20px; font-size: 28px;">Results — Identities Revealed</h2>';
+  let html = '<h2 style="color:var(--dui-color-gray-900);margin-bottom:20px;font-size:28px;">Results — Identities Revealed</h2>';
   html += '<div class="results-grid">';
 
-  const sortedEngines = [...ENGINES].sort((a, b) => (engineAvgs[b] || 0) - (engineAvgs[a] || 0));
-
-  sortedEngines.forEach((name, i) => {
-    const avg = engineAvgs[name] || 0;
-    const isWinner = name === winner;
-    const color = COLORS[ENGINES.indexOf(name)];
+  sorted.forEach(name => {
+    const avg     = avgs[name];
+    const color   = COLORS[ENGINES.indexOf(name)];
     const latency = state.latencies[name] || 0;
 
     html += `
-      <div class="result-card ${isWinner ? 'winner' : ''}">
-        <div class="result-engine">${name}</div>
+      <div class="result-card ${name === winner ? 'winner' : ''}">
+        <div class="result-engine">${escapeHtml(name)}</div>
         <div class="result-score">${avg.toFixed(2)}</div>
         <div class="result-detail">Latency: ${latency}ms</div>
-    `;
-
-    CRITERIA.forEach(c => {
-      const cVals = engineCriteriaScores[name][c];
-      const cAvg = cVals.length > 0 ? cVals.reduce((a, b) => a + b, 0) / cVals.length : 0;
-      html += `
-        <div class="result-bar-row">
-          <span class="result-bar-label">${CRITERIA_LABELS[c]}</span>
-          <div class="result-bar-track">
-            <div class="result-bar-fill" style="width:${cAvg / 5 * 100}%; background:${color};"></div>
-          </div>
-          <span class="result-bar-val">${cAvg.toFixed(1)}</span>
-        </div>
-      `;
-    });
-
-    html += '</div>';
+        ${CRITERIA.map(c => {
+          const vals = byDim[name][c];
+          const cAvg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+          return `
+            <div class="result-bar-row">
+              <span class="result-bar-label">${CRITERIA_LABELS[c]}</span>
+              <div class="result-bar-track">
+                <div class="result-bar-fill" style="width:${cAvg / 5 * 100}%;background:${color};"></div>
+              </div>
+              <span class="result-bar-val">${cAvg.toFixed(1)}</span>
+            </div>`;
+        }).join('')}
+      </div>`;
   });
 
   html += '</div>';
 
-  // Reveal section
   html += '<div class="reveal-section"><h2>Translation Reveal</h2>';
-  BLIND_LABELS.forEach(label => {
-    const engineName = state.blindMap[label];
-    const translation = state.translations[engineName];
+  activeLabels.forEach(label => {
+    const name = state.blindMap[label];
     html += `
       <div class="reveal-item">
-        <div class="reveal-label">${label} = ${engineName}</div>
-        <div class="reveal-text">${escapeHtml(translation)}</div>
-      </div>
-    `;
+        <div class="reveal-label">${label} = ${escapeHtml(name)}</div>
+        <div class="reveal-text">${escapeHtml(state.translations[name] || '')}</div>
+      </div>`;
   });
   html += '</div>';
 
   document.getElementById('results-content').innerHTML = html;
 }
+
+// ── Utilities ────────────────────────────────────────────────────────────────
 
 function switchPanel(name) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
@@ -770,64 +642,32 @@ function switchPanel(name) {
 }
 
 function backToSetup() {
-  state = {
-    sourceText: '',
-    sourceLang: '',
-    targetLang: '',
-    translations: {},
-    blindMap: {},
-    scores: {},
-    latencies: {},
-  };
+  state = { sourceText: '', sourceLang: '', targetLang: '', translations: {}, blindMap: {}, scores: {}, latencies: {} };
   switchPanel('setup');
 }
 
 function escapeHtml(text) {
   const div = document.createElement('div');
-  div.textContent = text;
+  div.textContent = text || '';
   return div.innerHTML;
 }
 
-// Generate sample text functionality
+// ── Init ─────────────────────────────────────────────────────────────────────
+
 document.addEventListener('DOMContentLoaded', () => {
-  // Restore saved target language selection
-  const savedTargetLang = localStorage.getItem('targetLang');
-  if (savedTargetLang) {
-    const targetLangSelect = document.getElementById('targetLang');
-    if (targetLangSelect) targetLangSelect.value = savedTargetLang;
+  // Restore saved target language
+  const savedLang = localStorage.getItem('targetLang');
+  if (savedLang) {
+    const el = document.getElementById('targetLang');
+    if (el) el.value = savedLang;
   }
 
-  // Save target language when changed
-  document.getElementById('targetLang')?.addEventListener('change', (e) => {
+  document.getElementById('targetLang')?.addEventListener('change', e => {
     localStorage.setItem('targetLang', e.target.value);
   });
 
-  const generateBtn = document.getElementById('generate-sample-btn');
-  if (generateBtn) {
-    generateBtn.addEventListener('click', async () => {
-      const textType = document.getElementById('sample-text-type').value;
-      const button = document.getElementById('generate-sample-btn');
-
-      button.disabled = true;
-      button.textContent = 'Generating...';
-
-      try {
-        const response = await fetch(`${API_BASE}/sample-text/${textType}`);
-        const data = await response.json();
-
-        if (response.ok) {
-          document.getElementById('sourceText').value = data.text;
-        } else {
-          alert(`Error: ${data.error}`);
-        }
-      } catch (error) {
-        alert(`Error generating sample: ${error.message}`);
-      } finally {
-        button.disabled = false;
-        button.textContent = 'Generate Sample';
-      }
-    });
-  }
+  // Wire up the Generate Sample button
+  document.getElementById('generate-sample-btn')?.addEventListener('click', generateSampleText);
 });
 </script>
 
