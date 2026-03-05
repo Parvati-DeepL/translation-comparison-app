@@ -580,38 +580,23 @@
                         document.getElementById('googleOutput').textContent = 'Error: ' + err.message;
                         return { translation: null, error: err.message, latency: 0 };
                     }),
-                    chatgpt: Promise.race([
-                        fetch(`${API_BASE}/translate/chatgpt`, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-OpenAI-API-Key': apiKeys.openai
-                            },
-                            body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
-                        }).then(r => r.json()),
-                        new Promise((_, reject) =>
-                            setTimeout(() => reject(new Error('timeout')), 30000)
-                        )
-                    ]).then(result => {
-                        // Display ChatGPT result immediately
+                    chatgpt: fetch(`${API_BASE}/translate/chatgpt`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-OpenAI-API-Key': apiKeys.openai },
+                        body: JSON.stringify({ text: inputText, source_lang: sourceLang, target_lang: targetLang })
+                    }).then(r => r.json()).then(result => {
                         if (result.translation) {
                             document.getElementById('chatgptOutput').textContent = result.translation;
                             document.getElementById('chatgptMeta').innerHTML = `
-                                <small>Latency: ${result.latency || 'N/A'}ms</small>
+                                <small>Detected source: ${result.detected_source || sourceLang} | Latency: ${result.latency || 'N/A'}ms</small>
                             `;
                         } else {
                             document.getElementById('chatgptOutput').textContent = 'Error: ' + (result.error || 'Translation failed');
                         }
                         return result;
                     }).catch(err => {
-                        const timeoutResult = {
-                            translation: null,
-                            error: 'ChatGPT took longer than 30 seconds and timed out',
-                            latency: 30000
-                        };
-                        document.getElementById('chatgptOutput').textContent = timeoutResult.error;
-                        document.getElementById('chatgptMeta').innerHTML = `<small>Timed out after 30s</small>`;
-                        return timeoutResult;
+                        document.getElementById('chatgptOutput').textContent = 'Error: ' + err.message;
+                        return { translation: null, error: err.message, latency: 0 };
                     }),
                     azure: fetch(`${API_BASE}/translate/azure`, {
                         method: 'POST',

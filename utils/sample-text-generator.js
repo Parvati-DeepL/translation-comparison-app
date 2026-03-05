@@ -8,6 +8,8 @@
 const { faker } = require('@faker-js/faker');
 const fetch = require('node-fetch');
 
+const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
 // Pre-written high-quality sample texts for each domain
 const SAMPLE_TEXTS = {
   business: [
@@ -79,7 +81,7 @@ function getSampleText(type = 'business', useFaker = false) {
   }
 
   const samples = SAMPLE_TEXTS[type];
-  const randomSample = samples[Math.floor(Math.random() * samples.length)];
+  const randomSample = pickRandom(samples);
 
   // Optionally enhance with faker for certain domains
   if (useFaker && ['ecommerce', 'technical', 'business'].includes(type)) {
@@ -144,8 +146,7 @@ function generateBatchText(type = 'business', count = 3) {
   const samples = SAMPLE_TEXTS[type] || SAMPLE_TEXTS.business;
 
   for (let i = 0; i < count; i++) {
-    const randomIndex = Math.floor(Math.random() * samples.length);
-    paragraphs.push(samples[randomIndex]);
+    paragraphs.push(pickRandom(samples));
   }
 
   return paragraphs.join('\n\n');
