@@ -61,42 +61,22 @@ function mapToAzureLangCode(lang) {
     return m[lang] || lang.toLowerCase();
 }
 
-// ─── Deterministic shuffle ───────────────────────────────────────────────────
+// ─── Blind shuffle ───────────────────────────────────────────────────────────
 
-function seededRandom(seed) {
-    let h = 0;
-    for (let i = 0; i < seed.length; i++) h = Math.imul(31, h) + seed.charCodeAt(i) | 0;
-    return () => {
-        h |= 0; h = h + 0x6D2B79F5 | 0;
-        let t = Math.imul(h ^ h >>> 15, 1 | h);
-        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-        return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
-}
+function buildBlind(translations) {
+    const engines = [
+        { engine: 'DeepL',            text: translations.deepl   },
+        { engine: 'Google Translate', text: translations.google  },
+        { engine: 'ChatGPT',          text: translations.chatgpt },
+        { engine: 'Azure Translator', text: translations.azure   },
+    ].filter(e => e.text?.trim());
 
-function deterministicShuffle(arr, seed) {
-    const rng = seededRandom(seed);
-    const out = [...arr];
-    for (let i = out.length - 1; i > 0; i--) {
-        const j = Math.floor(rng() * (i + 1));
-        [out[i], out[j]] = [out[j], out[i]];
+    // Fresh random order every request — no fixed positional bias
+    for (let i = engines.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [engines[i], engines[j]] = [engines[j], engines[i]];
     }
-    return out;
-}
 
-// Builds shuffled candidates from a translations object.
-// Same source_text + lang pair always yields the same label assignment.
-function buildShuffled(translations, source_text, source_lang, target_lang) {
-    const seed = `${source_lang || ''}::${target_lang || ''}::${source_text || ''}`;
-    const engines = deterministicShuffle(
-        [
-            { engine: 'DeepL',            text: translations.deepl   },
-            { engine: 'Google Translate', text: translations.google  },
-            { engine: 'ChatGPT',          text: translations.chatgpt },
-            { engine: 'Azure Translator', text: translations.azure   },
-        ].filter(e => e.text?.trim()),
-        seed
-    );
     const labels  = ['A', 'B', 'C', 'D'].slice(0, engines.length);
     const mapping = Object.fromEntries(labels.map((l, i) => [l, engines[i].engine]));
     const ordered = engines.map(e => e.text);
@@ -207,8 +187,6 @@ app.post('/api/export-csv', (req, res) => {
 });
 
 // ─── Analysis endpoints ──────────────────────────────────────────────────────
-// Each endpoint calls buildShuffled internally and returns `mapping` alongside
-// its results — the frontend never needs a separate /api/shuffle call.
 
 app.post('/api/analyze-gemba', async (req, res) => {
     try {
@@ -216,7 +194,7 @@ app.post('/api/analyze-gemba', async (req, res) => {
         const anthropicKey = req.headers['x-anthropic-api-key'];
         if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
 
-        const { ordered, mapping } = buildShuffled(translations, source_text, source_lang, target_lang);
+        const { ordered, mapping } = buildBlind(translations);
         if (ordered.length < 2) return res.status(400).json({ error: 'At least 2 translations required' });
 
         const userAnthropic  = new Anthropic({ apiKey: anthropicKey });
@@ -238,22 +216,82 @@ Candidates:
 ${candidateLines}
 
 ---
-Dimensions (score 1–5 each):
+Five Quality Dimensions
+Each translation is evaluated independently on five dimensions:
 
-1. Accuracy — meaning faithfully preserved?
-5: Perfect. 4: Minor imprecision. 3: Core meaning preserved, gaps present. 2: Major omission/distortion. 1: Meaning lost or reversed.
+1. Accuracy
+Definition: Does the translation convey the same meaning as the source?
 
-2. Fluency — reads naturally in target language?
-5: Native-quality. 4: Minor oddities. 3: Readable but awkward. 2: Difficult to read. 1: Incomprehensible.
+Key Issues to Identify:
+Omissions
+Additions
+Mistranslations
+Number/date errors
+Negation errors
 
-3. Terminology — domain-specific terms correct and consistent?
-5: All correct. 4: One minor alternative. 3: Some generic substitutions. 2: Multiple key terms wrong. 1: Completely wrong.
+Scoring Criteria:
+5: Complete, faithful rendering of source meaning. No omissions or additions.
+4: Meaning preserved; minor imprecision that doesn't change intent (e.g., slight over-specification).
+3: Core meaning preserved but with notable gaps — a secondary point is missed or slightly distorted.
+2: Meaning partially conveyed; major omission or distortion of an important element.
+1: Meaning lost, reversed, or dangerously incorrect (e.g., negation error in legal/medical context).
 
-4. Style — appropriate register, tone, formality?
-5: Perfect match. 4: Minor slip. 3: Noticeable mismatch. 2: Clear mismatch. 1: Completely wrong register.
+2. Fluency
+Definition: Does the translation read naturally in the target language?
 
-5. Consistency — terms, style, conventions uniform?
-5: Fully consistent. 4: One minor inconsistency. 3: Several. 2: Frequent. 1: None.
+Key Issues to Identify:
+Awkward phrasing
+Unnatural word order
+Grammatical errors
+Calques (source language patterns forced into target language)
+
+Scoring Criteria:
+5: Reads perfectly naturally. Native speaker would not suspect it's a translation.
+4: Reads well; one or two slightly unusual phrasings that don't impede reading.
+3: Generally readable but with multiple awkward constructions or minor grammar issues.
+2: Difficult to read. Frequent grammar errors, unnatural word order, or obvious "translationese."
+1: Incomprehensible or riddled with errors. Cannot be understood without reference to source.
+
+3. Terminology
+Definition: Are domain-specific terms translated correctly and consistently?
+
+Key Issues to Identify:
+Incorrect technical terms
+Inconsistent use of the same term
+Failure to follow industry conventions
+
+Scoring Criteria:
+5: All domain terms translated correctly using industry-standard equivalents.
+4: Terms mostly correct; one minor term uses an acceptable alternative.
+3: Some terms correct but others use generic translations instead of domain-specific ones.
+2: Multiple key terms wrong — would confuse a domain expert reading the translation.
+1: Terminology completely wrong. Terms invented or sourced from wrong domain.
+
+4. Style
+Definition: Does the translation match the appropriate register, tone, and formality?
+
+Key Issues to Identify:
+Formal/informal mismatch
+Overly literal rendering
+Failure to adapt cultural references
+Inappropriate level of directness
+
+Note: Marketing copy requires creative adaptation; legal text requires precision.
+
+5. Consistency
+Definition: Are terms, style, and conventions applied uniformly across segments?
+
+Key Issues to Identify:
+Same source term translated differently across segments
+Shifting formality levels
+Inconsistent handling of brand names or technical concepts
+
+Universal Scoring Scale (1-5):
+5 Excellent: Indistinguishable from professional human translation. No errors detected.
+4 Good: Minor issues that don't affect meaning or readability. Publishable with light review.
+3 Adequate: Understandable but with noticeable issues. Usable for internal purposes; needs editing for external use.
+2 Poor: Significant errors affecting meaning or readability. Requires substantial rewriting.
+1 Unusable: Critical errors, nonsensical output, or dangerous mistranslation. Must be retranslated from scratch.
 
 Return ONLY a JSON array with exactly ${ordered.length} objects (1-based index):
 [{"index": 1, "accuracy": 5, "fluency": 4, "terminology": 5, "style": 4, "consistency": 5}, ...]`
@@ -279,16 +317,15 @@ Return ONLY a JSON array with exactly ${ordered.length} objects (1-based index):
 
 app.post('/api/analyze-pair', async (req, res) => {
     try {
-        const { source_text, target_lang, source_lang, text_a, text_b, pair_key } = req.body;
+        const { source_text, target_lang, source_lang, text_a, text_b } = req.body;
         const anthropicKey = req.headers['x-anthropic-api-key'];
         if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
         if (!text_a || !text_b) return res.status(400).json({ error: 'Both translations required' });
 
         const userAnthropic = new Anthropic({ apiKey: anthropicKey });
 
-        // Deterministic position swap per pair eliminates position bias
-        const rng  = seededRandom(`${pair_key || 'pair'}::${source_text}`);
-        const swap = rng() < 0.5;
+        // Fresh random position swap per request — no fixed positional bias
+        const swap = Math.random() < 0.5;
         const [first, second] = swap ? [text_b, text_a] : [text_a, text_b];
 
         const message = await userAnthropic.messages.create({
@@ -317,7 +354,7 @@ app.post('/api/analyze-rank', async (req, res) => {
         const anthropicKey = req.headers['x-anthropic-api-key'];
         if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
 
-        const { ordered, mapping } = buildShuffled(translations, source_text, source_lang, target_lang);
+        const { ordered, mapping } = buildBlind(translations);
         if (ordered.length < 2) return res.status(400).json({ error: 'At least 2 translations required' });
 
         const userAnthropic  = new Anthropic({ apiKey: anthropicKey });
@@ -327,17 +364,66 @@ app.post('/api/analyze-rank', async (req, res) => {
             model: 'claude-sonnet-4-5-20250929',
             max_tokens: 300,
             messages: [{ role: 'user', content:
-`You are a professional translation quality judge. Assign each translation a rank from 1 (perfect) to 10 (unintelligible).
+`You are a professional translation quality judge.
 
-Rank 1: Perfect — a human couldn't do better.
-Rank 2: Good — sounds human, conveys meaning well.
-Ranks 3–4: Minor errors but full meaning preserved.
-Ranks 5–6: Understandable but clearly machine-translated; several minor errors.
-Rank 7: Mostly sensible but one severe error alters meaning significantly.
-Ranks 8–9: Majority inaccurate, critical omissions, or multiple severe errors. Rank 8 for minor hallucinations.
-Rank 10: Incomprehensible, untranslated, or severe hallucination.
+**Goal**
 
-Multiple translations may share a rank. Some ranks may be empty.
+The goal of this project is to assess the quality of different translations, also referred to as system outputs, of a given text. The quality of a translation is defined by its fluency, accuracy, consistency and fidelity to the original message. There can be several complex aspects to consider when judging the quality of a translation, but we would like you to summarise your judgements by ranking the translations according to the scale provided.
+
+
+**Your task**
+
+You will be given an input text and some translations of it. Your task is to assign each translation to a rank based on its quality.
+
+
+**Ranking scale**
+
+Think of the ranks as a grading scale, with rank 1 reserved for perfect translations and rank 10 for outputs that are completely unintelligible.
+
+Rank 1: Perfect translation. This should only be used if even a human translator could not come up with anything better.
+
+Rank 2: You could think of better translations, but this one sounds human and conveys the meaning quite well.
+
+Ranks 3–4: Translations may contain minor errors, including but not limited to punctuation or capitalisation mistakes, as long as the meaning of the original text is fully preserved. Additionally, translations with minor omissions that do not affect the meaning, e.g. an omitted filler word, can still be placed in these ranks.
+
+Ranks 5–6: You can understand the full meaning of the sentence or paragraph, but the translation is clearly machine-translated. Outputs containing several minor errors could also be placed in these ranks. Translations with minor omissions that only have a minor effect on the meaning can also be placed in these ranks.
+
+Rank 7: Most of the translation makes sense, but a part contains a severe translation error that alters the meaning in a significant way. There is a clear mismatch between the source and the target in a specific section of the text, though the majority of it still matches the source.
+
+Ranks 8–9: While parts of the translation are accurate, the majority of the text is so inaccurate that the meaning is unclear. Translations should also be placed in these ranks if critical parts of the source text have been omitted. Translations in these ranks should contain multiple severe errors or obvious mistranslations, meaning they no longer match the source text. Rank 8 should be used for minor hallucinations too.
+
+Rank 10: You cannot understand the meaning of the translation at all; there is no text or the text is still in the source language. Severe hallucinations fall under this rank too.
+
+It is okay if some ranks have no assigned translation and remain empty.
+
+It is also okay if several translations have the same rank, if they are of comparable quality.
+
+
+**Judging the translation quality**
+
+* The focus of this assignment is on well-written translations of the source text, in the specified output language. The translations should convey the meaning of the input text. When ranking the translations please pay particular attention to the following aspects:
+
+* The meaning of the input text is fully preserved.
+
+* Any meaning that has been added to, or omitted from, the translation should be considered a mistake.
+
+* The output text follows correct grammar, spelling, and typography rules for the intended output language.
+
+* The output text has a consistent and appropriate style throughout.
+
+* In this case, appropriateness means maintaining the implied style and audience of the input text. Examples of this may be the degree of formality, usage of idiomatic expressions, or linguistic styles, etc.
+
+* The output text should use idiomatic expressions to reflect target language conventions, i.e. avoids non-fluent language.
+
+* The output text should not read like a translation.
+
+* The output text should match the formatting of the input text, i.e. bullet points, bold etc.
+
+* Often, the target audience or purpose of the input text will not be completely clear. Nevertheless, you should use your best judgement when ranking. For example, if a text can have multiple meanings, consider all realistic interpretations as correct translations.
+
+* If the translation has any new content (aka hallucination), i.e. text in the translation that does not correspond to the source text, this is considered a severe mistake and should be ranked worse.
+
+* Important: If you spot any hallucinations such as strange, made-up content or the repetition of words/phrases, this should be reflected in the ranking. If the hallucination is minor, the translation should be sent to rank 8. If it's more severe, place it in rank 10.
 
 Source language: ${source_lang || 'unknown'}
 Target language: ${target_lang}
@@ -348,7 +434,9 @@ ${source_text}
 Candidates:
 ${candidateLines}
 
-Return ONLY a JSON array: [{"index": <1..N>, "score": <1-10>}, ...]`
+Assign each candidate translation a quality score from 1 (best) to 10 (worst).
+Return ONLY JSON. Prefer a compact array of objects [{"index": <int 1..N>, "score": <int 1-10>}, ...] where index refers to the numbered candidate above.
+Alternatively, a JSON object mapping indices to scores is allowed, e.g. {"1": 3, "2": 5}. No extra commentary.`
             }]
         });
 
@@ -363,6 +451,15 @@ Return ONLY a JSON array: [{"index": <1..N>, "score": <1-10>}, ...]`
         console.error('Rank error:', error);
         res.status(500).json({ error: error.message });
     }
+});
+
+// ─── Shuffle endpoint (used by pairwise in results.html) ─────────────────────
+
+app.post('/api/shuffle', (req, res) => {
+    try {
+        const { translations } = req.body;
+        res.json(buildBlind(translations));
+    } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
 // ─── Sample text ─────────────────────────────────────────────────────────────
