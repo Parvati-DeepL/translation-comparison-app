@@ -376,37 +376,7 @@
                 <p style="margin: 15px 0; font-style: italic; color: #718096;">
                     <strong>Note:</strong> Marketing copy requires creative adaptation; legal text requires precision.
                 </p>
-
-                <table class="scoring-table">
-                    <thead>
-                        <tr>
-                            <th>Score</th>
-                            <th>Criteria</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="score-5">
-                            <td><strong>5</strong></td>
-                            <td>Perfect match to source register and tone.</td>
-                        </tr>
-                        <tr class="score-4">
-                            <td><strong>4</strong></td>
-                            <td>Mostly appropriate with minor variations.</td>
-                        </tr>
-                        <tr class="score-3">
-                            <td><strong>3</strong></td>
-                            <td>Noticeable style mismatch but understandable.</td>
-                        </tr>
-                        <tr class="score-2">
-                            <td><strong>2</strong></td>
-                            <td>Significant register/tone issues.</td>
-                        </tr>
-                        <tr class="score-1">
-                            <td><strong>1</strong></td>
-                            <td>Completely inappropriate style.</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <p style="margin: 10px 0; color: var(--dui-color-gray-600); font-size: 14px;">Uses the Universal Scoring Scale (1–5) below.</p>
             </div>
 
             <!-- Dimension 5: Consistency -->
@@ -425,36 +395,7 @@
                     </ul>
                 </div>
 
-                <table class="scoring-table">
-                    <thead>
-                        <tr>
-                            <th>Score</th>
-                            <th>Criteria</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="score-5">
-                            <td><strong>5</strong></td>
-                            <td>Perfectly consistent throughout.</td>
-                        </tr>
-                        <tr class="score-4">
-                            <td><strong>4</strong></td>
-                            <td>Minor inconsistencies that don't affect understanding.</td>
-                        </tr>
-                        <tr class="score-3">
-                            <td><strong>3</strong></td>
-                            <td>Some noticeable inconsistencies.</td>
-                        </tr>
-                        <tr class="score-2">
-                            <td><strong>2</strong></td>
-                            <td>Frequent inconsistencies.</td>
-                        </tr>
-                        <tr class="score-1">
-                            <td><strong>1</strong></td>
-                            <td>Chaotic, no consistency.</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <p style="margin: 10px 0; color: var(--dui-color-gray-600); font-size: 14px;">Uses the Universal Scoring Scale (1–5) below.</p>
             </div>
         </div>
 
@@ -811,43 +752,67 @@ Return ONLY a JSON array with exactly N objects, in the same order as the candid
             </p>
             <pre style="background:var(--dui-color-gray-50);border:1px solid var(--dui-color-gray-200);border-radius:8px;padding:20px;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-x:auto;color:var(--dui-color-gray-800);">You are a professional translation quality judge.
 
-Goal: Assess the quality of different translations, also referred to as system outputs, of a given text.
-Quality is defined by fluency, accuracy, consistency and fidelity to the original message.
+**Goal**
 
-Ranking scale (1 = best, 10 = worst):
+The goal of this project is to assess the quality of different translations, also referred to as system outputs, of a given text. The quality of a translation is defined by its fluency, accuracy, consistency and fidelity to the original message. There can be several complex aspects to consider when judging the quality of a translation, but we would like you to summarise your judgements by ranking the translations according to the scale provided.
 
-  Rank 1   — Perfect translation. This should only be used if even a human translator could not come up with anything better.
-  Rank 2   — You could think of better translations, but this one sounds human and conveys the meaning quite well.
-  Ranks 3–4 — Translations may contain minor errors, including but not limited to punctuation or capitalisation
-               mistakes, as long as the meaning of the original text is fully preserved. Additionally, translations
-               with minor omissions that do not affect the meaning, e.g. an omitted filler word, can still be placed
-               in these ranks.
-  Ranks 5–6 — You can understand the full meaning of the sentence or paragraph, but the translation is clearly
-               machine-translated. Several minor errors or minor omissions with only minor effect on meaning.
-  Rank 7   — Most of the translation makes sense, but a part contains a severe translation error that alters the
-               meaning in a significant way. Clear mismatch in a specific section, though the majority still matches.
-  Ranks 8–9 — While parts are accurate, the majority of the text is so inaccurate that the meaning is unclear.
-               Critical omissions, multiple severe errors, or obvious mistranslations. Rank 8 for minor hallucinations.
-  Rank 10  — Completely unintelligible; no text; still in source language; or severe hallucination.
 
-Multiple translations may share the same rank. Some ranks may remain empty.
+**Your task**
 
-Judging criteria:
-• The meaning of the input text is fully preserved.
-• Any meaning that has been added to, or omitted from, the translation is a mistake.
-• Correct grammar, spelling, and typography for the target language.
-• Consistent and appropriate style throughout.
-• Appropriateness: maintains the implied formality, idiom, and style of the source.
-• Uses idiomatic target-language expressions — should not read like a translation.
-• Matches source formatting (bullet points, bold, etc.).
-• If the translation has any new content (hallucination), this is a severe mistake.
-  Minor hallucination → rank 8. Severe hallucination → rank 10.
+You will be given an input text and some translations of it. Your task is to assign each translation to a rank based on its quality.
+
+
+**Ranking scale**
+
+Think of the ranks as a grading scale, with rank 1 reserved for perfect translations and rank 10 for outputs that are completely unintelligible.
+
+Rank 1: Perfect translation. This should only be used if even a human translator could not come up with anything better.
+
+Rank 2: You could think of better translations, but this one sounds human and conveys the meaning quite well.
+
+Ranks 3–4: Translations may contain minor errors, including but not limited to punctuation or capitalisation mistakes, as long as the meaning of the original text is fully preserved. Additionally, translations with minor omissions that do not affect the meaning, e.g. an omitted filler word, can still be placed in these ranks.
+
+Ranks 5–6: You can understand the full meaning of the sentence or paragraph, but the translation is clearly machine-translated. Outputs containing several minor errors could also be placed in these ranks. Translations with minor omissions that only have a minor effect on the meaning can also be placed in these ranks.
+
+Rank 7: Most of the translation makes sense, but a part contains a severe translation error that alters the meaning in a significant way. There is a clear mismatch between the source and the target in a specific section of the text, though the majority of it still matches the source.
+
+Ranks 8–9: While parts of the translation are accurate, the majority of the text is so inaccurate that the meaning is unclear. Translations should also be placed in these ranks if critical parts of the source text have been omitted. Translations in these ranks should contain multiple severe errors or obvious mistranslations, meaning they no longer match the source text. Rank 8 should be used for minor hallucinations too.
+
+Rank 10: You cannot understand the meaning of the translation at all; there is no text or the text is still in the source language. Severe hallucinations fall under this rank too.
+
+It is okay if some ranks have no assigned translation and remain empty.
+
+It is also okay if several translations have the same rank, if they are of comparable quality.
+
+
+**Judging the translation quality**
+
+* The focus of this assignment is on well-written translations of the source text, in the specified output language. The translations should convey the meaning of the input text. When ranking the translations please pay particular attention to the following aspects:
+
+* The meaning of the input text is fully preserved.
+
+* Any meaning that has been added to, or omitted from, the translation should be considered a mistake.
+
+* The output text follows correct grammar, spelling, and typography rules for the intended output language.
+
+* The output text has a consistent and appropriate style throughout.
+
+* In this case, appropriateness means maintaining the implied style and audience of the input text. Examples of this may be the degree of formality, usage of idiomatic expressions, or linguistic styles, etc.
+
+* The output text should use idiomatic expressions to reflect target language conventions, i.e. avoids non-fluent language.
+
+* The output text should not read like a translation.
+
+* The output text should match the formatting of the input text, i.e. bullet points, bold etc.
+
+* Often, the target audience or purpose of the input text will not be completely clear. Nevertheless, you should use your best judgement when ranking. For example, if a text can have multiple meanings, consider all realistic interpretations as correct translations.
+
+* If the translation has any new content (aka hallucination), i.e. text in the translation that does not correspond to the source text, this is considered a severe mistake and should be ranked worse.
+
+* Important: If you spot any hallucinations such as strange, made-up content or the repetition of words/phrases, this should be reflected in the ranking. If the hallucination is minor, the translation should be sent to rank 8. If it's more severe, place it in rank 10.
 
 Source language: {source_lang}
 Target language: {target_lang}
-Assign each candidate translation a quality score from 1 (best) to 10 (worst).
-Return ONLY JSON: [{"index": 1, "score": 3}, ...] where index refers to the numbered candidate below.
-Alternatively, a JSON object mapping indices to scores is allowed, e.g. {"1": 3, "2": 5}. No extra commentary.
 
 Source:
 {source_text}
@@ -859,7 +824,11 @@ Candidates:
 2.
 {translation_2}
 
-...</pre>
+...
+
+Assign each candidate translation a quality score from 1 (best) to 10 (worst).
+Return ONLY JSON. Prefer a compact array of objects [{"index": &lt;int 1..N&gt;, "score": &lt;int 1-10&gt;}, ...] where index refers to the numbered candidate above.
+Alternatively, a JSON object mapping indices to scores is allowed, e.g. {"1": 3, "2": 5}. No extra commentary.</pre>
         </div>
 
         <!-- Quick Pairwise Comparison -->
@@ -870,7 +839,7 @@ Candidates:
                 randomised with a 50/50 swap to eliminate position bias, mirroring the
                 <code>BasicTranslateTeamEvaluator</code> methodology. The win tally determines the overall ranking.
             </p>
-            <pre style="background:var(--dui-color-gray-50);border:1px solid var(--dui-color-gray-200);border-radius:8px;padding:20px;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-x:auto;color:var(--dui-color-gray-800);">Given a source text that is supposed to be in {source_lang} and two translations that are supposed to be in {target_lang}, determine which translation is superior.
+            <pre style="background:var(--dui-color-gray-50);border:1px solid var(--dui-color-gray-200);border-radius:8px;padding:20px;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-x:auto;color:var(--dui-color-gray-800);">Given a source text in {source_lang} and two translations in {target_lang}, determine which is superior.
 
 Source: {source_text}
 
@@ -878,7 +847,7 @@ translation_a: {translation_a}
 
 translation_b: {translation_b}
 
-Only output "translation_a", "translation_b", or "tie" in case of a tie. Do not provide explanations.</pre>
+Only output "translation_a", "translation_b", or "tie".</pre>
             <p style="margin-top: 16px; font-size: 13px; color: var(--dui-color-gray-600);">
                 <strong>Swap correction:</strong> Before sending, the server independently flips the a/b positions with 50% probability.
                 The returned winner is corrected back to the original identity, so position has no effect on the outcome.
