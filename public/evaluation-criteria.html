@@ -712,7 +712,7 @@ return { translation: data.translations[0].text, latency };
                 Rates each translation independently on five dimensions using a 1–5 scale.
                 Translations are shuffled before being sent so Claude cannot infer engine identity from position.
             </p>
-            <pre style="background:var(--dui-color-gray-50);border:1px solid var(--dui-color-gray-200);border-radius:8px;padding:20px;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-x:auto;color:var(--dui-color-gray-800);">Professional translation evaluator. Do not apply any prior bias or preference toward any translation engine based on its reputation or your training data — evaluate only based on the translated text provided. Follow the given criteria and output format exactly. Analyze each translation comparing specific quoted words/phrases. Never use N/A or leave blanks.
+            <pre style="background:var(--dui-color-gray-50);border:1px solid var(--dui-color-gray-200);border-radius:8px;padding:20px;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-x:auto;color:var(--dui-color-gray-800);">You are a professional translation evaluator. Score each candidate translation on five dimensions. Return ONLY a JSON array — no explanation, no markdown.
 
 Source language: {source_lang}
 Target language: {target_lang}
@@ -729,17 +729,106 @@ Candidates:
 
 ...
 
-Score each candidate on these six dimensions (1–5) and provide an Overall Score (1–5):
-- Accuracy (quote specific words, what's correct/wrong)
-- Fluency (quote phrases, natural/awkward)
-- Terminology (quote word choices)
-- Style (quote tone differences)
-- Consistency (quote any inconsistencies)
-- Understandability (quote clarity issues)
-- Overall Score
+---
+Five Quality Dimensions
+Each translation is evaluated independently on five dimensions:
 
-Return ONLY a JSON array with exactly N objects, in the same order as the candidates above (first object = candidate 1, second = candidate 2, etc.):
-[{"accuracy": 5, "fluency": 4, "terminology": 5, "style": 4, "consistency": 5, "understandability": 5, "overall": 5}, ...]</pre>
+1. Accuracy
+Definition: Does the translation convey the same meaning as the source?
+
+Key Issues to Identify:
+Omissions
+Additions
+Mistranslations
+Number/date errors
+Negation errors
+
+Scoring Criteria:
+5: Complete, faithful rendering of source meaning. No omissions or additions.
+4: Meaning preserved; minor imprecision that doesn't change intent (e.g., slight over-specification).
+3: Core meaning preserved but with notable gaps — a secondary point is missed or slightly distorted.
+2: Meaning partially conveyed; major omission or distortion of an important element.
+1: Meaning lost, reversed, or dangerously incorrect (e.g., negation error in legal/medical context).
+
+2. Fluency
+Definition: Does the translation read naturally in the target language?
+
+Key Issues to Identify:
+Awkward phrasing
+Unnatural word order
+Grammatical errors
+Calques (source language patterns forced into target language)
+
+Scoring Criteria:
+5: Reads perfectly naturally. Native speaker would not suspect it's a translation.
+4: Reads well; one or two slightly unusual phrasings that don't impede reading.
+3: Generally readable but with multiple awkward constructions or minor grammar issues.
+2: Difficult to read. Frequent grammar errors, unnatural word order, or obvious "translationese."
+1: Incomprehensible or riddled with errors. Cannot be understood without reference to source.
+
+3. Terminology
+Definition: Are domain-specific terms translated correctly and consistently?
+
+Key Issues to Identify:
+Incorrect technical terms
+Inconsistent use of the same term
+Failure to follow industry conventions
+
+Scoring Criteria:
+5: All domain terms translated correctly using industry-standard equivalents.
+4: Terms mostly correct; one minor term uses an acceptable alternative.
+3: Some terms correct but others use generic translations instead of domain-specific ones.
+2: Multiple key terms wrong — would confuse a domain expert reading the translation.
+1: Terminology completely wrong. Terms invented or sourced from wrong domain.
+
+4. Style
+Definition: Does the translation match the appropriate register, tone, and formality?
+
+Key Issues to Identify:
+Formal/informal mismatch
+Overly literal rendering
+Failure to adapt cultural references
+Inappropriate level of directness
+
+Note: Marketing copy requires creative adaptation; legal text requires precision.
+
+5. Consistency
+Definition: Are terms, style, and conventions applied uniformly across segments?
+
+Key Issues to Identify:
+Same source term translated differently across segments
+Shifting formality levels
+Inconsistent handling of brand names or technical concepts
+
+Universal Scoring Scale (1-5):
+5 Excellent: Indistinguishable from professional human translation. No errors detected.
+4 Good: Minor issues that don't affect meaning or readability. Publishable with light review.
+3 Adequate: Understandable but with noticeable issues. Usable for internal purposes; needs editing for external use.
+2 Poor: Significant errors affecting meaning or readability. Requires substantial rewriting.
+1 Unusable: Critical errors, nonsensical output, or dangerous mistranslation. Must be retranslated from scratch.
+
+CRITICAL SCORING RULES — apply before assigning any score:
+- Never give 5/5 unless the translation is genuinely indistinguishable from professional human output. When in doubt, score 4.
+- Always cite a specific word, phrase, or construction from the actual translation text to justify each score — generic observations like "reads naturally" are not acceptable on their own.
+- Be actively critical. Look for subtle calques, register mismatches, and near-misses in terminology even when the translation appears good at first glance.
+
+Return ONLY a JSON object with one key: "scores" (array). No explanation, no markdown, no wrapper text.
+
+"scores" is an array of exactly N objects (1-based index), one per candidate.
+Each object must include: index, the five dimension scores (accuracy, fluency, terminology, style, consistency), a corresponding reason field for each dimension (accuracy_reason, fluency_reason, terminology_reason, style_reason, consistency_reason), and overall (the numeric average of the five scores).
+
+Example shape (do not copy the example values — evaluate the actual translations):
+{
+  "scores": [{
+    "index": 1,
+    "accuracy": 5, "accuracy_reason": "Preserves all source elements including the conditional 'should this occur'; no omissions detected.",
+    "fluency": 4, "fluency_reason": "'Pursuant to the above' is slightly stilted — a native speaker would likely write 'as noted above'.",
+    "terminology": 5, "terminology_reason": "Legal terms 'indemnification' and 'force majeure' are correctly retained.",
+    "style": 4, "style_reason": "Formal register is maintained throughout; the opening clause is marginally over-literal.",
+    "consistency": 5, "consistency_reason": "'Party' and 'agreement' are used uniformly with no drift.",
+    "overall": 4.6
+  }]
+}</pre>
         </div>
 
         <!-- Detailed Analysis -->

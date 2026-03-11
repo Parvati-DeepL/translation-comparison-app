@@ -202,7 +202,7 @@ app.post('/api/analyze-gemba', async (req, res) => {
 
         const message = await userAnthropic.messages.create({
             model: 'claude-sonnet-4-5-20250929',
-            max_tokens: 1000,
+            max_tokens: 2500,
             messages: [{ role: 'user', content:
 `You are a professional translation evaluator. Score each candidate translation on five dimensions. Return ONLY a JSON array — no explanation, no markdown.
 
@@ -293,15 +293,38 @@ Universal Scoring Scale (1-5):
 2 Poor: Significant errors affecting meaning or readability. Requires substantial rewriting.
 1 Unusable: Critical errors, nonsensical output, or dangerous mistranslation. Must be retranslated from scratch.
 
-Return ONLY a JSON array with exactly ${ordered.length} objects (1-based index):
-[{"index": 1, "accuracy": 5, "fluency": 4, "terminology": 5, "style": 4, "consistency": 5}, ...]`
+CRITICAL SCORING RULES — apply before assigning any score:
+- Never give 5/5 unless the translation is genuinely indistinguishable from professional human output. When in doubt, score 4.
+- Always cite a specific word, phrase, or construction from the actual translation text to justify each score — generic observations like "reads naturally" are not acceptable on their own.
+- Be actively critical. Look for subtle calques, register mismatches, and near-misses in terminology even when the translation appears good at first glance.
+
+
+Return ONLY a JSON object with one key: "scores" (array). No explanation, no markdown, no wrapper text.
+
+"scores" is an array of exactly ${ordered.length} objects (1-based index), one per candidate.
+Each object must include: index, the five dimension scores (accuracy, fluency, terminology, style, consistency), a corresponding reason field for each dimension (accuracy_reason, fluency_reason, terminology_reason, style_reason, consistency_reason), and overall (the numeric average of the five scores).
+
+Example shape (do not copy the example values — evaluate the actual translations):
+{
+  "scores": [{
+    "index": 1,
+    "accuracy": 5, "accuracy_reason": "Preserves all source elements including the conditional 'should this occur'; no omissions detected.",
+    "fluency": 4, "fluency_reason": "'Pursuant to the above' is slightly stilted — a native speaker would likely write 'as noted above'.",
+    "terminology": 5, "terminology_reason": "Legal terms 'indemnification' and 'force majeure' are correctly retained.",
+    "style": 4, "style_reason": "Formal register is maintained throughout; the opening clause is marginally over-literal.",
+    "consistency": 5, "consistency_reason": "'Party' and 'agreement' are used uniformly with no drift.",
+    "overall": 4.6
+  }]
+}`
             }]
         });
 
-        const jsonMatch = message.content[0].text.trim().match(/\[[\s\S]*\]/);
+        const rawText = message.content[0].text.trim();
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
         if (!jsonMatch) throw new Error('Invalid GEMBA response');
+        const parsed = JSON.parse(jsonMatch[0]);
         const dims = ["accuracy", "fluency", "terminology", "style", "consistency"];
-        const scores = JSON.parse(jsonMatch[0])
+        const scores = (parsed.scores || parsed)
             .sort((a, b) => a.index - b.index)
             .map(s => {
                 const vals = dims.map(d => parseFloat(s[d]) || 0);
@@ -354,7 +377,7 @@ app.post('/api/analyze-rank', async (req, res) => {
         const anthropicKey = req.headers['x-anthropic-api-key'];
         if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
 
-        const { ordered, mapping } = buildBlind(translations);
+        const { ordered, mapping, labels } = buildBlind(translations);
         if (ordered.length < 2) return res.status(400).json({ error: 'At least 2 translations required' });
 
         const userAnthropic  = new Anthropic({ apiKey: anthropicKey });
@@ -446,7 +469,7 @@ Alternatively, a JSON object mapping indices to scores is allowed, e.g. {"1": 3,
         const scores = Array.isArray(parsed)
             ? parsed.map(({ index, score }) => ({ index, score }))
             : Object.entries(parsed).map(([k, v]) => ({ index: parseInt(k), score: v }));
-        res.json({ scores, mapping });
+        res.json({ scores, mapping, labels });
     } catch (error) {
         console.error('Rank error:', error);
         res.status(500).json({ error: error.message });

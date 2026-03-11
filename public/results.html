@@ -220,7 +220,10 @@
         const API_BASE    = '/api';
         const LABEL_COLORS = { A: '#42A2FF', B: '#8878FF', C: '#50B432', D: '#0078d4' };
 
-        let comparisonData = null;
+        let comparisonData  = null;
+        let gembaResults    = null;   // { scores, mapping }
+        let pairwiseResults = null;  // { wins, candidates, totalPairs }
+        let rankingResults  = null;  // { scoreMap, mapping }
 
         window.onload = function () {
             const storedData = sessionStorage.getItem('translationData');
@@ -259,8 +262,34 @@
 
             const data = JSON.parse(sessionStorage.getItem('translationData'));
             document.getElementById('gembaSection').style.display = 'block';
-            document.getElementById('gembaBody').innerHTML =
-                `<div style="display:flex;align-items:center;gap:8px;color:var(--dui-color-gray-500);font-size:13px;padding:20px 0;"><span class="spinner"></span> Rating translations…</div>`;
+
+            // Count how many translations we have to know how many candidates
+            const txPayload = translationsPayload(data);
+            const candidateCount = Object.values(txPayload).filter(t => t?.trim()).length;
+            const gembaLabels = ['A', 'B', 'C', 'D'].slice(0, candidateCount);
+            let gembaStep = 0;
+
+            function renderGembaProgress(step) {
+                const label = gembaLabels[Math.min(step, gembaLabels.length - 1)];
+                const color = LABEL_COLORS[label] || 'var(--dui-color-blue-500)';
+                const pct   = Math.round(((step + 0.5) / gembaLabels.length) * 100);
+                document.getElementById('gembaBody').innerHTML = `
+                    <div style="padding:20px 0;">
+                        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--dui-color-gray-500);margin-bottom:6px;">
+                            <span>Analyzing Candidate ${label}…</span>
+                            <span>${pct}%</span>
+                        </div>
+                        <div style="width:100%;height:6px;background:var(--dui-color-gray-100);border-radius:3px;overflow:hidden;">
+                            <div style="height:100%;width:${pct}%;background:${color};border-radius:3px;transition:width 0.4s ease;"></div>
+                        </div>
+                    </div>`;
+            }
+
+            renderGembaProgress(0);
+            const gembaInterval = setInterval(() => {
+                gembaStep = Math.min(gembaStep + 1, gembaLabels.length - 1);
+                renderGembaProgress(gembaStep);
+            }, 2500);
 
             fetch(`${API_BASE}/analyze-gemba`, {
                 method: 'POST',
@@ -274,10 +303,13 @@
             })
             .then(r => r.json())
             .then(result => {
+                clearInterval(gembaInterval);
                 if (result.error) throw new Error(result.error);
-                renderGemba(result.scores, result.mapping);
+                gembaResults = { scores: result.scores, mapping: result.mapping };
+                renderGemba(result.scores, result.mapping, result.comparative || null);
             })
             .catch(err => {
+                clearInterval(gembaInterval);
                 document.getElementById('gembaBody').innerHTML =
                     `<span style="color:var(--dui-color-red-500);font-size:13px;">GEMBA error: ${escapeHtml(err.message)}</span>`;
             });
@@ -289,19 +321,7 @@
             const anthropicKey = getAnthropicKey();
             if (!anthropicKey) return;
 
-            const data         = JSON.parse(sessionStorage.getItem('translationData'));
-            const translations = translationsPayload(data);
-
-            // Build ordered list of available translations (same order server uses before seeded shuffle)
-            const candidates = [
-                { label: 'A', engine: 'DeepL',            text: translations.deepl   },
-                { label: 'B', engine: 'Google Translate', text: translations.google  },
-                { label: 'C', engine: 'ChatGPT',          text: translations.chatgpt },
-                { label: 'D', engine: 'Azure Translator', text: translations.azure   },
-            ].filter(c => c.text?.trim());
-
-            const labels = candidates.map(c => c.label);
-            const ordered = candidates.map(c => c.text);
+            const data = JSON.parse(sessionStorage.getItem('translationData'));
 
             document.getElementById('pairwiseSection').style.display = 'block';
             document.getElementById('pairGrid').innerHTML             = '';
@@ -312,6 +332,27 @@
             document.getElementById('progressPct').textContent        = '';
             document.getElementById('mappingList').innerHTML          =
                 '<span style="color:var(--dui-color-gray-500);font-size:13px;">Label reveal after all pairs complete</span>';
+
+            // Get a single fresh shuffle from the server — mapping tells us which
+            // label was assigned to which engine for this request.
+            const shuffleRes = await fetch(`${API_BASE}/shuffle`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    source_text:  data.input,
+                    source_lang:  data.sourceLang || null,
+                    target_lang:  data.targetLang,
+                    translations: translationsPayload(data)
+                })
+            });
+            const { ordered, mapping, labels } = await shuffleRes.json();
+
+            // Rebuild candidates from server mapping so labels stay consistent
+            const candidates = labels.map((lbl, i) => ({
+                label:  lbl,
+                engine: mapping[lbl],
+                text:   ordered[i]
+            }));
 
             const pairs = [];
             for (let i = 0; i < labels.length; i++)
@@ -328,13 +369,12 @@
             const grid = document.getElementById('pairGrid');
 
             pairs.forEach(({ labelA, labelB, idxA, idxB }) => {
-                const cardId    = `pair-${labelA}${labelB}`;
-                const engineA   = candidates.find(c => c.label === labelA)?.engine || labelA;
-                const engineB   = candidates.find(c => c.label === labelB)?.engine || labelB;
+                const cardId = `pair-${labelA}${labelB}`;
+                // Use blind labels in the header during analysis — engine names revealed on completion
                 grid.innerHTML += `
                     <div class="pair-card" id="${cardId}">
                         <div class="pair-card-header">
-                            <span>${engineA} vs ${engineB}</span>
+                            <span id="${cardId}-title">${labelA} vs ${labelB}</span>
                             <span id="${cardId}-status" class="pair-status-loading">
                                 <span class="spinner"></span> Analyzing…
                             </span>
@@ -350,23 +390,42 @@
                         source_lang: data.sourceLang || null,
                         text_a:      ordered[idxA],
                         text_b:      ordered[idxB],
-                        pair_key:    `${labelA}${labelB}`
                     })
                 })
                 .then(r => r.json())
                 .then(result => {
-                    const winnerLabel  = result.winner === 'a' ? labelA : result.winner === 'b' ? labelB : 'tie';
-                    const winnerEngine = winnerLabel !== 'tie' ? candidates.find(c => c.label === winnerLabel)?.engine : null;
+                    const winnerLabel = result.winner === 'a' ? labelA : result.winner === 'b' ? labelB : 'tie';
                     if (winnerLabel !== 'tie') wins[winnerLabel]++;
 
+                    // Store winner label on the card element for the reveal pass
+                    document.getElementById(cardId).dataset.winnerLabel = winnerLabel;
+
                     const badgeClass = winnerLabel === 'tie' ? 'win-tie' : `win-${winnerLabel.toLowerCase()}`;
+                    // Show label (not engine name) in the badge until the reveal
                     document.getElementById(`${cardId}-status`).innerHTML =
-                        `<span class="winner-badge ${badgeClass}">${winnerLabel === 'tie' ? 'Tie' : `Winner: ${winnerEngine || winnerLabel}`}</span>`;
+                        `<span class="winner-badge ${badgeClass}" id="${cardId}-badge">${winnerLabel === 'tie' ? 'Tie' : `Winner: ${winnerLabel}`}</span>`;
 
                     completedPairs++;
                     updateProgressBar(completedPairs, totalPairs);
                     if (completedPairs === totalPairs) {
-                        // Reveal engine names now that all pairs are done
+                        // Reveal engine names in card headers and winner badges
+                        pairs.forEach(({ labelA: lA, labelB: lB }) => {
+                            const cId    = `pair-${lA}${lB}`;
+                            const engA   = candidates.find(c => c.label === lA)?.engine || lA;
+                            const engB   = candidates.find(c => c.label === lB)?.engine || lB;
+                            const titleEl = document.getElementById(`${cId}-title`);
+                            if (titleEl) titleEl.textContent = `${engA} vs ${engB}`;
+
+                            const card        = document.getElementById(cId);
+                            const wLabel      = card?.dataset.winnerLabel;
+                            const badgeEl     = document.getElementById(`${cId}-badge`);
+                            if (badgeEl && wLabel && wLabel !== 'tie') {
+                                const winEng = candidates.find(c => c.label === wLabel)?.engine || wLabel;
+                                badgeEl.textContent = `Winner: ${winEng}`;
+                            }
+                        });
+
+                        // Populate the mapping reveal banner
                         const mappingList = document.getElementById('mappingList');
                         mappingList.innerHTML = '';
                         candidates.forEach(c => {
@@ -394,6 +453,7 @@
         }
 
         function showPairwiseSummary(wins, candidates, totalPairs) {
+            pairwiseResults = { wins, candidates, totalPairs };
             const sorted = Object.entries(wins).sort((a, b) => b[1] - a[1]);
             let html = sorted.map(([label, count]) => {
                 const pct    = totalPairs > 0 ? Math.round((count / totalPairs) * 100) : 0;
@@ -443,11 +503,13 @@
             .then(result => {
                 if (result.error) throw new Error(result.error);
                 // mapping is { A: 'DeepL', B: 'Google Translate', ... } — decode index → engine
+                // Use the explicit labels array returned by the server to avoid Object.keys ordering fragility
                 const scoreMap = {};
                 result.scores.forEach(({ index, score }) => {
-                    const label = Object.keys(result.mapping)[index - 1];
+                    const label = result.labels?.[index - 1];
                     if (label) scoreMap[result.mapping[label]] = score;
                 });
+                rankingResults = { scoreMap, mapping: result.mapping };
                 renderRanking(scoreMap, result.mapping);
             })
             .catch(err => {
@@ -466,12 +528,35 @@
                 s <= 2 ? '#2e7d32' : s <= 4 ? '#558b2f' :
                 s <= 6 ? '#f57f17' : s <= 8 ? '#e65100' : '#b71c1c';
 
+            // Assign ranks with standard competition ranking (1,1,3) for ties
+            const ranks = sorted.map(([, score], i) => {
+                if (i === 0) return 1;
+                return sorted[i - 1][1] === score ? null : i + 1; // null = same rank as previous
+            });
+            // Fill nulls back to the rank of the first tied entry
+            let lastRank = 1;
+            const resolvedRanks = ranks.map((r, i) => {
+                if (r !== null) { lastRank = r; return r; }
+                return lastRank;
+            });
+
+            // Count how many share each rank to know whether to show "(tie)"
+            const rankCounts = {};
+            resolvedRanks.forEach(r => { rankCounts[r] = (rankCounts[r] || 0) + 1; });
+
+            const allTied = resolvedRanks.every(r => r === 1) && sorted.length > 1;
+
             const rows = sorted.map(([engine, score], i) => {
-                const lbl    = engineToLabel[engine] || '';
-                const color  = LABEL_COLORS[lbl] || '#888';
-                const barPct = Math.round(((10 - score) / 9) * 100);
+                const lbl       = engineToLabel[engine] || '';
+                const color     = LABEL_COLORS[lbl] || '#888';
+                const barPct    = Math.round(((10 - score) / 9) * 100);
+                const rank      = resolvedRanks[i];
+                const isTied    = rankCounts[rank] > 1;
+                const rankLabel = allTied
+                    ? 'Tie'
+                    : `#${rank}${isTied ? ' <span style="font-size:10px;font-weight:500;opacity:0.7;">tie</span>' : ''}`;
                 return `<tr style="border-top:1px solid var(--dui-color-gray-100);">
-                    <td style="padding:8px 10px;font-weight:700;color:var(--dui-color-gray-500);">#${i + 1}</td>
+                    <td style="padding:8px 10px;font-weight:700;color:var(--dui-color-gray-500);">${rankLabel}</td>
                     <td style="padding:8px 10px;">
                         <span style="background:${color}20;border:1px solid ${color};color:${color};padding:2px 8px;border-radius:12px;font-size:12px;font-weight:600;margin-right:6px;">${lbl}</span>
                         ${escapeHtml(engine)}
@@ -497,7 +582,7 @@
                 </table>`;
         }
 
-        function renderGemba(scores, mapping) {
+        function renderGemba(scores, mapping, comparative) {
             const DIMS = [
                 { key: 'accuracy',    label: 'Accuracy',    desc: 'Meaning preservation' },
                 { key: 'fluency',     label: 'Fluency',     desc: 'Natural reading & grammar' },
@@ -524,6 +609,8 @@
                 const defined = vals.filter(v => v !== null);
                 scoreByLabel[lbl] = {
                     ...DIMS.reduce((acc, d, di) => ({ ...acc, [d.key]: vals[di] }), {}),
+                    // Carry through reason fields from the server response
+                    ...DIMS.reduce((acc, d) => ({ ...acc, [d.key + '_reason']: raw[d.key + '_reason'] || null }), {}),
                     overall: defined.length
                         ? parseFloat((defined.reduce((a, b) => a + b, 0) / defined.length).toFixed(1))
                         : null
@@ -553,11 +640,16 @@
             const rows = DIMS.map(({ key, label, desc }) => {
                 const vals   = labels.map(lbl => scoreByLabel[lbl]?.[key] ?? null);
                 const maxVal = Math.max(...vals.filter(v => v !== null));
-                const cells  = vals.map(v =>
-                    `<td style="text-align:center;padding:10px 12px;">${formatScore(v, v === maxVal)}</td>`
-                ).join('');
+                const cells  = labels.map((lbl, i) => {
+                    const v      = vals[i];
+                    const reason = scoreByLabel[lbl]?.[key + '_reason'] || null;
+                    return `<td style="text-align:center;padding:10px 12px;vertical-align:top;">
+                        ${formatScore(v, v === maxVal)}
+                        ${reason ? `<div style="margin-top:6px;font-size:11px;color:var(--dui-color-gray-500);line-height:1.4;text-align:left;">${escapeHtml(reason)}</div>` : ''}
+                    </td>`;
+                }).join('');
                 return `<tr style="border-top:1px solid var(--dui-color-gray-100);">
-                    <td style="padding:10px 12px;">
+                    <td style="padding:10px 12px;vertical-align:top;">
                         <strong style="color:var(--dui-color-gray-900);">${label}</strong><br>
                         <small style="color:var(--dui-color-gray-600);">${desc}</small>
                     </td>${cells}
@@ -576,6 +668,37 @@
                     ${overallVals.map(v => `<td style="text-align:center;padding:10px 12px;">${formatScore(v, v === maxOverall)}</td>`).join('')}
                 </tr>`;
 
+            // Comparative section — rendered below the scores table if present
+            const COMP_DIMS = [
+                { key: 'accuracy',    label: 'Accuracy' },
+                { key: 'fluency',     label: 'Fluency' },
+                { key: 'terminology', label: 'Terminology' },
+                { key: 'style',       label: 'Style' },
+                { key: 'consistency', label: 'Consistency' },
+            ];
+
+            const comparativeHtml = comparative ? `
+                <div style="margin-top:24px;border:1px solid var(--dui-color-blue-200);border-radius:10px;overflow:hidden;">
+                    <div style="padding:12px 16px;background:var(--dui-color-blue-50);border-bottom:1px solid var(--dui-color-blue-200);">
+                        <strong style="font-size:14px;color:var(--dui-color-blue-700);">Cross-Engine Comparison</strong>
+                    </div>
+                    <div style="padding:4px 0;">
+                        ${COMP_DIMS.map(({ key, label }) => {
+                            const text = comparative[key];
+                            if (!text) return '';
+                            return `<div style="display:flex;gap:12px;padding:10px 16px;border-bottom:1px solid var(--dui-color-gray-100);">
+                                <span style="font-size:12px;font-weight:700;color:var(--dui-color-gray-600);width:90px;flex-shrink:0;padding-top:1px;">${label}</span>
+                                <span style="font-size:13px;color:var(--dui-color-gray-700);line-height:1.5;">${escapeHtml(text)}</span>
+                            </div>`;
+                        }).join('')}
+                        ${comparative.recommendation ? `
+                        <div style="display:flex;gap:12px;padding:12px 16px;background:var(--dui-color-blue-50);">
+                            <span style="font-size:12px;font-weight:700;color:var(--dui-color-blue-700);width:90px;flex-shrink:0;padding-top:1px;">Verdict</span>
+                            <span style="font-size:13px;color:var(--dui-color-blue-800);line-height:1.5;font-weight:500;">${escapeHtml(comparative.recommendation)}</span>
+                        </div>` : ''}
+                    </div>
+                </div>` : '';
+
             document.getElementById('gembaBody').innerHTML = `
                 <table style="width:100%;border-collapse:collapse;font-size:13px;">
                     <thead><tr style="background:var(--dui-color-gray-50);">
@@ -583,30 +706,91 @@
                         ${headerCols}
                     </tr></thead>
                     <tbody>${rows}${overallRow}</tbody>
-                </table>`;
+                </table>
+                ${comparativeHtml}`;
         }
 
         function escapeHtml(text) {
             return (text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
-        async function exportToCSV() {
+        function exportToCSV() {
             if (!comparisonData) { alert('No data to export'); return; }
-            try {
-                const response = await fetch(`${API_BASE}/export-csv`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ data: [comparisonData] })
+
+            const engines = ['DeepL', 'Google Translate', 'ChatGPT', 'Azure Translator'];
+            const DIMS    = ['accuracy', 'fluency', 'terminology', 'style', 'consistency'];
+
+            // ── Header ────────────────────────────────────────────────────────
+            const headers = [
+                'Engine', 'Translation',
+                ...DIMS.map(d => `GEMBA_${d}`), 'GEMBA_overall',
+                'Pairwise_wins', 'Pairwise_total',
+                'Ranking_score',
+            ];
+
+            // ── Translation text per engine ───────────────────────────────────
+            const translationMap = {
+                'DeepL':            comparisonData.deeplTranslation,
+                'Google Translate': comparisonData.googleTranslation,
+                'ChatGPT':          comparisonData.chatgptTranslation,
+                'Azure Translator': comparisonData.azureTranslation,
+            };
+
+            // ── GEMBA: engine → score object ──────────────────────────────────
+            const gembaByEngine = {};
+            if (gembaResults) {
+                Object.entries(gembaResults.mapping).forEach(([label, engine], i) => {
+                    const s = gembaResults.scores.find(s => s.index === i + 1);
+                    if (s) gembaByEngine[engine] = s;
                 });
-                if (response.ok) {
-                    const blob = await response.blob();
-                    const url  = window.URL.createObjectURL(blob);
-                    const a    = document.createElement('a');
-                    a.href = url; a.download = `translation-comparison-${Date.now()}.csv`;
-                    document.body.appendChild(a); a.click();
-                    document.body.removeChild(a); window.URL.revokeObjectURL(url);
-                } else { alert('Export failed'); }
-            } catch (error) { alert('Export error: ' + error.message); }
+            }
+
+            // ── Pairwise: engine → win count ──────────────────────────────────
+            const pairwiseByEngine = {};
+            if (pairwiseResults) {
+                pairwiseResults.candidates.forEach(c => {
+                    pairwiseByEngine[c.engine] = pairwiseResults.wins[c.label] ?? 0;
+                });
+            }
+
+            // ── One row per engine ────────────────────────────────────────────
+            const rows = engines.map(engine => {
+                const g  = gembaByEngine[engine];
+                const rk = rankingResults?.scoreMap;
+                return [
+                    engine,
+                    translationMap[engine] || '',
+                    ...DIMS.map(d => g?.[d] ?? ''),
+                    g?.overall ?? '',
+                    pairwiseByEngine[engine] ?? '',
+                    pairwiseResults?.totalPairs ?? '',
+                    rk?.[engine] ?? '',
+                ];
+            });
+
+            // ── Metadata block at top ─────────────────────────────────────────
+            const meta = [
+                ['Source text',  comparisonData.original],
+                ['Source lang',  comparisonData.sourceLang || 'Auto'],
+                ['Target lang',  comparisonData.targetLang],
+                ['Exported at',  new Date().toLocaleString()],
+                [],
+            ];
+
+            // ── Serialise & download ──────────────────────────────────────────
+            const esc    = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const toLine = arr => arr.map(esc).join(',');
+            const csv    = [...meta.map(toLine), toLine(headers), ...rows.map(toLine)].join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url  = URL.createObjectURL(blob);
+            const a    = document.createElement('a');
+            a.href = url;
+            a.download = `translation-comparison-${Date.now()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         }
     </script>
 </body>
