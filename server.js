@@ -47,6 +47,14 @@ const GOOGLE_LANG_MAP = {
     'ZH-HANS': 'zh-CN', 'ZH-HANT': 'zh-TW', 'ES-419': 'es', 'NB': 'no', 'HE': 'iw'
 };
 
+// Maps engine keys (as used in translations object) to display names
+const ENGINE_DISPLAY = {
+    deepl:   'DeepL',
+    google:  'Google Translate',
+    chatgpt: 'ChatGPT',
+    azure:   'Azure Translator',
+};
+
 function normalizeDeepLSourceLang(lang) {
     return lang ? lang.split('-')[0] : undefined;
 }
@@ -83,127 +91,19 @@ function buildBlind(translations) {
     return { ordered, mapping, labels };
 }
 
-// ─── Translation endpoints ───────────────────────────────────────────────────
+// ─── Pure analysis functions ─────────────────────────────────────────────────
 
-app.post('/api/translate/deepl', async (req, res) => {
-    try {
-        const { text, target_lang, source_lang } = req.body;
-        const deeplKey = req.headers['x-deepl-api-key'];
-        if (!deeplKey) return res.status(400).json({ error: 'DeepL API key required in X-DeepL-API-Key header' });
+async function runGemba(anthropicKey, { source_text, target_lang, source_lang, translations }) {
+    const { ordered, mapping } = buildBlind(translations);
+    if (ordered.length < 2) throw new Error('At least 2 translations required');
 
-        const start = process.hrtime.bigint();
-        const response = await fetch('https://api.deepl.com/v2/translate', {
-            method: 'POST',
-            headers: { 'Authorization': `DeepL-Auth-Key ${deeplKey}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: [text], target_lang, source_lang: normalizeDeepLSourceLang(source_lang) })
-        });
-        const data    = await response.json();
-        const latency = Number((process.hrtime.bigint() - start) / 1000000n);
-        if (response.ok) res.json({ translation: data.translations[0].text, detected_source: data.translations[0].detected_source_language, latency });
-        else res.status(response.status).json({ error: data.message || 'DeepL translation failed' });
-    } catch (error) { res.status(500).json({ error: error.message }); }
-});
+    const userAnthropic  = new Anthropic({ apiKey: anthropicKey });
+    const candidateLines = ordered.map((t, i) => `${i + 1}.\n${t}`).join('\n\n');
 
-app.post('/api/translate/google', async (req, res) => {
-    try {
-        const { text, target_lang, source_lang } = req.body;
-        const googleKey = req.headers['x-google-api-key'];
-        if (!googleKey) return res.status(400).json({ error: 'Google API key required in X-Google-API-Key header' });
-
-        const start   = process.hrtime.bigint();
-        const tgt     = GOOGLE_LANG_MAP[target_lang] || target_lang.toLowerCase();
-        const src     = source_lang ? (GOOGLE_LANG_MAP[source_lang] || source_lang.toLowerCase()) : undefined;
-        const response = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${googleKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ q: text, target: tgt, source: src, format: 'text' })
-        });
-        const data    = await response.json();
-        const latency = Number((process.hrtime.bigint() - start) / 1000000n);
-        if (response.ok && data.data) res.json({ translation: data.data.translations[0].translatedText, detected_source: data.data.translations[0].detectedSourceLanguage || source_lang, latency });
-        else res.json({ translation: `[Google Translation Demo] ${text}`, detected_source: source_lang || 'unknown', latency });
-    } catch (error) {
-        res.json({ translation: `[Google Translation Demo] ${req.body.text}`, detected_source: req.body.source_lang || 'unknown', latency: 0 });
-    }
-});
-
-app.post('/api/translate/chatgpt', async (req, res) => {
-    try {
-        const { text, target_lang, source_lang } = req.body;
-        const openaiKey = req.headers['x-openai-api-key'];
-        if (!openaiKey) return res.status(400).json({ error: 'OpenAI API key required in X-OpenAI-API-Key header' });
-
-        const start    = process.hrtime.bigint();
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${openaiKey}` },
-            body: JSON.stringify({
-                model: 'gpt-5', max_completion_tokens: 2000,
-                messages: [{ role: 'user', content: `Translate the following text to ${LANG_NAMES[target_lang] || target_lang}. Provide ONLY the translation, no explanation or additional text:\n\n${text}` }]
-            })
-        });
-        const data    = await response.json();
-        const latency = Number((process.hrtime.bigint() - start) / 1000000n);
-        if (!response.ok) return res.status(response.status).json({ error: data.error?.message || 'ChatGPT translation failed' });
-        res.json({ translation: data.choices[0].message.content.trim(), detected_source: source_lang || 'auto', latency });
-    } catch (error) { res.status(500).json({ error: error.message }); }
-});
-
-app.post('/api/translate/azure', async (req, res) => {
-    try {
-        const { text, target_lang, source_lang } = req.body;
-        const azureKey = req.headers['x-azure-api-key'];
-        if (!azureKey) return res.status(400).json({ error: 'Azure API key required in X-Azure-API-Key header' });
-
-        const start       = process.hrtime.bigint();
-        const azureTarget = mapToAzureLangCode(target_lang);
-        const azureSource = source_lang ? mapToAzureLangCode(source_lang) : undefined;
-        let url = `https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${azureTarget}`;
-        if (azureSource) url += `&from=${azureSource}`;
-
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Ocp-Apim-Subscription-Key': azureKey, 'Content-Type': 'application/json' },
-            body: JSON.stringify([{ text }])
-        });
-        const data    = await response.json();
-        const latency = Number((process.hrtime.bigint() - start) / 1000000n);
-        if (response.ok && data[0]?.translations?.[0]) res.json({ translation: data[0].translations[0].text, detected_source: data[0].detectedLanguage?.language || source_lang || 'auto', latency });
-        else res.status(response.status).json({ error: data.error?.message || 'Azure translation failed' });
-    } catch (error) { res.status(500).json({ error: error.message }); }
-});
-
-// ─── Export ──────────────────────────────────────────────────────────────────
-
-app.post('/api/export-csv', (req, res) => {
-    try {
-        const { data } = req.body;
-        const headers = Object.keys(data[0] || {}).join(',');
-        const rows    = data.map(row => Object.values(row).map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-        res.setHeader('Content-Type', 'text/csv');
-        res.setHeader('Content-Disposition', 'attachment; filename=translation-comparison.csv');
-        res.send(`${headers}\n${rows}`);
-    } catch (error) { res.status(500).json({ error: error.message }); }
-});
-
-// ─── Analysis endpoints ──────────────────────────────────────────────────────
-
-app.post('/api/analyze-gemba', async (req, res) => {
-    try {
-        const { source_text, target_lang, source_lang, translations } = req.body;
-        const anthropicKey = req.headers['x-anthropic-api-key'];
-        if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
-
-        const { ordered, mapping } = buildBlind(translations);
-        if (ordered.length < 2) return res.status(400).json({ error: 'At least 2 translations required' });
-
-        const userAnthropic  = new Anthropic({ apiKey: anthropicKey });
-        const candidateLines = ordered.map((t, i) => `${i + 1}.\n${t}`).join('\n\n');
-
-        const message = await userAnthropic.messages.create({
-            model: 'claude-sonnet-4-5-20250929',
-            max_tokens: 2500,
-            messages: [{ role: 'user', content:
+    const message = await userAnthropic.messages.create({
+        model: 'claude-sonnet-4-5-20250929',
+        max_tokens: 2500,
+        messages: [{ role: 'user', content:
 `You are a professional translation evaluator. Score each candidate translation on five dimensions. Return ONLY a JSON array — no explanation, no markdown.
 
 Source language: ${source_lang || 'unknown'}
@@ -316,77 +216,35 @@ Example shape (do not copy the example values — evaluate the actual translatio
     "overall": 4.6
   }]
 }`
-            }]
+        }]
+    });
+
+    const rawText   = message.content[0].text.trim();
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Invalid GEMBA response');
+    const parsed = JSON.parse(jsonMatch[0]);
+    const dims   = ['accuracy', 'fluency', 'terminology', 'style', 'consistency'];
+    const scores = (parsed.scores || parsed)
+        .sort((a, b) => a.index - b.index)
+        .map(s => {
+            const vals    = dims.map(d => parseFloat(s[d]) || 0);
+            const overall = parseFloat((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1));
+            return { ...s, overall };
         });
+    return { scores, mapping };
+}
 
-        const rawText = message.content[0].text.trim();
-        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) throw new Error('Invalid GEMBA response');
-        const parsed = JSON.parse(jsonMatch[0]);
-        const dims = ["accuracy", "fluency", "terminology", "style", "consistency"];
-        const scores = (parsed.scores || parsed)
-            .sort((a, b) => a.index - b.index)
-            .map(s => {
-                const vals = dims.map(d => parseFloat(s[d]) || 0);
-                const overall = parseFloat((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1));
-                return { ...s, overall };
-            });
-        res.json({ scores, mapping });
-    } catch (error) {
-        console.error('GEMBA error:', error);
-        res.status(500).json({ error: error.message });
-    }
-});
+async function runRank(anthropicKey, { source_text, target_lang, source_lang, translations }) {
+    const { ordered, mapping, labels } = buildBlind(translations);
+    if (ordered.length < 2) throw new Error('At least 2 translations required');
 
-app.post('/api/analyze-pair', async (req, res) => {
-    try {
-        const { source_text, target_lang, source_lang, text_a, text_b } = req.body;
-        const anthropicKey = req.headers['x-anthropic-api-key'];
-        if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
-        if (!text_a || !text_b) return res.status(400).json({ error: 'Both translations required' });
+    const userAnthropic  = new Anthropic({ apiKey: anthropicKey });
+    const candidateLines = ordered.map((t, i) => `${i + 1}.\n${t}`).join('\n\n');
 
-        const userAnthropic = new Anthropic({ apiKey: anthropicKey });
-
-        // Fresh random position swap per request — no fixed positional bias
-        const swap = Math.random() < 0.5;
-        const [first, second] = swap ? [text_b, text_a] : [text_a, text_b];
-
-        const message = await userAnthropic.messages.create({
-            model: 'claude-sonnet-4-5-20250929',
-            max_tokens: 20,
-            messages: [{ role: 'user', content:
-                `Given a source text${source_lang ? ` in ${source_lang}` : ''} and two translations${target_lang ? ` in ${target_lang}` : ''}, determine which is superior.\n\nSource: ${source_text}\n\ntranslation_a: ${first}\n\ntranslation_b: ${second}\n\nOnly output "translation_a", "translation_b", or "tie".`
-            }]
-        });
-
-        const raw = message.content[0].text.trim().toLowerCase().replace(/[`"'\s]+/g, ' ').trim();
-        let winner = 'tie';
-        if (/^(translation[_\s-]*a|a)$/.test(raw))      winner = swap ? 'b' : 'a';
-        else if (/^(translation[_\s-]*b|b)$/.test(raw)) winner = swap ? 'a' : 'b';
-
-        res.json({ winner });
-    } catch (error) {
-        console.error('Pair error:', error);
-        res.status(500).json({ error: error.message });
-    }
-});
-
-app.post('/api/analyze-rank', async (req, res) => {
-    try {
-        const { source_text, target_lang, source_lang, translations } = req.body;
-        const anthropicKey = req.headers['x-anthropic-api-key'];
-        if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
-
-        const { ordered, mapping, labels } = buildBlind(translations);
-        if (ordered.length < 2) return res.status(400).json({ error: 'At least 2 translations required' });
-
-        const userAnthropic  = new Anthropic({ apiKey: anthropicKey });
-        const candidateLines = ordered.map((t, i) => `${i + 1}.\n${t}`).join('\n\n');
-
-        const message = await userAnthropic.messages.create({
-            model: 'claude-sonnet-4-5-20250929',
-            max_tokens: 300,
-            messages: [{ role: 'user', content:
+    const message = await userAnthropic.messages.create({
+        model: 'claude-sonnet-4-5-20250929',
+        max_tokens: 300,
+        messages: [{ role: 'user', content:
 `You are a professional translation quality judge.
 
 **Goal**
@@ -460,18 +318,312 @@ ${candidateLines}
 Assign each candidate translation a quality score from 1 (best) to 10 (worst).
 Return ONLY JSON. Prefer a compact array of objects [{"index": <int 1..N>, "score": <int 1-10>}, ...] where index refers to the numbered candidate above.
 Alternatively, a JSON object mapping indices to scores is allowed, e.g. {"1": 3, "2": 5}. No extra commentary.`
-            }]
-        });
+        }]
+    });
 
-        const jsonMatch = message.content[0].text.trim().match(/[\[{][\s\S]*[\]}]/);
-        if (!jsonMatch) throw new Error('Invalid ranking response');
-        const parsed = JSON.parse(jsonMatch[0]);
-        const scores = Array.isArray(parsed)
-            ? parsed.map(({ index, score }) => ({ index, score }))
-            : Object.entries(parsed).map(([k, v]) => ({ index: parseInt(k), score: v }));
-        res.json({ scores, mapping, labels });
+    const jsonMatch = message.content[0].text.trim().match(/[\[{][\s\S]*[\]}]/);
+    if (!jsonMatch) throw new Error('Invalid ranking response');
+    const parsed = JSON.parse(jsonMatch[0]);
+    const scores = Array.isArray(parsed)
+        ? parsed.map(({ index, score }) => ({ index, score }))
+        : Object.entries(parsed).map(([k, v]) => ({ index: parseInt(k), score: v }));
+    return { scores, mapping, labels };
+}
+
+async function runPair(anthropicKey, { source_text, target_lang, source_lang, text_a, text_b }) {
+    const userAnthropic = new Anthropic({ apiKey: anthropicKey });
+
+    // Fresh random position swap per request — no fixed positional bias
+    const swap            = Math.random() < 0.5;
+    const [first, second] = swap ? [text_b, text_a] : [text_a, text_b];
+
+    const message = await userAnthropic.messages.create({
+        model: 'claude-sonnet-4-5-20250929',
+        max_tokens: 20,
+        messages: [{ role: 'user', content:
+            `Given a source text${source_lang ? ` in ${source_lang}` : ''} and two translations${target_lang ? ` in ${target_lang}` : ''}, determine which is superior.\n\nSource: ${source_text}\n\ntranslation_a: ${first}\n\ntranslation_b: ${second}\n\nOnly output "translation_a", "translation_b", or "tie".`
+        }]
+    });
+
+    const raw = message.content[0].text.trim().toLowerCase().replace(/[`"'\s]+/g, ' ').trim();
+    let winner = 'tie';
+    if (/^(translation[_\s-]*a|a)$/.test(raw))      winner = swap ? 'b' : 'a';
+    else if (/^(translation[_\s-]*b|b)$/.test(raw)) winner = swap ? 'a' : 'b';
+
+    return { winner };
+}
+
+// Runs pairwise for every combination of engines, returns win counts keyed by engine display name.
+async function runAllPairs(anthropicKey, context, translations) {
+    const engines = Object.entries(translations)
+        .filter(([, text]) => text?.trim())
+        .map(([key, text]) => ({ key, name: ENGINE_DISPLAY[key] || key, text }));
+
+    const pairs = [];
+    for (let i = 0; i < engines.length; i++) {
+        for (let j = i + 1; j < engines.length; j++) {
+            pairs.push([engines[i], engines[j]]);
+        }
+    }
+
+    // Run all pairs concurrently
+    const results = await Promise.all(
+        pairs.map(([a, b]) =>
+            runPair(anthropicKey, { ...context, text_a: a.text, text_b: b.text })
+                .then(({ winner }) => ({ nameA: a.name, nameB: b.name, winner }))
+        )
+    );
+
+    // Tally wins keyed by display name
+    const wins = Object.fromEntries(engines.map(({ name }) => [name, 0]));
+    for (const { nameA, nameB, winner } of results) {
+        if (winner === 'a') wins[nameA]++;
+        else if (winner === 'b') wins[nameB]++;
+        // ties add nothing
+    }
+
+    return { wins, pairs: results };
+}
+
+// ─── Translation endpoints ───────────────────────────────────────────────────
+
+app.post('/api/translate/deepl', async (req, res) => {
+    try {
+        const { text, target_lang, source_lang } = req.body;
+        const deeplKey = req.headers['x-deepl-api-key'];
+        if (!deeplKey) return res.status(400).json({ error: 'DeepL API key required in X-DeepL-API-Key header' });
+
+        const start = process.hrtime.bigint();
+        const response = await fetch('https://api.deepl.com/v2/translate', {
+            method: 'POST',
+            headers: { 'Authorization': `DeepL-Auth-Key ${deeplKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: [text], target_lang, source_lang: normalizeDeepLSourceLang(source_lang) })
+        });
+        const data    = await response.json();
+        const latency = Number((process.hrtime.bigint() - start) / 1000000n);
+        if (response.ok) res.json({ translation: data.translations[0].text, detected_source: data.translations[0].detected_source_language, latency });
+        else res.status(response.status).json({ error: data.message || 'DeepL translation failed' });
+    } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+app.post('/api/translate/google', async (req, res) => {
+    try {
+        const { text, target_lang, source_lang } = req.body;
+        const googleKey = req.headers['x-google-api-key'];
+        if (!googleKey) return res.status(400).json({ error: 'Google API key required in X-Google-API-Key header' });
+
+        const start   = process.hrtime.bigint();
+        const tgt     = GOOGLE_LANG_MAP[target_lang] || target_lang.toLowerCase();
+        const src     = source_lang ? (GOOGLE_LANG_MAP[source_lang] || source_lang.toLowerCase()) : undefined;
+        const response = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${googleKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ q: text, target: tgt, source: src, format: 'text' })
+        });
+        const data    = await response.json();
+        const latency = Number((process.hrtime.bigint() - start) / 1000000n);
+        if (response.ok && data.data) res.json({ translation: data.data.translations[0].translatedText, detected_source: data.data.translations[0].detectedSourceLanguage || source_lang, latency });
+        else res.json({ translation: `[Google Translation Demo] ${text}`, detected_source: source_lang || 'unknown', latency });
+    } catch (error) {
+        res.json({ translation: `[Google Translation Demo] ${req.body.text}`, detected_source: req.body.source_lang || 'unknown', latency: 0 });
+    }
+});
+
+app.post('/api/translate/chatgpt', async (req, res) => {
+    try {
+        const { text, target_lang, source_lang } = req.body;
+        const openaiKey = req.headers['x-openai-api-key'];
+        if (!openaiKey) return res.status(400).json({ error: 'OpenAI API key required in X-OpenAI-API-Key header' });
+
+        const start    = process.hrtime.bigint();
+        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${openaiKey}` },
+            body: JSON.stringify({
+                model: 'gpt-5', max_completion_tokens: 2000,
+                messages: [{ role: 'user', content: `Translate the following text to ${LANG_NAMES[target_lang] || target_lang}. Provide ONLY the translation, no explanation or additional text:\n\n${text}` }]
+            })
+        });
+        const data    = await response.json();
+        const latency = Number((process.hrtime.bigint() - start) / 1000000n);
+        if (!response.ok) return res.status(response.status).json({ error: data.error?.message || 'ChatGPT translation failed' });
+        res.json({ translation: data.choices[0].message.content.trim(), detected_source: source_lang || 'auto', latency });
+    } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+app.post('/api/translate/azure', async (req, res) => {
+    try {
+        const { text, target_lang, source_lang } = req.body;
+        const azureKey = req.headers['x-azure-api-key'];
+        if (!azureKey) return res.status(400).json({ error: 'Azure API key required in X-Azure-API-Key header' });
+
+        const start       = process.hrtime.bigint();
+        const azureTarget = mapToAzureLangCode(target_lang);
+        const azureSource = source_lang ? mapToAzureLangCode(source_lang) : undefined;
+        let url = `https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${azureTarget}`;
+        if (azureSource) url += `&from=${azureSource}`;
+
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Ocp-Apim-Subscription-Key': azureKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify([{ text }])
+        });
+        const data    = await response.json();
+        const latency = Number((process.hrtime.bigint() - start) / 1000000n);
+        if (response.ok && data[0]?.translations?.[0]) res.json({ translation: data[0].translations[0].text, detected_source: data[0].detectedLanguage?.language || source_lang || 'auto', latency });
+        else res.status(response.status).json({ error: data.error?.message || 'Azure translation failed' });
+    } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+// ─── Export ──────────────────────────────────────────────────────────────────
+
+app.post('/api/export-csv', (req, res) => {
+    try {
+        const { data } = req.body;
+        const headers = Object.keys(data[0] || {}).join(',');
+        const rows    = data.map(row => Object.values(row).map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        res.setHeader('Content-Type', 'text/csv');
+        res.setHeader('Content-Disposition', 'attachment; filename=translation-comparison.csv');
+        res.send(`${headers}\n${rows}`);
+    } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+// ─── Analysis endpoints ──────────────────────────────────────────────────────
+
+app.post('/api/analyze-gemba', async (req, res) => {
+    try {
+        const anthropicKey = req.headers['x-anthropic-api-key'];
+        if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
+        if ((req.body.translations ? Object.values(req.body.translations).filter(t => t?.trim()).length : 0) < 2)
+            return res.status(400).json({ error: 'At least 2 translations required' });
+        res.json(await runGemba(anthropicKey, req.body));
+    } catch (error) {
+        console.error('GEMBA error:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.post('/api/analyze-pair', async (req, res) => {
+    try {
+        const anthropicKey = req.headers['x-anthropic-api-key'];
+        if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
+        if (!req.body.text_a || !req.body.text_b) return res.status(400).json({ error: 'Both translations required' });
+        res.json(await runPair(anthropicKey, req.body));
+    } catch (error) {
+        console.error('Pair error:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.post('/api/analyze-rank', async (req, res) => {
+    try {
+        const anthropicKey = req.headers['x-anthropic-api-key'];
+        if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
+        if ((req.body.translations ? Object.values(req.body.translations).filter(t => t?.trim()).length : 0) < 2)
+            return res.status(400).json({ error: 'At least 2 translations required' });
+        res.json(await runRank(anthropicKey, req.body));
     } catch (error) {
         console.error('Rank error:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// ─── Overall winner endpoint ─────────────────────────────────────────────────
+// Fans out to all three analysis methods in parallel, normalizes each signal
+// to [0,1], and combines with equal weights (1/3 each) to pick an overall winner.
+//
+// Normalization:
+//   GEMBA  — overall score 1–5  → score / 5             (higher = better)
+//   Rank   — score 1–10        → (10 - score) / 9       (lower rank = better, inverted)
+//   Pair   — win count          → wins / maxWins         (more wins = better)
+
+app.post('/api/analyze-overall', async (req, res) => {
+    try {
+        const { source_text, target_lang, source_lang, translations } = req.body;
+        const anthropicKey = req.headers['x-anthropic-api-key'];
+        if (!anthropicKey) return res.status(400).json({ error: 'Anthropic API key required' });
+
+        const context = { source_text, target_lang, source_lang, translations };
+
+        // Fan out all three in parallel
+        const [gembaResult, rankResult, pairwiseResult] = await Promise.all([
+            runGemba(anthropicKey, context),
+            runRank(anthropicKey, context),
+            runAllPairs(anthropicKey, context, translations),
+        ]);
+
+        // ── Resolve blind index → engine display name ─────────────────────────
+        // buildBlind assigns labels A/B/C/D positionally, so index 1 = label A, etc.
+        const LABELS = ['A', 'B', 'C', 'D'];
+
+        const gembaByEngine = {};
+        for (const s of gembaResult.scores) {
+            const engine = gembaResult.mapping[LABELS[s.index - 1]];
+            if (engine) gembaByEngine[engine] = s.overall; // 1–5
+        }
+
+        const rankByEngine = {};
+        for (const s of rankResult.scores) {
+            const engine = rankResult.mapping[LABELS[s.index - 1]];
+            if (engine) rankByEngine[engine] = s.score; // 1–10, lower = better
+        }
+
+        // pairwiseResult.wins is already keyed by display name
+        const pairWins = pairwiseResult.wins;
+        const maxWins  = Math.max(...Object.values(pairWins), 1);
+
+        // ── Combine signals ───────────────────────────────────────────────────
+        const engineNames = [...new Set([
+            ...Object.keys(gembaByEngine),
+            ...Object.keys(rankByEngine),
+            ...Object.keys(pairWins),
+        ])];
+
+        const WEIGHT = 1 / 3;
+
+        const combined = engineNames.map(engine => {
+            const gembaRaw = gembaByEngine[engine];
+            const rankRaw  = rankByEngine[engine];
+            const pairRaw  = pairWins[engine] ?? 0;
+
+            const gembaScore = gembaRaw !== undefined ? gembaRaw / 5          : null;
+            const rankScore  = rankRaw  !== undefined ? (10 - rankRaw) / 9    : null;
+            const pairScore  = pairRaw  / maxWins;
+
+            // Re-weight if a signal is missing for this engine
+            const signals = [
+                { value: gembaScore, weight: WEIGHT },
+                { value: rankScore,  weight: WEIGHT },
+                { value: pairScore,  weight: WEIGHT },
+            ].filter(s => s.value !== null);
+
+            const totalWeight   = signals.reduce((sum, s) => sum + s.weight, 0);
+            const weightedScore = signals.reduce((sum, s) => sum + s.value * s.weight, 0) / totalWeight;
+
+            return {
+                engine,
+                weightedScore: parseFloat(weightedScore.toFixed(4)),
+                breakdown: {
+                    gemba: gembaRaw !== undefined ? { raw: gembaRaw, normalized: parseFloat(gembaScore.toFixed(4)) } : null,
+                    rank:  rankRaw  !== undefined ? { raw: rankRaw,  normalized: parseFloat(rankScore.toFixed(4))  } : null,
+                    pair:                           { wins: pairRaw, normalized: parseFloat(pairScore.toFixed(4))  },
+                },
+            };
+        });
+
+        combined.sort((a, b) => b.weightedScore - a.weightedScore);
+
+        res.json({
+            winner:   combined[0]?.engine ?? null,
+            rankings: combined,
+            detail: {
+                gemba:    gembaResult,
+                rank:     rankResult,
+                pairwise: pairwiseResult,
+            },
+        });
+    } catch (error) {
+        console.error('Overall analysis error:', error);
         res.status(500).json({ error: error.message });
     }
 });
